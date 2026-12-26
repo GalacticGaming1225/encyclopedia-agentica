@@ -20,11 +20,11 @@
   --map-focus: #e3c98f;
   --map-link: #8a7650;
   --map-near: #e3c98f;
-  --map-name: #dfd3b6;
-  --map-name-head: #f6ecd2;
-  --map-name-dim: #a4977a;
+  --map-name: #f0e6cc;
+  --map-name-head: #fff6df;
+  --map-name-dim: #b9ac8d;
   --map-name-row: #e4d8ba;
-  --map-halo: rgba(17,10,7,.92);
+  --map-halo: rgba(12,7,5,.97);
   --map-tip: rgba(27,18,12,.98);
   --map-shadow: rgba(0,0,0,.55);
   --map-disc: rgba(19,12,9,.78);

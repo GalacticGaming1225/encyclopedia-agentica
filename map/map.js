@@ -378,7 +378,7 @@ const Wheel = (function () {
       this.view = { kind: 'wheel', slice: -1, alone: false, rot: 0, dir: 1 }; this.members = new Set(); this.homeRot = 0; this.labels = []; this.rad = null;
       this.writtenOnly = false; this.weak = false; this.kind = ''; this.current = null; this.seals = new Map();
       this.sel = -1; this.hover = -1; this.focus = -1; this.levelPick = -1; this.hotF = -1; this.history = []; this.stats = {}; this.widths = new Map(); this.sprites = new Map(); this.inFocus = new Set();
-      this.cam = { x: 0, y: 0, s: 1 }; this.movedAt = -1e9; this.raf = 0; this.dirty = true; this.topDirty = true; this.alive = true; this.instant = false;
+      this.cam = { x: 0, y: 0, s: 1 }; this.movedAt = -1e9; this.raf = 0; this.stamps = new Map(); this.words = new Map(); this.sheet = this.heap = this.laid = null; this.dirty = true; this.topDirty = true; this.alive = true; this.instant = false;
       const saved = host.view && host.view();
       this.listOn = false; 
       this.opened = new Set(); this.cursor = -1; this.keyOpen = false;
@@ -442,12 +442,13 @@ const Wheel = (function () {
       const T = this.T = {}; for (const k of THEME) T[k] = css(rgb[k]); T.level = rgb.level.map(v => css(v));
       this.tones = new Map(); FONT = style.getPropertyValue('--map-font').trim() || PLAIN_FONT; this.toned = !!style.getPropertyValue('--map-font').trim(); if (this.widths) this.widths.clear();
     }
-    theme() { if (!this.alive) return; this.readTheme(); this.sprites.clear(); if (this.M) { this.drawLegend(); if (!this.side.hidden) this.panel(); this.redraw(); } }
+    theme() { if (!this.alive) return; this.readTheme(); this.sprites.clear(); this.stamps.clear(); this.words.clear(); this.sheet = this.heap = this.laid = null; if (this.M) { this.drawLegend(); if (!this.side.hidden) this.panel(); this.redraw(); } }
 
     destroy() { this.alive = false; this.win.clearTimeout(this.hoverTimer); if (this.ro) this.ro.disconnect(); if (this.mo) this.mo.disconnect(); if (this.raf) this.win.cancelAnimationFrame(this.raf); this.raf = 0; this.win.clearTimeout(this.restTimer); this.root.textContent = ''; }
 
     /* ---- data ---- */
     setData(records, pairs, rank, art, extra) {
+      this.sheet = this.heap = this.laid = null;
       this.art = art || this.art || {};
       for (const n of records) { const file = this.art[n.id]; if (file && n.level === 'field' && !this.seals.has(n.id) && this.host.asset) { const img = this.doc.createElement('img'); img.onload = () => { if (this.alive) this.redraw(); }; img.src = this.host.asset('art/' + file.split('/').pop()); this.seals.set(n.id, img); } }
       const t0 = now(), old = this.M, keep = k => old && k >= 0 ? old.nodes[k].id : null;
@@ -1305,6 +1306,20 @@ const Wheel = (function () {
       c.bezierCurveTo(ax, ay, bx, by, x1, y1);
     }
 
+    /* one dot, drawn once for each color and size */
+    stamp(color, style, r) {
+      const key = color + style + r + '|' + this.dpr; let q = this.stamps.get(key); if (q) return q;
+      if (this.stamps.size > 600) this.stamps.clear();
+      const k = Math.max(2, this.dpr), px = Math.ceil((r * 1.25 + 1.5) * k) * 2, half = px / 2 / k, e = this.doc.createElement('canvas'); e.width = e.height = px;
+      const c = e.getContext('2d'); c.scale(k, k); c.beginPath(); c.arc(half, half, r, 0, TAU);
+      if (style === 'ring') { c.strokeStyle = color; c.lineWidth = Math.max(1, r * .42); c.stroke(); }
+      else {
+        c.fillStyle = color; c.fill();
+        if (style === 'bead') { c.fillStyle = this.T['text-strong']; c.globalAlpha = .55; c.beginPath(); c.arc(half - r * .3, half - r * .3, r * .26, 0, TAU); c.fill(); } /* a catch of light; no ring, so neighbours never tangle */
+      }
+      this.stamps.set(key, q = [e, half]); return q;
+    }
+
     sprite(color) {
       let s = this.sprites.get(color); if (s) return s;
       s = this.doc.createElement('canvas'); s.width = s.height = 64;
@@ -1357,10 +1372,19 @@ const Wheel = (function () {
 
       /* what is on screen */
       const m = 60, on = new Uint8Array(N.length), X = new Float32Array(N.length), Y = new Float32Array(N.length);
-      for (let i = 0; i < N.length; i++) { X[i] = this.sx(C.x[i]); Y[i] = this.sy(C.y[i]); on[i] = X[i] > -m && X[i] < W + m && Y[i] > -m && Y[i] < H + m ? 1 : 0; }
+      const mx = W / 2 - this.cam.x * s, my = H / 2 - this.cam.y * s;
+      for (let i = 0; i < N.length; i++) { X[i] = C.x[i] * s + mx; Y[i] = C.y[i] * s + my; on[i] = X[i] > -m && X[i] < W + m && Y[i] > -m && Y[i] < H + m ? 1 : 0; }
 
       /* with a branch spread out, everything else steps back and its own lines give way to the bands */
       const blk = this.block, mine = i => !!blk && blk.cells.has(i), quiet = i => blk && !blk.cells.has(i) ? 1 - .86 * (G ? G.e : this.fly ? this.fly.e : 1) : 1;
+      const zoom = alone ? 2 : G ? 1 : s / this.minS;
+      const moving = !this.instant && (this.fly || G || now() - this.movedAt < 120), skipFine = moving && !!(this.fly || G) && (G ? G.P.count > 1200 || !alone : true);
+      if (moving) { this.win.clearTimeout(this.restTimer); this.restTimer = this.win.setTimeout(() => this.redraw(), 160); }
+      /* tree links are drawn once on a sheet of their own; while the map moves, the sheet moves */
+      const look = [this.view.kind, this.view.slice, alone, this.writtenOnly, this.focus, this.levelPick, this.kind, W, H, this.dpr].join('|');
+      const spot = [this.cam.x, this.cam.y, s, rot].join('|'), sheet = this.sheet;
+      const live = c, ride = !G && !blk && !(this.fly && this.fly.path) && sheet && sheet.look === look, same = ride && sheet.spot === spot;
+      const drawLinks = c => {
       /* tree links, faintly tinted by their field: one stroke per field, level and brightness */
       const links = new Map();
       for (const n of N) {
@@ -1371,10 +1395,6 @@ const Wheel = (function () {
         const key = Math.round(Math.min(alpha(n.i) * quiet(n.i), alpha(p) * quiet(p)) * 8) * 4096 + (n.f + 1) * 16 + n.lv * 2 + (this.lit(n.i) ? 1 : 0);
         let a = links.get(key); if (!a) links.set(key, a = []); a.push(n.i);
       }
-      const zoom = alone ? 2 : G ? 1 : s / this.minS;
-      /* zoomed in and moving: leave the finest lines out until the map rests */
-      const moving = !this.instant && (this.fly || this.glide || now() - this.movedAt < 120), skipFine = moving && (G ? G.P.count > 1200 || !this.view.alone : zoom > 1.8);
-      if (skipFine) { this.win.clearTimeout(this.restTimer); this.restTimer = this.win.setTimeout(() => this.redraw(), 160); }
       const own = alone ? clamp(5 / Math.sqrt(this.members.size || 1), .22, .6) : 0;
       for (const key of [...links.keys()].sort((a, b) => (b % 16 >> 1) - (a % 16 >> 1))) {
         const f = ((key % 4096) >> 4) - 1, lv = (key >> 1) & 7, bright = key & 1;
@@ -1386,6 +1406,20 @@ const Wheel = (function () {
         for (let h = 0; h < ids.length; h += 24) { c.beginPath(); for (const i of ids.slice(h, h + 24)) this.curve(c, N[i].p, i); c.stroke(); }
       }
 
+      };
+      if (G || blk || (this.fly && !ride)) drawLinks(live);
+      else {
+        if (!same && !(moving && ride)) {
+          const q = sheet && sheet.c.width === this.base.width && sheet.c.height === this.base.height ? sheet.c : this.doc.createElement('canvas'), k = q.getContext('2d');
+          if (q !== (sheet && sheet.c)) { q.width = this.base.width; q.height = this.base.height; }
+          k.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); k.globalAlpha = 1; k.clearRect(0, 0, W, H); drawLinks(k);
+          this.sheet = { c: q, look, spot, x: this.cam.x, y: this.cam.y, s, rot };
+        }
+        const q = this.sheet; live.globalAlpha = 1; live.save();
+        if (q.spot !== spot) { live.translate(W / 2 - this.cam.x * s, H / 2 - this.cam.y * s); if (wheelness && !alone) live.rotate(rot - q.rot); live.scale(s / q.s, s / q.s); live.translate(q.x * q.s - W / 2, q.y * q.s - H / 2); }
+        live.drawImage(q.c, 0, 0, W, H); live.restore();
+      }
+
       const idea = this.idea();
       if (!shapes && !blk && !this.fly) {
         if (idea >= 0 && vis(idea) && N[idea].lv > 1) this.drawLinks(c, idea);
@@ -1393,29 +1427,34 @@ const Wheel = (function () {
       }
       /* dots in batches: the small quiet ones first, the big ideas on top */
       const linked = idea >= 0 && N[idea].lv > 1 && !blk ? new Set([idea, ...this.linksOf(idea)]) : null;
+      const steady = !G && !blk, mark = steady ? look + '|' + idea + '|' + (this.weak ? 1 : 0) : '';
       const dots = keep => {
+        if (steady && this.heap && this.heap.mark === mark) { /* the same dots as before, somewhere else */
+          for (const [style, color, al, ids] of this.heap.list) {
+            const [stamp, half] = this.stamp(color, style, +this.size(ids[0]).toFixed(1)), d = 2 * half; c.globalAlpha = al;
+            for (const i of ids) if (on[i]) c.drawImage(stamp, X[i] - half, Y[i] - half, d, d);
+          }
+          return;
+        }
         const batches = new Map();
         for (let i = N.length - 1; i >= 0; i--) {
           const n = N[i];
-          if (n.lv === 1 || !on[i] || !vis(i) || !keep(i)) continue;
+          if (n.lv === 1 || !(on[i] || steady) || !vis(i) || !keep(i)) continue;
           const r = mine(i) && !G ? this.dotSize(i) : this.size(i), weak = this.weak && i !== M.root && n.weak >= 2;
           let a = unwritten(n) ? UNWRITTEN_ALPHA : n.imp >= 4 ? 1 : n.imp === 3 ? .86 : .62;
           if (this.weak) a = weak ? 1 : .2;
           if (linked && !linked.has(i) && !mine(i)) a *= .5;
           if (!this.lit(i) && !mine(i)) a = .12;
           const style = weak ? 'ring' : n.imp >= 5 && !mine(i) ? 'bead' : 'dot';
-          const key = (style === 'bead' ? 2 : style === 'ring' ? 1 : 0) + '|' + this.color(n) + '|' + style + '|' + Math.round(a * alpha(i) * quiet(i) * 16) + '|' + r.toFixed(1);
+          const key = (style === 'bead' ? 2 : style === 'ring' ? 1 : 0) + '|' + this.color(n) + '|' + style + '|' + Math.round(a * alpha(i) * quiet(i) * 16) + '|' + r.toFixed(1) + '|' + (steady ? n.lv < 2 ? 9 : n.imp : 0);
           let q = batches.get(key); if (!q) batches.set(key, q = []); q.push(i);
         }
-        for (const [key, ids] of [...batches].sort((a, b) => a[0][0] - b[0][0] || +a[0].split('|')[4] - +b[0].split('|')[4])) {
+        const sorted = [...batches].sort((a, b) => a[0][0] - b[0][0] || +a[0].split('|')[4] - +b[0].split('|')[4]);
+        if (steady) { this.heap = { mark, list: sorted.map(([key, ids]) => { const q = key.split('|'); return [q[2], q[1], q[3] / 16, ids]; }) }; return dots(keep); }
+        for (const [key, ids] of sorted) {
           const [, color, style, al, size] = key.split('|'), r = +size;
-          c.globalAlpha = al / 16; c.beginPath();
-          for (const i of ids) { c.moveTo(X[i] + r, Y[i]); c.arc(X[i], Y[i], r, 0, TAU); }
-          if (style === 'ring') { c.strokeStyle = color; c.lineWidth = Math.max(1, r * .42); c.stroke(); continue; }
-          c.fillStyle = color; c.fill();
-          if (style === 'bead') { /* a catch of light; no ring, so neighbours never tangle */
-            c.fillStyle = this.T['text-strong']; c.globalAlpha *= .55; c.beginPath(); for (const i of ids) { c.moveTo(X[i] - r * .3 + r * .26, Y[i] - r * .3); c.arc(X[i] - r * .3, Y[i] - r * .3, r * .26, 0, TAU); } c.fill();
-          }
+          const [stamp, half] = this.stamp(color, style, r); c.globalAlpha = al / 16;
+          for (const i of ids) c.drawImage(stamp, X[i] - half, Y[i] - half, 2 * half, 2 * half);
         }
       };
       if (blk) { dots(i => !mine(i)); this.drawBlock(c, blk, G ? G.e : this.fly ? this.fly.e : 1); dots(mine); }
@@ -1425,7 +1464,20 @@ const Wheel = (function () {
       this.placeIso();
       const M_ = this.fly || G;
       if (M_ && M_.labels) this.movingNames(c, M_.labels, M_.e);
-      else this.drawNames(c, this.layoutNames());
+      else {
+        const L = this.laid, k = L ? s / L.s : 0, far = L ? Math.hypot((this.cam.x - L.x) * s, (this.cam.y - L.y) * s) : 0;
+        if (moving && !this.fly && L && L.look === look && L.idea === idea && k > .8 && k < 1.25 && far < 220) this.carryNames(c, L);
+        else { const list = this.layoutNames(); this.drawNames(c, list); this.laid = { list, at: this.anchors(list), look, idea, s, x: this.cam.x, y: this.cam.y }; }
+      }
+    }
+    carryNames(c, L) {
+      this.labels = []; this.nameBoxes = []; this.placed = []; c.textBaseline = 'middle';
+      const at = this.anchors(L.list);
+      L.list.forEach((l, k) => {
+        const dx = at[k][0] - L.at[k][0], dy = at[k][1] - L.at[k][1], q = Object.assign({}, l, { x: l.x + dx, y: l.y + dy, leader: l.leader ? Object.assign({}, l.leader, { ax: l.leader.ax + dx, ay: l.leader.ay + dy }) : null });
+        this.labels.push(q); if (q.x > this.W + 260 || q.x + q.w < -260 || q.y > this.H + 260 || q.y + q.h < -260) return;
+        this.drawName(c, q, q.x, q.y, 1); this.keep(q, q.x, q.y);
+      });
     }
     /* the backing of a spread branch: a calm sheet, one tinted band per family, fine lines from its own page */
     drawBlock(c, b, e) {
@@ -1505,7 +1557,20 @@ const Wheel = (function () {
     }
 
     textW(t, font) { const k = font + t; let v = this.widths.get(k); if (v === undefined) { this.ctx.font = font; v = this.ctx.measureText(t).width; this.widths.set(k, v); } return v; }
-    halo(c, t, x, y, color) { c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = this.T.halo; c.strokeText(t, x, y); c.fillStyle = color; c.fillText(t, x, y); }
+    /* a name with its dark edge, written once and kept as a picture: drawing the edge anew each time is what made the map slow */
+    halo(c, t, x, y, color, turned) {
+      const font = c.font, sharp = turned ? Math.max(2, this.dpr * 2) : this.dpr, key = font + '|' + color + '|' + sharp + '|' + t; let q = this.words.get(key);
+      if (!q) {
+        if (this.words.size > 1500) this.words.clear();
+        const w = this.textW(t, font), px = +(/([\d.]+)px/.exec(font) || [0, 16])[1], e = this.doc.createElement('canvas'), pad = 5, h = Math.ceil(px * 1.7) + 2 * pad, k = e.getContext('2d');
+        e.width = Math.ceil((w + 2 * pad) * sharp); e.height = Math.ceil(h * sharp); k.scale(sharp, sharp); k.font = font; k.textBaseline = 'middle';
+        k.lineWidth = 5; k.lineJoin = 'round'; k.strokeStyle = this.T.halo; k.strokeText(t, pad, h / 2); k.fillStyle = color; k.fillText(t, pad, h / 2);
+        this.words.set(key, q = { e, w, pad, h, dw: e.width / sharp, dh: e.height / sharp });
+      }
+      let left = x - (c.textAlign === 'right' ? q.w : c.textAlign === 'center' ? q.w / 2 : 0) - q.pad, up = y - q.h / 2;
+      if (!turned) { left = Math.round(left * sharp) / sharp; up = Math.round(up * sharp) / sharp; }
+      c.drawImage(q.e, left, up, q.dw, q.dh);
+    }
 
     /* names never cover each other: each takes a box, later ones must find a free one */
     layoutNames() {
@@ -1624,7 +1689,7 @@ const Wheel = (function () {
         if (done.has(i) || !on[i] || !this.shown(i) || (!this.lit(i) && !first.has(i))) continue; done.add(i);
         if (beads && !first.has(i)) beads();
         if (idea >= 0 && N[idea].lv > 2 && !alone && this.view.slice < 0 && !first.has(i) && N[i].lv > 1) continue;
-        const n = N[i], lead = n.imp >= 5 || i === idea, px = alone && i === this.view.slice ? 16 : lead || n.lv === 2 ? 13.5 : 12.5;
+        const n = N[i], lead = n.imp >= 5 || i === idea, px = alone && i === this.view.slice ? 16 : lead || n.lv === 2 ? 15 : 13.5;
         const font = `${lead || n.lv === 2 ? 700 : 400} ${px}px ${FONT}`;
         if (spokes && i !== M.root && n.f >= 0) {
           if (spokes.place(i, font, px, first.has(i), name => { count++; const quiet = idea >= 0 && !first.has(i) && N[idea].lv > 1; out_.push(Object.assign(name, { i, key: 'p' + i, alpha: quiet ? .5 : 1, leader: null, chip: i === idea, color: i === idea ? this.T['text-strong'] : unwritten(n) ? this.T['name-dim'] : lead ? this.T['name-head'] : this.T.name, font })); }, out_.filter(q => !q.radial))) continue;
@@ -1783,7 +1848,7 @@ const Wheel = (function () {
         const k = this.lie(l, x, y);
         c.save(); c.translate(x, y); c.rotate(k.turn); c.font = l.font; c.textAlign = 'left';
         if (l.chip) { c.fillStyle = this.T.tip; c.strokeStyle = this.T.border; c.lineWidth = 1; c.beginPath(); if (c.roundRect) c.roundRect(k.a - 4, -l.h / 2 - 2, l.w + 8, l.h + 4, 5); else c.rect(k.a - 4, -l.h / 2 - 2, l.w + 8, l.h + 4); c.fill(); c.stroke(); }
-        for (const row of l.rows) this.halo(c, row.t, k.a, row.at, l.color);
+        for (const row of l.rows) this.halo(c, row.t, k.a, row.at, l.color, true);
         c.restore(); c.globalAlpha = 1; return;
       }
       const d = l.leader;

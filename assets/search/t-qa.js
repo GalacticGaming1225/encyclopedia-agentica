@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("qa",{"qa":[45,32,18,1,10],"qalandia":[1284],"qanat":[4735],"qanats":[4735],"qantas":[5044],"qat":[7429]});
+window.SEARCH_SHARD("qa",{"qa":[45,32,18,1,10],"qalandia":[1284],"qanats":[4735],"qanat":[4735],"qantas":[5044],"qat":[7429]});
