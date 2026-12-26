@@ -1562,9 +1562,11 @@ const Wheel = (function () {
       const font = c.font, sharp = turned ? Math.max(2, this.dpr * 2) : this.dpr, key = font + '|' + color + '|' + sharp + '|' + t; let q = this.words.get(key);
       if (!q) {
         if (this.words.size > 1500) this.words.clear();
-        const w = this.textW(t, font), px = +(/([\d.]+)px/.exec(font) || [0, 16])[1], e = this.doc.createElement('canvas'), pad = 5, h = Math.ceil(px * 1.7) + 2 * pad, k = e.getContext('2d');
+        const w = this.textW(t, font), px = +(/([\d.]+)px/.exec(font) || [0, 16])[1], e = this.doc.createElement('canvas'), pad = 11, h = Math.ceil(px * 1.7) + 2 * pad, k = e.getContext('2d');
         e.width = Math.ceil((w + 2 * pad) * sharp); e.height = Math.ceil(h * sharp); k.scale(sharp, sharp); k.font = font; k.textBaseline = 'middle';
-        k.lineWidth = 5; k.lineJoin = 'round'; k.strokeStyle = this.T.halo; k.strokeText(t, pad, h / 2); k.fillStyle = color; k.fillText(t, pad, h / 2);
+        /* a soft dark ground first, so dots and lines do not show between the letters */
+        k.lineJoin = 'round'; k.strokeStyle = this.T.halo; k.lineWidth = 15; k.globalAlpha = .38; k.strokeText(t, pad, h / 2); k.lineWidth = 10; k.globalAlpha = .75; k.strokeText(t, pad, h / 2);
+        k.globalAlpha = 1; k.lineWidth = 5; k.strokeText(t, pad, h / 2); k.fillStyle = color; k.fillText(t, pad, h / 2);
         this.words.set(key, q = { e, w, pad, h, dw: e.width / sharp, dh: e.height / sharp });
       }
       let left = x - (c.textAlign === 'right' ? q.w : c.textAlign === 'center' ? q.w / 2 : 0) - q.pad, up = y - q.h / 2;
@@ -1689,8 +1691,8 @@ const Wheel = (function () {
         if (done.has(i) || !on[i] || !this.shown(i) || (!this.lit(i) && !first.has(i))) continue; done.add(i);
         if (beads && !first.has(i)) beads();
         if (idea >= 0 && N[idea].lv > 2 && !alone && this.view.slice < 0 && !first.has(i) && N[i].lv > 1) continue;
-        const n = N[i], lead = n.imp >= 5 || i === idea, px = alone && i === this.view.slice ? 16 : lead || n.lv === 2 ? 15 : 13.5;
-        const font = `${lead || n.lv === 2 ? 700 : 400} ${px}px ${FONT}`;
+        const n = N[i], lead = n.imp >= 5 || i === idea, px = alone && i === this.view.slice ? 16 : Math.round((lead || n.lv === 2 ? 15.5 : 14) * (alone ? 1 : clamp(H / 900, 1, 1.22)) * 2) / 2;
+        const font = `${lead || n.lv === 2 ? 700 : 600} ${px}px ${FONT}`;
         if (spokes && i !== M.root && n.f >= 0) {
           if (spokes.place(i, font, px, first.has(i), name => { count++; const quiet = idea >= 0 && !first.has(i) && N[idea].lv > 1; out_.push(Object.assign(name, { i, key: 'p' + i, alpha: quiet ? .5 : 1, leader: null, chip: i === idea, color: i === idea ? this.T['text-strong'] : unwritten(n) ? this.T['name-dim'] : lead ? this.T['name-head'] : this.T.name, font })); }, out_.filter(q => !q.radial))) continue;
           continue;
