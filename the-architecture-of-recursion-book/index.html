@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>The Architecture of Recursion (book) · Encyclopedia Agentica</title><link rel="icon" href="data:,"><meta name="description" content="The work (S07) defines recursion as a process whose own products, rules or representations become material for its later operation, and traces what follows."><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/rooms/themes/coachbuilt/theme.css"><link rel="stylesheet" href="../assets/rooms/plan/work/page/look.css"><link rel="stylesheet" href="../assets/rooms/plan/work/patterns/grounds.css"><link rel="stylesheet" href="../assets/rooms/plan/work/system/header.css"><link rel="stylesheet" href="../assets/rooms/plan/work/patterns/add-ons.css"><link rel="stylesheet" href="../assets/frame.css"></head>
+<body class="theme-dark ency-theme-coachbuilt " data-root="../">
+<script>if(location.search.indexOf('preview')>=0)document.body.classList.add('preview')</script>
+<header class="site-bar"><button type="button" class="menu-button" aria-label="Fields">☰</button><a href="../">Encyclopedia Agentica</a><div class="search"><input type="search" placeholder="Search all pages" aria-label="Search all pages"><div class="search-results" hidden></div></div></header>
+<div class="app"><nav class="mod-left-split"><div class="workspace-leaf-content"><a class="nav-file-title nav-top" href="../">Front page</a><a class="nav-file-title nav-top" href="../choose-a-field/">Choose a field</a><a class="nav-file-title nav-top" href="../map/">Map</a><a class="nav-file-title nav-top" href="../the-questions/">The questions</a><a class="nav-file-title nav-top" href="../the-books/">The books</a><a class="nav-file-title nav-top" href="../the-words/">The words</a><a class="nav-file-title nav-top" href="../the-lecture-hall/">The lecture hall</a><a class="nav-file-title nav-top" href="../one-of-a-kind/">One of a kind</a><div class="nav-folder"><a data-path="Your own ideas and systems" class="nav-folder-title" href="../your-own-ideas-and-systems/"><span class="nav-folder-title-content">Your own ideas and systems</span></a></div><div class="nav-folder"><a data-path="Reality and nature" class="nav-folder-title" href="../reality-and-nature/"><span class="nav-folder-title-content">Reality and nature</span></a></div><div class="nav-folder"><a data-path="Mind and experience" class="nav-folder-title" href="../mind-and-experience/"><span class="nav-folder-title-content">Mind and experience</span></a></div><div class="nav-folder"><a data-path="Knowledge and reasoning" class="nav-folder-title" href="../knowledge-and-reasoning/"><span class="nav-folder-title-content">Knowledge and reasoning</span></a></div><div class="nav-folder"><a data-path="Ethics and value" class="nav-folder-title" href="../ethics-and-value/"><span class="nav-folder-title-content">Ethics and value</span></a></div><div class="nav-folder"><a data-path="The person" class="nav-folder-title" href="../the-person/"><span class="nav-folder-title-content">The person</span></a></div><div class="nav-folder"><a data-path="Relationships and the body" class="nav-folder-title" href="../relationships-and-the-body/"><span class="nav-folder-title-content">Relationships and the body</span></a></div><div class="nav-folder"><a data-path="Power and freedom" class="nav-folder-title" href="../power-and-freedom/"><span class="nav-folder-title-content">Power and freedom</span></a></div><div class="nav-folder"><a data-path="Society and culture" class="nav-folder-title" href="../society-and-culture/"><span class="nav-folder-title-content">Society and culture</span></a></div><div class="nav-folder"><a data-path="Work, property and economy" class="nav-folder-title" href="../work-property-and-economy/"><span class="nav-folder-title-content">Work, property and economy</span></a></div><div class="nav-folder"><a data-path="Law and government" class="nav-folder-title" href="../law-and-government/"><span class="nav-folder-title-content">Law and government</span></a></div><div class="nav-folder"><a data-path="Force, war and political orders" class="nav-folder-title" href="../force-war-and-political-orders/"><span class="nav-folder-title-content">Force, war and political orders</span></a></div><div class="nav-folder"><a data-path="History and change" class="nav-folder-title" href="../history-and-change/"><span class="nav-folder-title-content">History and change</span></a></div><div class="nav-folder"><a data-path="Technology and artificial intelligence" class="nav-folder-title" href="../technology-and-artificial-intelligence/"><span class="nav-folder-title-content">Technology and artificial intelligence</span></a></div><div class="nav-folder"><a data-path="Religion" class="nav-folder-title" href="../religion/"><span class="nav-folder-title-content">Religion</span></a></div></div></nav><main class="main"><div class="markdown-preview-view markdown-rendered kms level-core hue-1 kind-text book-page ground-mahogany"><div class="markdown-preview-sizer markdown-preview-section"><div class="mod-header mod-ui"><h1 class="inline-title">The Architecture of Recursion (book)</h1></div><div class="el-div"><div data-callout-metadata="plain" data-callout="backdrop" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><div class="ency-kind"><img alt="" src="../assets/rooms/plan/work/directory/gold/special-cases--document.webp"><span>Text</span></div>The Architecture of Recursion</div></div><div class="callout-content">
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="trail" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><a class="internal-link pl" href="../">Front page</a> › <a class="internal-link pl" href="../the-books/">The books</a> › <strong>The Architecture of Recursion</strong></div></div><div class="callout-content">
+</div></div>
+</div><div class="el-p"><p>The work (S07) defines recursion as a process whose own products, rules or representations become material for its later operation, and traces what follows.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="volume" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"></div></div><div class="callout-content">
+<p>112 pages · 8,059 words · about 1 hour of reading</p>
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="claim" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Main claims</div></div><div class="callout-content">
+<ol>
+<li>Re-entry is what matters. &quot;Some output or transformed structure must become material for later operation.&quot;</li>
+<li>Finite recursion is normal. &quot;Well-founded finite recursion is ordinary.&quot;</li>
+<li>Higher levels can be wrong. &quot;Higher-order representations remain fallible.&quot;</li>
+<li>Recursion can go either way on error. &quot;The sign of recursion depends on the transformation.&quot;</li>
+<li>Closed self-checking can fool itself. &quot;Closed self-evaluation can become self-confirming.&quot;</li>
+<li>Repeated use is not proof. &quot;Using a theory repeatedly does not prove it true.&quot;</li>
+<li>Self-modifying AI is not thereby conscious. &quot;Self-modification and meta-control remain functionally distinct from consciousness.&quot;</li>
+</ol>
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="contents" data-callout-fold="-" class="callout is-collapsible is-collapsed"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Chapters</div><div class="callout-fold is-collapsed"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-chevron-down" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div><div class="callout-content">
+<ol>
+<li>Abstract</li>
+<li>1. The Recursion Problem</li>
+<li>2. Recursion</li>
+<li>3. Recursive Relation</li>
+<li>4. Recursion Is Not Repetition</li>
+<li>5. Repetition</li>
+<li>6. Iteration</li>
+<li>7. Iteration Is Broader Than Recursion</li>
+<li>8. Recursive Application</li>
+<li>9. Base Case</li>
+<li>10. Recursive Case</li>
+<li>11. Termination</li>
+<li>12. Nontermination</li>
+<li>13. Infinite Regress</li>
+<li>14. Recursion Is Not Infinite Regress</li>
+<li>15. Recursive Depth</li>
+<li>16. Shallow Recursion</li>
+<li>17. Deep Recursion</li>
+<li>18. Depth Is Not Quality</li>
+<li>19. Recursive Breadth</li>
+<li>20. Breadth Is Distinct From Depth</li>
+<li>21. Recursive Domain</li>
+<li>22. Closed Recursive Domain</li>
+<li>23. Open Recursive Domain</li>
+<li>24. Type Preservation</li>
+<li>25. Type Transformation</li>
+<li>26. Recursive Compatibility</li>
+<li>27. Recursion and Interface</li>
+<li>28. Internal Recursion</li>
+<li>29. Externalized Recursion</li>
+<li>30. Recursive State Transformation</li>
+<li>31. State Update Is Not Automatically Recursion</li>
+<li>32. Recursive Representation</li>
+<li>33. Meta-Representation</li>
+<li>34. Recursive Representation Is Not Self-Reference</li>
+<li>35. Self-Reference</li>
+<li>36. Self-Reference Is Not Recursion</li>
+<li>37. Recursive Self-Reference</li>
+<li>38. Reflexivity</li>
+<li>39. Reflexivity Is Not Recursion</li>
+<li>40. Recursive Reflexivity</li>
+<li>41. Self-Modification</li>
+<li>42. Self-Modification Is Not Recursion</li>
+<li>43. Recursive Self-Modification</li>
+<li>44. Meta-Modification</li>
+<li>45. Meta-Level</li>
+<li>46. Object Level</li>
+<li>47. Meta-Object Relation</li>
+<li>48. Meta-Meta Level</li>
+<li>49. Meta-Level Is Not Superior by Definition</li>
+<li>50. Meta-Level Regress</li>
+<li>51. Grounding Level</li>
+<li>52. Stopping Rule</li>
+<li>53. Termination Condition</li>
+<li>54. Resource-Bounded Recursion</li>
+<li>55. Unbounded Formal Recursion</li>
+<li>56. Recursive Cost</li>
+<li>57. Recursion Explosion</li>
+<li>58. Branching Recursion</li>
+<li>59. Linear Recursion</li>
+<li>60. Tree Recursion</li>
+<li>61. Mutual Recursion</li>
+<li>62. Indirect Recursion</li>
+<li>63. Direct Recursion</li>
+<li>64. Structural Recursion</li>
+<li>65. Recursive Object</li>
+<li>66. Recursive Data Structure</li>
+<li>67. Recursive Definition</li>
+<li>68. Recursive Definition Requires Grounding</li>
+<li>69. Circular Definition</li>
+<li>70. Recursion Is Not Circular Definition</li>
+<li>71. Circular Causation Boundary</li>
+<li>72. Feedback</li>
+<li>73. Feedback Is Not Recursion</li>
+<li>74. Recursive Feedback</li>
+<li>75. Feedback Gain Is Not Recursive Depth</li>
+<li>76. Control Loop</li>
+<li>77. Recursive Control</li>
+<li>78. Meta-Control</li>
+<li>79. Recursive Regulation</li>
+<li>80. Rule</li>
+<li>81. Rule Application</li>
+<li>82. Rule Revision</li>
+<li>83. Recursive Rule Revision</li>
+<li>84. Meta-Rule</li>
+<li>85. Rule Hierarchy</li>
+<li>86. Rule Hierarchy Is Not Recursion Automatically</li>
+<li>87. Rule Self-Application</li>
+<li>88. Type Violation</li>
+<li>89. Typed Recursion</li>
+<li>90. Untyped Recursion</li>
+<li>91. Self-Application</li>
+<li>92. Self-Application Is Stronger Than Ordinary Recursion</li>
+<li>93. Higher-Order Function</li>
+<li>94. Higher-Order Is Not Recursion</li>
+<li>95. Function Generator</li>
+<li>96. Recursive Function Generation</li>
+<li>97. Procedure</li>
+<li>98. Procedure Revision</li>
+<li>99. Recursive Procedure Revision</li>
+<li>100. Algorithmic Recursion</li>
+<li>101. Recurrence Relation</li>
+<li>102. Recurrence Is Not Always Operational Recursion</li>
+<li>103. Fixed Point</li>
+<li>104. Fixed Point as Recursive Closure</li>
+<li>105. Stable Fixed Point</li>
+<li>106. Unstable Fixed Point</li>
+<li>107. Multiple Fixed Points</li>
+<li>108. No Fixed Point</li>
+<li>109. Limit Cycle</li>
+<li>110. Convergence</li>
+<li>111. Divergence</li>
+<li>112. Oscillatory Recursion</li>
+<li>113. Chaotic-Like Recursion</li>
+<li>114. Recursion and Path Dependence</li>
+<li>115. Recursive Accumulation</li>
+<li>116. Recursive Amplification</li>
+<li>117. Recursive Damping</li>
+<li>118. Recursive Selection</li>
+<li>119. Selection Changes Its Own Input Population</li>
+<li>120. Recursive Adaptation</li>
+<li>121. Recursive Learning</li>
+<li>122. Meta-Learning</li>
+<li>123. Meta-Learning Is Recursive Only When Reapplied</li>
+<li>124. Recursive Correction</li>
+<li>125. Error-on-Error Detection</li>
+<li>126. Meta-Error</li>
+<li>127. Recursive Audit</li>
+<li>128. Audit Regress</li>
+<li>129. Recursive Validation</li>
+<li>130. Validation Boundary</li>
+<li>131. Recursive Epistemology</li>
+<li>132. Meta-Belief</li>
+<li>133. Confidence About Confidence</li>
+<li>134. Higher-Order Evidence</li>
+<li>135. Recursive Inquiry</li>
+<li>136. Methodological Recursion</li>
+<li>137. Methodological Self-Application Requires Caution</li>
+<li>138. Recursive Theory</li>
+<li>139. Theory Reflexivity</li>
+<li>140. Recursive Theory Revision</li>
+<li>141. Meta-Theory</li>
+<li>142. Theory Is Not Automatically Recursive</li>
+<li>143. Recursive Design</li>
+<li>144. Design Rule</li>
+<li>145. Meta-Design</li>
+<li>146. Recursive Design Loop</li>
+<li>147. Self-Design</li>
+<li>148. Self-Design Is Not Self-Authorship by Definition</li>
+<li>149. Recursive Governance</li>
+<li>150. Governance Object Level</li>
+<li>151. Constitutional Level</li>
+<li>152. Meta-Constitutional Level</li>
+<li>153. Amendment Rule</li>
+<li>154. Amendment Rule Can Be Self-Applicable</li>
+<li>155. Entrenchment</li>
+<li>156. Recursive Entrenchment</li>
+<li>157. Self-Entrenchment Risk</li>
+<li>158. Recursive Openness</li>
+<li>159. Correctable Governance</li>
+<li>160. Recursive Bureaucracy</li>
+<li>161. Meta-Governance</li>
+<li>162. Governance Recursion Is Not Infinite</li>
+<li>163. Recursive Institution</li>
+<li>164. Institutional Reproduction</li>
+<li>165. Recursive Culture</li>
+<li>166. Meta-Norm</li>
+<li>167. Norm Recursion</li>
+<li>168. Recursive Law</li>
+<li>169. Recursive Markets</li>
+<li>170. Strategic Recursion</li>
+<li>171. Higher-Order Expectation</li>
+<li>172. Common-Knowledge-Like Recursion</li>
+<li>173. Finite Higher-Order Belief</li>
+<li>174. Infinite Common Knowledge as Idealization</li>
+<li>175. Strategic Depth</li>
+<li>176. Strategic Depth Is Not Intelligence Alone</li>
+<li>177. Recursive Prediction</li>
+<li>178. Prediction Feedback</li>
+<li>179. Self-Fulfilling Recursive Prediction</li>
+<li>180. Self-Defeating Recursive Prediction</li>
+<li>181. Recursive Representation in Society</li>
+<li>182. Classification Recursion</li>
+<li>183. Metric Recursion</li>
+<li>184. Proxy Recursion</li>
+<li>185. Capture Recursion</li>
+<li>186. Ratchet Recursion</li>
+<li>187. Dependency Recursion</li>
+<li>188. Recursive Formation</li>
+<li>189. Recursive Identity</li>
+<li>190. Identity Loop</li>
+<li>191. Recursive Agency</li>
+<li>192. Policy Revision</li>
+<li>193. Meta-Policy</li>
+<li>194. Goal Revision</li>
+<li>195. Meta-Goal</li>
+<li>196. Preference Revision</li>
+<li>197. Meta-Preference</li>
+<li>198. Self-Model Revision</li>
+<li>199. Environment Selection</li>
+<li>200. Recursive Self-Direction</li>
+<li>201. Authorship Boundary</li>
+<li>202. Self-Creation Fallacy</li>
+<li>203. Recursive Artificial Agent</li>
+<li>204. Base Model Is Not Recursively Self-Modifying Agent by Default</li>
+<li>205. Agent Loop</li>
+<li>206. Agent Loop Is Not Recursion Automatically</li>
+<li>207. Recursive Planning</li>
+<li>208. Recursive Tool Use</li>
+<li>209. Recursive Code Modification</li>
+<li>210. Self-Hosting</li>
+<li>211. Self-Hosting Is Not Autonomous Self-Creation</li>
+<li>212. Bootstrapping</li>
+<li>213. Recursive Bootstrapping</li>
+<li>214. Capability Ladder</li>
+<li>215. Bootstrapping Is Not Guaranteed Improvement</li>
+<li>216. Recursive Error Amplification</li>
+<li>217. Error Compounding</li>
+<li>218. Recursive Noise Accumulation</li>
+<li>219. Recursive Compression Loss</li>
+<li>220. Recursive Citation Drift</li>
+<li>221. Recursive Data Contamination</li>
+<li>222. Recursive Synthetic Data</li>
+<li>223. Recursive Hallucination Risk</li>
+<li>224. Recursive Validation Risk</li>
+<li>225. Self-Validation Loop</li>
+<li>226. External Constraint</li>
+<li>227. Recursive Closure</li>
+<li>228. Closure Risk</li>
+<li>229. Open Recursion</li>
+<li>230. Open–Closed Balance</li>
+<li>231. Recursive Stability</li>
+<li>232. Recursive Instability</li>
+<li>233. Recursive Robustness</li>
+<li>234. Recursive Fragility</li>
+<li>235. Error-Correcting Recursion</li>
+<li>236. Convergent Correction</li>
+<li>237. Divergent Correction</li>
+<li>238. Recursive Overshoot</li>
+<li>239. Recursive Oscillation</li>
+<li>240. Recursive Damping</li>
+<li>241. Step Size</li>
+<li>242. Step Size Tradeoff</li>
+<li>243. Adaptive Step Size</li>
+<li>244. Recursive Parameter Tuning</li>
+<li>245. Hyperparameter-Like Level</li>
+<li>246. Recursive Search</li>
+<li>247. Search Tree</li>
+<li>248. Backtracking</li>
+<li>249. Pruning</li>
+<li>250. Recursive Exploration</li>
+<li>251. Recursive Optimization</li>
+<li>252. Meta-Optimization</li>
+<li>253. Optimization Target Drift</li>
+<li>254. Recursive Goal Drift</li>
+<li>255. Recursive Alignment</li>
+<li>256. Alignment Is Not Normative Truth</li>
+<li>257. Recursive Coordination</li>
+<li>258. Protocol Revision</li>
+<li>259. Meta-Protocol</li>
+<li>260. Recursive Standards</li>
+<li>261. Recursive Infrastructure</li>
+<li>262. Recursive Production</li>
+<li>263. Recursive Capital Formation</li>
+<li>264. Recursive Knowledge Production</li>
+<li>265. Recursive Science</li>
+<li>266. Recursive Technology</li>
+<li>267. Recursive Institutional Learning</li>
+<li>268. Institutional Memory Is Not Recursion</li>
+<li>269. Recursive Culture Transmission</li>
+<li>270. Recursive Language</li>
+<li>271. Metalinguistic Recursion</li>
+<li>272. Recursive Representation in Mathematics</li>
+<li>273. Paradox Boundary</li>
+<li>274. Recursion Does Not Imply Paradox</li>
+<li>275. Well-Founded Recursion</li>
+<li>276. Non-Well-Founded Recursion</li>
+<li>277. Cycle Is Not Error by Definition</li>
+<li>278. Fixed-Point Semantics</li>
+<li>279. Least Fixed Point</li>
+<li>280. Greatest Fixed Point</li>
+<li>281. Recursive Identity</li>
+<li>282. Identity Through Recursive Change</li>
+<li>283. Recursive Replacement</li>
+<li>284. Ship-of-Theseus Boundary</li>
+<li>285. Recursive Composition</li>
+<li>286. Nested Whole</li>
+<li>287. Fractal-Like Structure</li>
+<li>288. Self-Similarity</li>
+<li>289. Recursive Hierarchy</li>
+<li>290. Hierarchy Is Not Recursion Automatically</li>
+<li>291. Recursive Network</li>
+<li>292. Recursive Modular System</li>
+<li>293. Recursive Domain Projection</li>
+<li>294. Meta-Domain</li>
+<li>295. Library Recursion</li>
+<li>296. Corpus Self-Application</li>
+<li>297. Corpus Recursion Is Bounded</li>
+<li>298. Core Freeze as Stopping Rule</li>
+<li>299. Recursive Revision of the Library</li>
+<li>300. Revision Firewall</li>
+<li>301. Epistemic Firewall</li>
+<li>302. Recursive Application Is Not Recursive Validation</li>
+<li>303. Self-Confirmation Risk</li>
+<li>304. Independence Requirement</li>
+<li>305. Recursive Evidence Contamination</li>
+<li>306. Provenance Through Recursion</li>
+<li>307. Recursive Trace</li>
+<li>308. Traceability</li>
+<li>309. Recursive Versioning</li>
+<li>310. Version Branch</li>
+<li>311. Merge</li>
+<li>312. Merge Conflict</li>
+<li>313. Recursive Fork</li>
+<li>314. Fork Identity</li>
+<li>315. Recursive Evolution</li>
+<li>316. Recursive Search for Better Rules</li>
+<li>317. Meta-Heuristic</li>
+<li>318. Heuristic Recursion</li>
+<li>319. Recursive Learning Trap</li>
+<li>320. Self-Generated Curriculum</li>
+<li>321. Curriculum Drift</li>
+<li>322. Recursive Self-Evaluation</li>
+<li>323. Self-Evaluation Bias</li>
+<li>324. Recursive Peer Evaluation</li>
+<li>325. Evaluation Network</li>
+<li>326. Recursive Consensus Formation</li>
+<li>327. Consensus Feedback</li>
+<li>328. Epistemic Lock-In</li>
+<li>329. Recursive Legitimacy</li>
+<li>330. Recursive Power</li>
+<li>331. Power Accumulation Loop</li>
+<li>332. Recursive Dependency</li>
+<li>333. Recursive Opportunity</li>
+<li>334. Cumulative Advantage</li>
+<li>335. Cumulative Disadvantage</li>
+<li>336. Recursive Inequality</li>
+<li>337. Recursive Advantage Is Not Merit</li>
+<li>338. Recursive Disadvantage Is Not Destiny</li>
+<li>339. Recursive Intervention</li>
+<li>340. One-Shot Intervention</li>
+<li>341. Structural Intervention</li>
+<li>342. Recursive Policy</li>
+<li>343. Adaptive Policy</li>
+<li>344. Recursive Design Risk</li>
+<li>345. Governance of Recursion</li>
+<li>346. Recursive Permission</li>
+<li>347. Recursive Sandbox</li>
+<li>348. Recursive Rollback</li>
+<li>349. Checkpoint</li>
+<li>350. Recursive Branch Testing</li>
+<li>351. Recursive Safety Boundary</li>
+<li>352. Recursive Analysis Test</li>
+<li>353. Repetition Test</li>
+<li>354. Self-Reference Test</li>
+<li>355. Reflexivity Test</li>
+<li>356. Meta-Level Test</li>
+<li>357. Termination Test</li>
+<li>358. Fixed-Point Test</li>
+<li>359. Stability Test</li>
+<li>360. Error-Amplification Test</li>
+<li>361. External-Constraint Test</li>
+<li>362. Self-Validation Test</li>
+<li>363. Rule-Revision Test</li>
+<li>364. Governance-Recursion Test</li>
+<li>365. Agency-Recursion Test</li>
+<li>366. Learning-Recursion Test</li>
+<li>367. Coordination-Recursion Test</li>
+<li>368. Recursion Trace Test</li>
+<li>369. Canonical Recursion Vocabulary</li>
+<li>370. Recursion Fallacy: Repetition Equals Recursion</li>
+<li>371. Recursion Fallacy: Feedback Equals Recursion</li>
+<li>372. Recursion Fallacy: Self-Reference Equals Recursion</li>
+<li>373. Recursion Fallacy: Reflexivity Equals Recursion</li>
+<li>374. Recursion Fallacy: Self-Modification Equals Recursion</li>
+<li>375. Recursion Fallacy: Meta-Level Equals Better Level</li>
+<li>376. Recursion Fallacy: More Depth Means More Intelligence</li>
+<li>377. Recursion Fallacy: Recursion Requires Infinity</li>
+<li>378. Recursion Fallacy: Recursive Definition Is Circular Definition</li>
+<li>379. Recursion Fallacy: Cycle Equals Paradox</li>
+<li>380. Recursion Fallacy: Fixed Point Equals Optimal Point</li>
+<li>381. Recursion Fallacy: Convergence Equals Truth</li>
+<li>382. Recursion Fallacy: Self-Consistency Equals External Validity</li>
+<li>383. Recursion Fallacy: Self-Evaluation Equals Independent Validation</li>
+<li>384. Recursion Fallacy: Self-Correction Guarantees Improvement</li>
+<li>385. Recursion Fallacy: Meta-Learning Guarantees Better Learning</li>
+<li>386. Recursion Fallacy: Self-Modification Means Autonomy</li>
+<li>387. Recursion Fallacy: Recursive Agency Means Self-Creation</li>
+<li>388. Recursion Fallacy: Constitutional Layer Eliminates Regress</li>
+<li>389. Recursion Fallacy: Amendment Power Means Unlimited Revision</li>
+<li>390. Recursion Fallacy: Recursive Governance Is Always More Democratic or Correctable</li>
+<li>391. Recursion Fallacy: Recursive Markets Are Rational by Construction</li>
+<li>392. Recursion Fallacy: Recursive Metrics Improve Measurement</li>
+<li>393. Recursion Fallacy: Recursive Advantage Equals Merit</li>
+<li>394. Recursion Fallacy: Recursive Disadvantage Is Irreversible</li>
+<li>395. Recursion Fallacy: Self-Hosting Means Independence</li>
+<li>396. Recursion Fallacy: Recursive AI Means Conscious AI</li>
+<li>397. Recursion Fallacy: Recursive AI Means Moral Standing</li>
+<li>398. Recursion Fallacy: Recursive Application Validates Theory</li>
+<li>399. Recursion Fallacy: Commercial Feedback Validates Foundations</li>
+<li>400. Recursion Fallacy: More Governance Layers Mean More Accountability</li>
+<li>401. Boundary With F02 — Identity</li>
+<li>402. Boundary With F04 — Parts and Wholes</li>
+<li>403. Boundary With F05 — Relations</li>
+<li>404. Boundary With F07 — States and Change</li>
+<li>405. Boundary With F08 — Systems and Environments</li>
+<li>406. Boundary With F09 — Information</li>
+<li>407. Boundary With F10A — Representation</li>
+<li>408. Boundary With F13 — Reflexivity</li>
+<li>409. Boundary With S05 — Interfaces</li>
+<li>410. Boundary With S06 — Function and Purpose</li>
+<li>411. Boundary With M03 — Feedback</li>
+<li>412. Boundary With M04 — Regulation and Control</li>
+<li>413. Boundary With M05 — Adaptive Change</li>
+<li>414. Boundary With CM01 — Formation</li>
+<li>415. Boundary With CM02 — Learning</li>
+<li>416. Boundary With CM03 — Proxy Displacement</li>
+<li>417. Boundary With CM04 — Capture</li>
+<li>418. Boundary With CM05 — Ratcheting and Lock-In</li>
+<li>419. Boundary With CM06 — Correction</li>
+<li>420. Boundary With BR08 — Recursive Self-Direction</li>
+<li>421. Boundary With T01 — Theory</li>
+<li>422. Boundary With D01 — Design</li>
+<li>423. Boundary With D02 — Intervention, Evaluation, and Revision</li>
+<li>424. Boundary With CP02 — Algorithms and Programs</li>
+<li>425. Boundary With AI02 — Artificial Agency</li>
+<li>426. Boundary With AI03 — Epistemology of Artificial Systems</li>
+<li>427. Core Propositions Exported by S07</li>
+<li>428. Closing</li>
+</ol>
+</div></div>
+</div><div class="el-h2"><h2 data-heading="What it says" id="what-it-says">What it says</h2>
+</div><div class="el-p"><p>Doing something again is not enough. Recursion requires that an operation be reapplied to what it, or its family of operations, produced earlier. The text separates it from repetition, iteration (ordered repeating, which only overlaps), feedback, self-reference, reflexivity (a system examining itself), a single self-change, and endless regress.</p>
+</div><div class="el-p"><p>Basic vocabulary covers base case (where it stops), termination, depth and breadth (more depth is not more quality), the set of things it can be reapplied to, internal or external loops, representations of representations, and self-modification that can change what later self-modification does. Meta-levels operate on lower levels; a higher level is not automatically better, and practice needs a stopping rule and finite resources. It covers branching, mutual and structural recursion, well-founded versus circular definitions, rules that govern rules, type limits on self-application, fixed points (states the operation leaves unchanged), convergence, divergence, oscillation and cycles.</p>
+</div><div class="el-p"><p>It then applies this widely: control of controllers, learning how to learn, auditing audits, theories that change what they study, design processes that redesign themselves, amendment rules in governance (which can help correction or entrench power), people modelling each other's models, classifications and metrics that change behaviour and so the next round of data, revision of one's own goals and preferences, artificial agents that change memory, plans or code, and bootstrapping.</p>
+</div><div class="el-p"><p>Risks are prominent: errors compounding, noise, loss through summaries of summaries, citation drift, generated data entering training, and a system validating itself with its own criteria. Safeguards are outside evidence, preserved lineage, limits on what may be modified, sandboxes, checkpoints, rollback and audit. The same structure can also reduce error. On the Library, it says the freeze of the core works acts as a stopping rule unless a coverage or boundary failure appears, and that applying a theory repeatedly does not prove it.</p>
+</div><div class="el-p"><p>It ends with tests, fallacies (including that recursive AI means conscious AI) and 32 propositions.</p>
+</div><div class="el-h2"><h2 data-heading="In the encyclopedia" id="in-the-encyclopedia">In the encyclopedia</h2>
+</div><div class="el-ul"><ul>
+<li><a class="internal-link pl" href="../your-own-ideas-and-systems/the-architecture-of-recursion/">The architecture of recursion</a></li>
+</ul>
+</div></div></div></main></div>
+<script src="../assets/site.js" defer></script></body></html>

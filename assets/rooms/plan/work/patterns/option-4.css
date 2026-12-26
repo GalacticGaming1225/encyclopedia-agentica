@@ -1,0 +1,54 @@
+
+.kms.kms.kms.hue-1 { --weave:url(silk-c.jpg); --weave-w:340px; }
+.kms.kms.kms.hue-2 { --weave:url(silk-d.jpg); --weave-w:340px; }
+.kms.kms.kms.hue-3 { --weave:url(silk-e.jpg); --weave-w:360px; }
+.kms.kms.kms.hue-13 { --weave:url(silk-a.jpg); --weave-w:380px; }
+.kms.kms.kms.hue-8 { --weave:url(silk-b.jpg); --weave-w:380px; }
+.kms.kms.kms {
+  --s-ground: linear-gradient(rgba(76,12,17,0),rgba(76,12,17,0)), var(--weave) 0 0 / var(--weave-w) auto, #4c0c11;
+  --s-node: linear-gradient(rgba(28,19,18,0.15),rgba(28,19,18,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #1c1312;
+  --s-definition: linear-gradient(rgba(16,32,41,0.22),rgba(16,32,41,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #102029;
+  --s-case: linear-gradient(rgba(43,15,22,0.2),rgba(43,15,22,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #2b0f16;
+  --s-test: linear-gradient(rgba(16,35,26,0.22),rgba(16,35,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #10231a;
+  --s-objection: linear-gradient(rgba(58,13,17,0.2),rgba(58,13,17,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #3a0d11;
+  --s-table-head: linear-gradient(rgba(92,15,21,0.15),rgba(92,15,21,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #5c0f15;
+  --s-box-frame: linear-gradient(rgba(92,15,21,0.1),rgba(92,15,21,0.1)), var(--weave) 0 0 / var(--weave-w) auto, #5c0f15;
+  --s-box-title: linear-gradient(rgba(23,17,16,0.2),rgba(23,17,16,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #171110;
+  --s-contents-head: linear-gradient(rgba(23,17,16,0.2),rgba(23,17,16,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #171110;
+}
+body.mock .markdown-preview-view.markdown-rendered.kms.kms.kms.kms { background:var(--s-ground) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms .callout[data-callout="node"] { background:var(--s-node) !important; background-blend-mode:normal, soft-light !important; padding:18px 22px 20px; }
+.kms.kms.kms .callout[data-callout="definition"] { background:var(--s-definition) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms .callout[data-callout="case"] { background:var(--s-case) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms .callout[data-callout="test"] { background:var(--s-test) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms .callout[data-callout="objection"] { background:var(--s-objection) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms .markdown-preview-sizer > .el-table thead tr > th { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms .markdown-preview-sizer > .el-table thead tr { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms .markdown-preview-sizer > .el-table thead tr > th { background:transparent !important; }
+.kms.kms.kms .callout[data-callout="infobox"] { background:var(--s-box-frame) !important; background-blend-mode:normal, soft-light !important; padding:13px; }
+.kms.kms.kms .callout[data-callout="infobox"] > .callout-title { background:var(--s-box-title) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms .callout[data-callout="contents"] > .callout-title { background:var(--s-contents-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms .callout[data-callout="node"] li:nth-child(1) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--up-l),.14),rgba(var(--up-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms .callout[data-callout="node"] li:nth-child(5) a { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--down-l),.14),rgba(var(--down-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms .callout[data-callout="node"] li:nth-child(3) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--here-l),.14),rgba(var(--here-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+
+.kms.kms.kms .callout:is([data-callout="definition"],[data-callout="case"],[data-callout="test"],[data-callout="objection"]) a { color:#f8c59a !important; }
+.kms.kms.kms .callout[data-callout="definition"] > .callout-title { color:#c2e4f8 !important; }
+.kms.kms.kms .callout[data-callout="test"] > .callout-title { color:#b2eecd !important; }
+.kms.kms.kms .callout[data-callout="objection"] > .callout-title::before { color:#eed9a4 !important; }
+.kms.kms.kms .callout[data-callout="node"] a { color:#f8c59a !important; }
+.kms.kms.kms.level-field .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.level-category .callout[data-callout="node"] li:nth-child(1) a { color:#fbd3b2 !important; }
+.kms.kms.kms.level-core .callout[data-callout="node"] li:nth-child(1) a { color:#ecdbf7 !important; }
+.kms.kms.kms.level-subpage .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.level-field .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#fbd3b2 !important; }
+.kms.kms.kms.level-category .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#ecdbf7 !important; }
+.kms.kms.kms.level-core .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#c8e3fb !important; }
+.kms.kms.kms.level-subpage .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#bdf3d4 !important; }
+.kms.kms.kms.level-field .callout[data-callout="node"] li:nth-child(5) a { color:#ecdbf7 !important; }
+.kms.kms.kms.level-category .callout[data-callout="node"] li:nth-child(5) a { color:#c8e3fb !important; }
+.kms.kms.kms.level-core .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+.kms.kms.kms.level-subpage .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+
+.kms.kms.kms { --brass:#b98a35; --brass-hi:#eac67c; --brass-lo:#6a4a1c; }
+.kms.kms.kms .callout[data-callout="claim"] > .callout-title { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }

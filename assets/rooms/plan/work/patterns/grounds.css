@@ -1,0 +1,547 @@
+
+.kms.kms.kms.ground-damask.hue-1 { --weave:url(silk-c.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-damask.hue-2 { --weave:url(silk-d.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-damask.hue-3 { --weave:url(silk-e.jpg); --weave-w:360px; }
+.kms.kms.kms.ground-damask.hue-13 { --weave:url(silk-a.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-damask.hue-8 { --weave:url(silk-b.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-damask {
+  --s-ground: linear-gradient(transparent,transparent), var(--weave) 0 0 / var(--weave-w) auto, #1b1410;
+  --s-node: linear-gradient(rgba(32,24,19,0.2),rgba(32,24,19,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #201813;
+  --s-definition: linear-gradient(rgba(16,32,41,0.22),rgba(16,32,41,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #102029;
+  --s-case: linear-gradient(rgba(36,19,26,0.22),rgba(36,19,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #24131a;
+  --s-test: linear-gradient(rgba(16,35,26,0.22),rgba(16,35,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #10231a;
+  --s-objection: linear-gradient(rgba(38,17,19,0.15),rgba(38,17,19,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #261113;
+  --s-table-head: linear-gradient(rgba(42,20,14,0.2),rgba(42,20,14,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #2a140e;
+  --s-box-frame: linear-gradient(rgba(44,23,15,0.2),rgba(44,23,15,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #2c170f;
+  --s-box-title: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+  --s-contents-head: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+}
+.markdown-preview-view.markdown-rendered.kms.kms.kms.kms.ground-damask { background:var(--s-ground) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-damask .callout[data-callout="node"] { background:var(--s-node) !important; background-blend-mode:normal, soft-light !important; padding:18px 22px 20px; }
+.kms.kms.kms.ground-damask .callout[data-callout="definition"] { background:var(--s-definition) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-damask .callout[data-callout="case"] { background:var(--s-case) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-damask .callout[data-callout="test"] { background:var(--s-test) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-damask .callout[data-callout="objection"] { background:var(--s-objection) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-damask .markdown-preview-sizer > .el-table thead tr > th { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-damask .markdown-preview-sizer > .el-table thead tr { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-damask .markdown-preview-sizer > .el-table thead tr > th { background:transparent !important; }
+.kms.kms.kms.ground-damask .callout[data-callout="infobox"] { background:var(--s-box-frame) !important; background-blend-mode:normal, soft-light !important; padding:13px; }
+.kms.kms.kms.ground-damask .callout[data-callout="infobox"] > .callout-title { background:var(--s-box-title) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-damask .callout[data-callout="contents"] > .callout-title { background:var(--s-contents-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-damask .callout[data-callout="node"] li:nth-child(1) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--up-l),.14),rgba(var(--up-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-damask .callout[data-callout="node"] li:nth-child(5) a { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--down-l),.14),rgba(var(--down-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-damask .callout[data-callout="node"] li:nth-child(3) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--here-l),.14),rgba(var(--here-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+
+.kms.kms.kms.ground-damask .callout:is([data-callout="definition"],[data-callout="case"],[data-callout="test"],[data-callout="objection"]) a { color:#f8c59a !important; }
+.kms.kms.kms.ground-damask .callout[data-callout="definition"] > .callout-title { color:#c2e4f8 !important; }
+.kms.kms.kms.ground-damask .callout[data-callout="test"] > .callout-title { color:#b2eecd !important; }
+.kms.kms.kms.ground-damask .callout[data-callout="objection"] > .callout-title::before { color:#eed9a4 !important; }
+.kms.kms.kms.ground-damask .callout[data-callout="node"] a { color:#f8c59a !important; }
+.kms.kms.kms.ground-damask.level-field .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-damask.level-category .callout[data-callout="node"] li:nth-child(1) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-damask.level-core .callout[data-callout="node"] li:nth-child(1) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-damask.level-subpage .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-damask.level-field .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-damask.level-category .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-damask.level-core .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-damask.level-subpage .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-damask.level-field .callout[data-callout="node"] li:nth-child(5) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-damask.level-category .callout[data-callout="node"] li:nth-child(5) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-damask.level-core .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-damask.level-subpage .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+
+
+.kms.kms.kms.kms.ground-damask{--weave:url(silk-a.jpg);--weave-w:360px}
+
+.kms.kms.kms.ground-marbled.hue-1 { --weave:url(marble-stone.jpg); --weave-w:300px; }
+.kms.kms.kms.ground-marbled.hue-2 { --weave:url(marble-vein.jpg); --weave-w:420px; }
+.kms.kms.kms.ground-marbled.hue-3 { --weave:url(marble-ring.jpg); --weave-w:300px; }
+.kms.kms.kms.ground-marbled.hue-13 { --weave:url(marble-curl.jpg); --weave-w:480px; }
+.kms.kms.kms.ground-marbled.hue-8 { --weave:url(marble-comb.jpg); --weave-w:360px; }
+.kms.kms.kms.ground-marbled {
+  --s-ground: linear-gradient(transparent,transparent), var(--weave) 0 0 / var(--weave-w) auto, #1b1410;
+  --s-node: linear-gradient(rgba(32,24,19,0.3),rgba(32,24,19,0.3)), var(--weave) 0 0 / var(--weave-w) auto, #201813;
+  --s-definition: linear-gradient(rgba(16,32,41,0.32),rgba(16,32,41,0.32)), var(--weave) 0 0 / var(--weave-w) auto, #102029;
+  --s-case: linear-gradient(rgba(36,19,26,0.3),rgba(36,19,26,0.3)), var(--weave) 0 0 / var(--weave-w) auto, #24131a;
+  --s-test: linear-gradient(rgba(16,35,26,0.35),rgba(16,35,26,0.35)), var(--weave) 0 0 / var(--weave-w) auto, #10231a;
+  --s-objection: linear-gradient(rgba(38,17,19,0.2),rgba(38,17,19,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #261113;
+  --s-table-head: linear-gradient(rgba(42,20,14,0.2),rgba(42,20,14,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #2a140e;
+  --s-box-frame: linear-gradient(rgba(44,23,15,0.2),rgba(44,23,15,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #2c170f;
+  --s-box-title: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+  --s-contents-head: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+}
+.markdown-preview-view.markdown-rendered.kms.kms.kms.kms.ground-marbled { background:var(--s-ground) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-marbled .callout[data-callout="node"] { background:var(--s-node) !important; background-blend-mode:normal, soft-light !important; padding:18px 22px 20px; }
+.kms.kms.kms.ground-marbled .callout[data-callout="definition"] { background:var(--s-definition) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-marbled .callout[data-callout="case"] { background:var(--s-case) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-marbled .callout[data-callout="test"] { background:var(--s-test) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-marbled .callout[data-callout="objection"] { background:var(--s-objection) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-marbled .markdown-preview-sizer > .el-table thead tr > th { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-marbled .markdown-preview-sizer > .el-table thead tr { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-marbled .markdown-preview-sizer > .el-table thead tr > th { background:transparent !important; }
+.kms.kms.kms.ground-marbled .callout[data-callout="infobox"] { background:var(--s-box-frame) !important; background-blend-mode:normal, soft-light !important; padding:13px; }
+.kms.kms.kms.ground-marbled .callout[data-callout="infobox"] > .callout-title { background:var(--s-box-title) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-marbled .callout[data-callout="contents"] > .callout-title { background:var(--s-contents-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-marbled .callout[data-callout="node"] li:nth-child(1) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--up-l),.14),rgba(var(--up-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-marbled .callout[data-callout="node"] li:nth-child(5) a { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--down-l),.14),rgba(var(--down-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-marbled .callout[data-callout="node"] li:nth-child(3) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--here-l),.14),rgba(var(--here-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+
+.kms.kms.kms.ground-marbled .callout:is([data-callout="definition"],[data-callout="case"],[data-callout="test"],[data-callout="objection"]) a { color:#f8c59a !important; }
+.kms.kms.kms.ground-marbled .callout[data-callout="definition"] > .callout-title { color:#c2e4f8 !important; }
+.kms.kms.kms.ground-marbled .callout[data-callout="test"] > .callout-title { color:#b2eecd !important; }
+.kms.kms.kms.ground-marbled .callout[data-callout="objection"] > .callout-title::before { color:#eed9a4 !important; }
+.kms.kms.kms.ground-marbled .callout[data-callout="node"] a { color:#f8c59a !important; }
+.kms.kms.kms.ground-marbled.level-field .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-marbled.level-category .callout[data-callout="node"] li:nth-child(1) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-marbled.level-core .callout[data-callout="node"] li:nth-child(1) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-marbled.level-subpage .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-marbled.level-field .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-marbled.level-category .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-marbled.level-core .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-marbled.level-subpage .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-marbled.level-field .callout[data-callout="node"] li:nth-child(5) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-marbled.level-category .callout[data-callout="node"] li:nth-child(5) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-marbled.level-core .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-marbled.level-subpage .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+
+
+.kms.kms.kms.kms.ground-marbled{--weave:url(marble-stone.jpg);--weave-w:380px}
+
+.kms.kms.kms.ground-leather.hue-13 { --weave:url(leather-grain.jpg); --weave-w:480px; }
+.kms.kms.kms.ground-leather.hue-8 { --weave:url(leather-grain.jpg); --weave-w:480px; }
+.kms.kms.kms.ground-leather {
+  --s-ground: linear-gradient(transparent,transparent), var(--weave) 0 0 / var(--weave-w) auto, #1b1410;
+  --s-node: linear-gradient(rgba(32,24,19,0.15),rgba(32,24,19,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #201813;
+  --s-definition: linear-gradient(rgba(16,32,41,0.15),rgba(16,32,41,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #102029;
+  --s-case: linear-gradient(rgba(36,19,26,0.15),rgba(36,19,26,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #24131a;
+  --s-test: linear-gradient(rgba(16,35,26,0.15),rgba(16,35,26,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #10231a;
+  --s-objection: linear-gradient(rgba(38,17,19,0.05),rgba(38,17,19,0.05)), var(--weave) 0 0 / var(--weave-w) auto, #261113;
+  --s-table-head: linear-gradient(rgba(42,20,14,0.2),rgba(42,20,14,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #2a140e;
+  --s-box-frame: linear-gradient(rgba(44,23,15,0.2),rgba(44,23,15,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #2c170f;
+  --s-box-title: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+  --s-contents-head: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+}
+.markdown-preview-view.markdown-rendered.kms.kms.kms.kms.ground-leather { background:var(--s-ground) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="node"] { background:var(--s-node) !important; background-blend-mode:normal, soft-light !important; padding:18px 22px 20px; }
+.kms.kms.kms.ground-leather .callout[data-callout="definition"] { background:var(--s-definition) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="case"] { background:var(--s-case) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="test"] { background:var(--s-test) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="objection"] { background:var(--s-objection) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-leather .markdown-preview-sizer > .el-table thead tr > th { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-leather .markdown-preview-sizer > .el-table thead tr { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-leather .markdown-preview-sizer > .el-table thead tr > th { background:transparent !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="infobox"] { background:var(--s-box-frame) !important; background-blend-mode:normal, soft-light !important; padding:13px; }
+.kms.kms.kms.ground-leather .callout[data-callout="infobox"] > .callout-title { background:var(--s-box-title) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="contents"] > .callout-title { background:var(--s-contents-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="node"] li:nth-child(1) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--up-l),.14),rgba(var(--up-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="node"] li:nth-child(5) a { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--down-l),.14),rgba(var(--down-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="node"] li:nth-child(3) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--here-l),.14),rgba(var(--here-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+
+.kms.kms.kms.ground-leather .callout:is([data-callout="definition"],[data-callout="case"],[data-callout="test"],[data-callout="objection"]) a { color:#f8c59a !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="definition"] > .callout-title { color:#c2e4f8 !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="test"] > .callout-title { color:#b2eecd !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="objection"] > .callout-title::before { color:#eed9a4 !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="node"] a { color:#f8c59a !important; }
+.kms.kms.kms.ground-leather.level-field .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-leather.level-category .callout[data-callout="node"] li:nth-child(1) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-leather.level-core .callout[data-callout="node"] li:nth-child(1) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-leather.level-subpage .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-leather.level-field .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-leather.level-category .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-leather.level-core .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-leather.level-subpage .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-leather.level-field .callout[data-callout="node"] li:nth-child(5) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-leather.level-category .callout[data-callout="node"] li:nth-child(5) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-leather.level-core .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-leather.level-subpage .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+
+
+.kms.kms.kms.ground-leather .callout[data-callout="definition"] { background:url(leather-roll-v.jpg) 8px 0 / 30px auto repeat-y, var(--s-definition) !important; background-blend-mode:soft-light, normal, soft-light !important; padding-left:56px !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="case"] { background:url(leather-roll-v.jpg) 8px 0 / 30px auto repeat-y, var(--s-case) !important; background-blend-mode:soft-light, normal, soft-light !important; padding-left:56px !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="test"] { background:url(leather-roll-v.jpg) 8px 0 / 30px auto repeat-y, var(--s-test) !important; background-blend-mode:soft-light, normal, soft-light !important; padding-left:56px !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="objection"] { background:url(leather-roll-v.jpg) 8px 0 / 30px auto repeat-y, var(--s-objection) !important; background-blend-mode:soft-light, normal, soft-light !important; padding-left:56px !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="definition"] { border-left:1px solid #2f5c78; }
+.kms.kms.kms.ground-leather .callout[data-callout="node"] { background:url(leather-roll-h.jpg) 0 7px / auto 28px repeat-x, url(leather-roll-h.jpg) 0 calc(100% - 7px) / auto 28px repeat-x, var(--s-node) !important; background-blend-mode:soft-light, soft-light, normal, soft-light !important; padding:42px 22px 44px !important; }
+.kms.kms.kms.ground-leather .callout[data-callout="infobox"] { padding:16px !important; }
+
+.kms.kms.kms.kms.ground-leather{--weave:url(leather-grain.jpg);--weave-w:480px}
+
+.kms.kms.kms.ground-banner.hue-1 { --weave:url(silk-c.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-banner.hue-2 { --weave:url(silk-d.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-banner.hue-3 { --weave:url(silk-e.jpg); --weave-w:360px; }
+.kms.kms.kms.ground-banner.hue-13 { --weave:url(silk-a.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-banner.hue-8 { --weave:url(silk-b.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-banner {
+  --s-ground: linear-gradient(rgba(76,12,17,0),rgba(76,12,17,0)), var(--weave) 0 0 / var(--weave-w) auto, #4c0c11;
+  --s-node: linear-gradient(rgba(28,19,18,0.15),rgba(28,19,18,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #1c1312;
+  --s-definition: linear-gradient(rgba(16,32,41,0.22),rgba(16,32,41,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #102029;
+  --s-case: linear-gradient(rgba(43,15,22,0.2),rgba(43,15,22,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #2b0f16;
+  --s-test: linear-gradient(rgba(16,35,26,0.22),rgba(16,35,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #10231a;
+  --s-objection: linear-gradient(rgba(58,13,17,0.2),rgba(58,13,17,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #3a0d11;
+  --s-table-head: linear-gradient(rgba(92,15,21,0.15),rgba(92,15,21,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #5c0f15;
+  --s-box-frame: linear-gradient(rgba(92,15,21,0.1),rgba(92,15,21,0.1)), var(--weave) 0 0 / var(--weave-w) auto, #5c0f15;
+  --s-box-title: linear-gradient(rgba(23,17,16,0.2),rgba(23,17,16,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #171110;
+  --s-contents-head: linear-gradient(rgba(23,17,16,0.2),rgba(23,17,16,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #171110;
+}
+.markdown-preview-view.markdown-rendered.kms.kms.kms.kms.ground-banner { background:var(--s-ground) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banner .callout[data-callout="node"] { background:var(--s-node) !important; background-blend-mode:normal, soft-light !important; padding:18px 22px 20px; }
+.kms.kms.kms.ground-banner .callout[data-callout="definition"] { background:var(--s-definition) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banner .callout[data-callout="case"] { background:var(--s-case) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banner .callout[data-callout="test"] { background:var(--s-test) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banner .callout[data-callout="objection"] { background:var(--s-objection) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banner .markdown-preview-sizer > .el-table thead tr > th { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banner .markdown-preview-sizer > .el-table thead tr { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banner .markdown-preview-sizer > .el-table thead tr > th { background:transparent !important; }
+.kms.kms.kms.ground-banner .callout[data-callout="infobox"] { background:var(--s-box-frame) !important; background-blend-mode:normal, soft-light !important; padding:13px; }
+.kms.kms.kms.ground-banner .callout[data-callout="infobox"] > .callout-title { background:var(--s-box-title) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banner .callout[data-callout="contents"] > .callout-title { background:var(--s-contents-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banner .callout[data-callout="node"] li:nth-child(1) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--up-l),.14),rgba(var(--up-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-banner .callout[data-callout="node"] li:nth-child(5) a { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--down-l),.14),rgba(var(--down-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-banner .callout[data-callout="node"] li:nth-child(3) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--here-l),.14),rgba(var(--here-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+
+.kms.kms.kms.ground-banner .callout:is([data-callout="definition"],[data-callout="case"],[data-callout="test"],[data-callout="objection"]) a { color:#f8c59a !important; }
+.kms.kms.kms.ground-banner .callout[data-callout="definition"] > .callout-title { color:#c2e4f8 !important; }
+.kms.kms.kms.ground-banner .callout[data-callout="test"] > .callout-title { color:#b2eecd !important; }
+.kms.kms.kms.ground-banner .callout[data-callout="objection"] > .callout-title::before { color:#eed9a4 !important; }
+.kms.kms.kms.ground-banner .callout[data-callout="node"] a { color:#f8c59a !important; }
+.kms.kms.kms.ground-banner.level-field .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-banner.level-category .callout[data-callout="node"] li:nth-child(1) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-banner.level-core .callout[data-callout="node"] li:nth-child(1) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-banner.level-subpage .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-banner.level-field .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-banner.level-category .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-banner.level-core .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-banner.level-subpage .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-banner.level-field .callout[data-callout="node"] li:nth-child(5) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-banner.level-category .callout[data-callout="node"] li:nth-child(5) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-banner.level-core .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-banner.level-subpage .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+
+.kms.kms.kms.ground-banner { --brass:#b98a35; --brass-hi:#eac67c; --brass-lo:#6a4a1c; }
+.kms.kms.kms.ground-banner .callout[data-callout="claim"] > .callout-title { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+
+.kms.kms.kms.kms.ground-banner{--weave:url(silk-a.jpg);--weave-w:340px}
+
+.kms.kms.kms.ground-acanthus.hue-1 { --weave:url(silk-c.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-acanthus.hue-2 { --weave:url(silk-d.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-acanthus.hue-3 { --weave:url(silk-e.jpg); --weave-w:360px; }
+.kms.kms.kms.ground-acanthus.hue-13 { --weave:url(silk-a.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-acanthus.hue-8 { --weave:url(silk-b.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-acanthus {
+  --s-ground: linear-gradient(rgba(21,39,28,.12),rgba(21,39,28,.12)), var(--weave) 0 0 / var(--weave-w) auto, #15271c;
+  --s-node: linear-gradient(rgba(32,24,19,0.2),rgba(32,24,19,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #201813;
+  --s-definition: linear-gradient(rgba(16,32,41,0.22),rgba(16,32,41,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #102029;
+  --s-case: linear-gradient(rgba(36,19,26,0.22),rgba(36,19,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #24131a;
+  --s-test: linear-gradient(rgba(16,35,26,0.22),rgba(16,35,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #10231a;
+  --s-objection: linear-gradient(rgba(38,17,19,0.15),rgba(38,17,19,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #261113;
+  --s-table-head: linear-gradient(rgba(26,44,32,.12),rgba(26,44,32,.12)), var(--weave) 0 0 / var(--weave-w) auto, #1a2c20;
+  --s-box-frame: linear-gradient(rgba(28,51,36,.12),rgba(28,51,36,.12)), var(--weave) 0 0 / var(--weave-w) auto, #1c3324;
+  --s-box-title: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+  --s-contents-head: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+}
+.markdown-preview-view.markdown-rendered.kms.kms.kms.kms.ground-acanthus { background:var(--s-ground) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="node"] { background:var(--s-node) !important; background-blend-mode:normal, soft-light !important; padding:18px 22px 20px; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="definition"] { background:var(--s-definition) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="case"] { background:var(--s-case) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="test"] { background:var(--s-test) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="objection"] { background:var(--s-objection) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-acanthus .markdown-preview-sizer > .el-table thead tr > th { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-acanthus .markdown-preview-sizer > .el-table thead tr { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-acanthus .markdown-preview-sizer > .el-table thead tr > th { background:transparent !important; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="infobox"] { background:var(--s-box-frame) !important; background-blend-mode:normal, soft-light !important; padding:13px; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="infobox"] > .callout-title { background:var(--s-box-title) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="contents"] > .callout-title { background:var(--s-contents-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="node"] li:nth-child(1) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--up-l),.14),rgba(var(--up-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="node"] li:nth-child(5) a { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--down-l),.14),rgba(var(--down-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="node"] li:nth-child(3) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--here-l),.14),rgba(var(--here-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+
+.kms.kms.kms.ground-acanthus .callout:is([data-callout="definition"],[data-callout="case"],[data-callout="test"],[data-callout="objection"]) a { color:#f8c59a !important; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="definition"] > .callout-title { color:#c2e4f8 !important; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="test"] > .callout-title { color:#b2eecd !important; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="objection"] > .callout-title::before { color:#eed9a4 !important; }
+.kms.kms.kms.ground-acanthus .callout[data-callout="node"] a { color:#f8c59a !important; }
+.kms.kms.kms.ground-acanthus.level-field .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-acanthus.level-category .callout[data-callout="node"] li:nth-child(1) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-acanthus.level-core .callout[data-callout="node"] li:nth-child(1) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-acanthus.level-subpage .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-acanthus.level-field .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-acanthus.level-category .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-acanthus.level-core .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-acanthus.level-subpage .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-acanthus.level-field .callout[data-callout="node"] li:nth-child(5) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-acanthus.level-category .callout[data-callout="node"] li:nth-child(5) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-acanthus.level-core .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-acanthus.level-subpage .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+
+
+.kms.kms.kms.kms.ground-acanthus{--weave:url(print-acanthus.jpg);--weave-w:620px}
+
+.kms.kms.kms.ground-stars.hue-1 { --weave:url(silk-c.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-stars.hue-2 { --weave:url(silk-d.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-stars.hue-3 { --weave:url(silk-e.jpg); --weave-w:360px; }
+.kms.kms.kms.ground-stars.hue-13 { --weave:url(silk-a.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-stars.hue-8 { --weave:url(silk-b.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-stars {
+  --s-ground: linear-gradient(rgba(13,26,51,.12),rgba(13,26,51,.12)), var(--weave) 0 0 / var(--weave-w) auto, #0d1a33;
+  --s-node: linear-gradient(rgba(32,24,19,0.2),rgba(32,24,19,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #201813;
+  --s-definition: linear-gradient(rgba(16,32,41,0.22),rgba(16,32,41,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #102029;
+  --s-case: linear-gradient(rgba(36,19,26,0.22),rgba(36,19,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #24131a;
+  --s-test: linear-gradient(rgba(16,35,26,0.22),rgba(16,35,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #10231a;
+  --s-objection: linear-gradient(rgba(38,17,19,0.15),rgba(38,17,19,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #261113;
+  --s-table-head: linear-gradient(rgba(18,32,64,.12),rgba(18,32,64,.12)), var(--weave) 0 0 / var(--weave-w) auto, #122040;
+  --s-box-frame: linear-gradient(rgba(20,37,68,.12),rgba(20,37,68,.12)), var(--weave) 0 0 / var(--weave-w) auto, #142544;
+  --s-box-title: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+  --s-contents-head: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+}
+.markdown-preview-view.markdown-rendered.kms.kms.kms.kms.ground-stars { background:var(--s-ground) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-stars .callout[data-callout="node"] { background:var(--s-node) !important; background-blend-mode:normal, soft-light !important; padding:18px 22px 20px; }
+.kms.kms.kms.ground-stars .callout[data-callout="definition"] { background:var(--s-definition) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-stars .callout[data-callout="case"] { background:var(--s-case) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-stars .callout[data-callout="test"] { background:var(--s-test) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-stars .callout[data-callout="objection"] { background:var(--s-objection) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-stars .markdown-preview-sizer > .el-table thead tr > th { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-stars .markdown-preview-sizer > .el-table thead tr { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-stars .markdown-preview-sizer > .el-table thead tr > th { background:transparent !important; }
+.kms.kms.kms.ground-stars .callout[data-callout="infobox"] { background:var(--s-box-frame) !important; background-blend-mode:normal, soft-light !important; padding:13px; }
+.kms.kms.kms.ground-stars .callout[data-callout="infobox"] > .callout-title { background:var(--s-box-title) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-stars .callout[data-callout="contents"] > .callout-title { background:var(--s-contents-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-stars .callout[data-callout="node"] li:nth-child(1) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--up-l),.14),rgba(var(--up-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-stars .callout[data-callout="node"] li:nth-child(5) a { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--down-l),.14),rgba(var(--down-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-stars .callout[data-callout="node"] li:nth-child(3) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--here-l),.14),rgba(var(--here-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+
+.kms.kms.kms.ground-stars .callout:is([data-callout="definition"],[data-callout="case"],[data-callout="test"],[data-callout="objection"]) a { color:#f8c59a !important; }
+.kms.kms.kms.ground-stars .callout[data-callout="definition"] > .callout-title { color:#c2e4f8 !important; }
+.kms.kms.kms.ground-stars .callout[data-callout="test"] > .callout-title { color:#b2eecd !important; }
+.kms.kms.kms.ground-stars .callout[data-callout="objection"] > .callout-title::before { color:#eed9a4 !important; }
+.kms.kms.kms.ground-stars .callout[data-callout="node"] a { color:#f8c59a !important; }
+.kms.kms.kms.ground-stars.level-field .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-stars.level-category .callout[data-callout="node"] li:nth-child(1) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-stars.level-core .callout[data-callout="node"] li:nth-child(1) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-stars.level-subpage .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-stars.level-field .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-stars.level-category .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-stars.level-core .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-stars.level-subpage .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-stars.level-field .callout[data-callout="node"] li:nth-child(5) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-stars.level-category .callout[data-callout="node"] li:nth-child(5) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-stars.level-core .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-stars.level-subpage .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+
+
+.kms.kms.kms.kms.ground-stars{--weave:url(print-stars.jpg);--weave-w:900px}
+
+.kms.kms.kms.ground-mahogany.hue-1 { --weave:url(silk-c.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-mahogany.hue-2 { --weave:url(silk-d.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-mahogany.hue-3 { --weave:url(silk-e.jpg); --weave-w:360px; }
+.kms.kms.kms.ground-mahogany.hue-13 { --weave:url(silk-a.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-mahogany.hue-8 { --weave:url(silk-b.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-mahogany {
+  --s-ground: linear-gradient(rgba(71,25,14,.12),rgba(71,25,14,.12)), var(--weave) 0 0 / var(--weave-w) auto, #47190e;
+  --s-node: linear-gradient(rgba(32,24,19,0.2),rgba(32,24,19,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #201813;
+  --s-definition: linear-gradient(rgba(16,32,41,0.22),rgba(16,32,41,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #102029;
+  --s-case: linear-gradient(rgba(36,19,26,0.22),rgba(36,19,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #24131a;
+  --s-test: linear-gradient(rgba(16,35,26,0.22),rgba(16,35,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #10231a;
+  --s-objection: linear-gradient(rgba(38,17,19,0.15),rgba(38,17,19,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #261113;
+  --s-table-head: linear-gradient(rgba(69,26,16,.12),rgba(69,26,16,.12)), var(--weave) 0 0 / var(--weave-w) auto, #451a10;
+  --s-box-frame: linear-gradient(rgba(84,32,15,.12),rgba(84,32,15,.12)), var(--weave) 0 0 / var(--weave-w) auto, #54200f;
+  --s-box-title: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+  --s-contents-head: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+}
+.markdown-preview-view.markdown-rendered.kms.kms.kms.kms.ground-mahogany { background:var(--s-ground) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="node"] { background:var(--s-node) !important; background-blend-mode:normal, soft-light !important; padding:18px 22px 20px; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="definition"] { background:var(--s-definition) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="case"] { background:var(--s-case) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="test"] { background:var(--s-test) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="objection"] { background:var(--s-objection) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-mahogany .markdown-preview-sizer > .el-table thead tr > th { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-mahogany .markdown-preview-sizer > .el-table thead tr { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-mahogany .markdown-preview-sizer > .el-table thead tr > th { background:transparent !important; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="infobox"] { background:var(--s-box-frame) !important; background-blend-mode:normal, soft-light !important; padding:13px; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="infobox"] > .callout-title { background:var(--s-box-title) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="contents"] > .callout-title { background:var(--s-contents-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="node"] li:nth-child(1) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--up-l),.14),rgba(var(--up-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="node"] li:nth-child(5) a { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--down-l),.14),rgba(var(--down-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="node"] li:nth-child(3) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--here-l),.14),rgba(var(--here-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+
+.kms.kms.kms.ground-mahogany .callout:is([data-callout="definition"],[data-callout="case"],[data-callout="test"],[data-callout="objection"]) a { color:#f8c59a !important; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="definition"] > .callout-title { color:#c2e4f8 !important; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="test"] > .callout-title { color:#b2eecd !important; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="objection"] > .callout-title::before { color:#eed9a4 !important; }
+.kms.kms.kms.ground-mahogany .callout[data-callout="node"] a { color:#f8c59a !important; }
+.kms.kms.kms.ground-mahogany.level-field .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-mahogany.level-category .callout[data-callout="node"] li:nth-child(1) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-mahogany.level-core .callout[data-callout="node"] li:nth-child(1) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-mahogany.level-subpage .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-mahogany.level-field .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-mahogany.level-category .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-mahogany.level-core .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-mahogany.level-subpage .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-mahogany.level-field .callout[data-callout="node"] li:nth-child(5) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-mahogany.level-category .callout[data-callout="node"] li:nth-child(5) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-mahogany.level-core .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-mahogany.level-subpage .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+
+
+.kms.kms.kms.kms.ground-mahogany{--weave:url(wood-veneer.jpg);--weave-w:620px}
+
+.kms.kms.kms.ground-bronze.hue-1 { --weave:url(silk-c.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-bronze.hue-2 { --weave:url(silk-d.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-bronze.hue-3 { --weave:url(silk-e.jpg); --weave-w:360px; }
+.kms.kms.kms.ground-bronze.hue-13 { --weave:url(silk-a.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-bronze.hue-8 { --weave:url(silk-b.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-bronze {
+  --s-ground: linear-gradient(rgba(51,39,26,.12),rgba(51,39,26,.12)), var(--weave) 0 0 / var(--weave-w) auto, #33271a;
+  --s-node: linear-gradient(rgba(32,24,19,0.2),rgba(32,24,19,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #201813;
+  --s-definition: linear-gradient(rgba(16,32,41,0.22),rgba(16,32,41,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #102029;
+  --s-case: linear-gradient(rgba(36,19,26,0.22),rgba(36,19,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #24131a;
+  --s-test: linear-gradient(rgba(16,35,26,0.22),rgba(16,35,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #10231a;
+  --s-objection: linear-gradient(rgba(38,17,19,0.15),rgba(38,17,19,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #261113;
+  --s-table-head: linear-gradient(rgba(58,43,27,.12),rgba(58,43,27,.12)), var(--weave) 0 0 / var(--weave-w) auto, #3a2b1b;
+  --s-box-frame: linear-gradient(rgba(70,52,31,.12),rgba(70,52,31,.12)), var(--weave) 0 0 / var(--weave-w) auto, #46341f;
+  --s-box-title: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+  --s-contents-head: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+}
+.markdown-preview-view.markdown-rendered.kms.kms.kms.kms.ground-bronze { background:var(--s-ground) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-bronze .callout[data-callout="node"] { background:var(--s-node) !important; background-blend-mode:normal, soft-light !important; padding:18px 22px 20px; }
+.kms.kms.kms.ground-bronze .callout[data-callout="definition"] { background:var(--s-definition) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-bronze .callout[data-callout="case"] { background:var(--s-case) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-bronze .callout[data-callout="test"] { background:var(--s-test) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-bronze .callout[data-callout="objection"] { background:var(--s-objection) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-bronze .markdown-preview-sizer > .el-table thead tr > th { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-bronze .markdown-preview-sizer > .el-table thead tr { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-bronze .markdown-preview-sizer > .el-table thead tr > th { background:transparent !important; }
+.kms.kms.kms.ground-bronze .callout[data-callout="infobox"] { background:var(--s-box-frame) !important; background-blend-mode:normal, soft-light !important; padding:13px; }
+.kms.kms.kms.ground-bronze .callout[data-callout="infobox"] > .callout-title { background:var(--s-box-title) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-bronze .callout[data-callout="contents"] > .callout-title { background:var(--s-contents-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-bronze .callout[data-callout="node"] li:nth-child(1) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--up-l),.14),rgba(var(--up-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-bronze .callout[data-callout="node"] li:nth-child(5) a { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--down-l),.14),rgba(var(--down-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-bronze .callout[data-callout="node"] li:nth-child(3) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--here-l),.14),rgba(var(--here-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+
+.kms.kms.kms.ground-bronze .callout:is([data-callout="definition"],[data-callout="case"],[data-callout="test"],[data-callout="objection"]) a { color:#f8c59a !important; }
+.kms.kms.kms.ground-bronze .callout[data-callout="definition"] > .callout-title { color:#c2e4f8 !important; }
+.kms.kms.kms.ground-bronze .callout[data-callout="test"] > .callout-title { color:#b2eecd !important; }
+.kms.kms.kms.ground-bronze .callout[data-callout="objection"] > .callout-title::before { color:#eed9a4 !important; }
+.kms.kms.kms.ground-bronze .callout[data-callout="node"] a { color:#f8c59a !important; }
+.kms.kms.kms.ground-bronze.level-field .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-bronze.level-category .callout[data-callout="node"] li:nth-child(1) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-bronze.level-core .callout[data-callout="node"] li:nth-child(1) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-bronze.level-subpage .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-bronze.level-field .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-bronze.level-category .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-bronze.level-core .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-bronze.level-subpage .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-bronze.level-field .callout[data-callout="node"] li:nth-child(5) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-bronze.level-category .callout[data-callout="node"] li:nth-child(5) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-bronze.level-core .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-bronze.level-subpage .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+
+
+.kms.kms.kms.kms.ground-bronze{--weave:url(bronze-hammered.jpg);--weave-w:230px}
+
+.kms.kms.kms.ground-banknote.hue-1 { --weave:url(silk-c.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-banknote.hue-2 { --weave:url(silk-d.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-banknote.hue-3 { --weave:url(silk-e.jpg); --weave-w:360px; }
+.kms.kms.kms.ground-banknote.hue-13 { --weave:url(silk-a.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-banknote.hue-8 { --weave:url(silk-b.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-banknote {
+  --s-ground: linear-gradient(rgba(15,42,40,.12),rgba(15,42,40,.12)), var(--weave) 0 0 / var(--weave-w) auto, #0f2a28;
+  --s-node: linear-gradient(rgba(32,24,19,0.2),rgba(32,24,19,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #201813;
+  --s-definition: linear-gradient(rgba(16,32,41,0.22),rgba(16,32,41,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #102029;
+  --s-case: linear-gradient(rgba(36,19,26,0.22),rgba(36,19,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #24131a;
+  --s-test: linear-gradient(rgba(16,35,26,0.22),rgba(16,35,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #10231a;
+  --s-objection: linear-gradient(rgba(38,17,19,0.15),rgba(38,17,19,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #261113;
+  --s-table-head: linear-gradient(rgba(18,48,45,.12),rgba(18,48,45,.12)), var(--weave) 0 0 / var(--weave-w) auto, #12302d;
+  --s-box-frame: linear-gradient(rgba(21,56,53,.12),rgba(21,56,53,.12)), var(--weave) 0 0 / var(--weave-w) auto, #153835;
+  --s-box-title: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+  --s-contents-head: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+}
+.markdown-preview-view.markdown-rendered.kms.kms.kms.kms.ground-banknote { background:var(--s-ground) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banknote .callout[data-callout="node"] { background:var(--s-node) !important; background-blend-mode:normal, soft-light !important; padding:18px 22px 20px; }
+.kms.kms.kms.ground-banknote .callout[data-callout="definition"] { background:var(--s-definition) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banknote .callout[data-callout="case"] { background:var(--s-case) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banknote .callout[data-callout="test"] { background:var(--s-test) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banknote .callout[data-callout="objection"] { background:var(--s-objection) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banknote .markdown-preview-sizer > .el-table thead tr > th { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banknote .markdown-preview-sizer > .el-table thead tr { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banknote .markdown-preview-sizer > .el-table thead tr > th { background:transparent !important; }
+.kms.kms.kms.ground-banknote .callout[data-callout="infobox"] { background:var(--s-box-frame) !important; background-blend-mode:normal, soft-light !important; padding:13px; }
+.kms.kms.kms.ground-banknote .callout[data-callout="infobox"] > .callout-title { background:var(--s-box-title) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banknote .callout[data-callout="contents"] > .callout-title { background:var(--s-contents-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-banknote .callout[data-callout="node"] li:nth-child(1) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--up-l),.14),rgba(var(--up-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-banknote .callout[data-callout="node"] li:nth-child(5) a { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--down-l),.14),rgba(var(--down-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-banknote .callout[data-callout="node"] li:nth-child(3) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--here-l),.14),rgba(var(--here-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+
+.kms.kms.kms.ground-banknote .callout:is([data-callout="definition"],[data-callout="case"],[data-callout="test"],[data-callout="objection"]) a { color:#f8c59a !important; }
+.kms.kms.kms.ground-banknote .callout[data-callout="definition"] > .callout-title { color:#c2e4f8 !important; }
+.kms.kms.kms.ground-banknote .callout[data-callout="test"] > .callout-title { color:#b2eecd !important; }
+.kms.kms.kms.ground-banknote .callout[data-callout="objection"] > .callout-title::before { color:#eed9a4 !important; }
+.kms.kms.kms.ground-banknote .callout[data-callout="node"] a { color:#f8c59a !important; }
+.kms.kms.kms.ground-banknote.level-field .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-banknote.level-category .callout[data-callout="node"] li:nth-child(1) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-banknote.level-core .callout[data-callout="node"] li:nth-child(1) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-banknote.level-subpage .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-banknote.level-field .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-banknote.level-category .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-banknote.level-core .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-banknote.level-subpage .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-banknote.level-field .callout[data-callout="node"] li:nth-child(5) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-banknote.level-category .callout[data-callout="node"] li:nth-child(5) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-banknote.level-core .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-banknote.level-subpage .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+
+
+.kms.kms.kms.kms.ground-banknote{--weave:url(line-guilloche.jpg);--weave-w:300px}
+
+.kms.kms.kms.ground-carbon.hue-1 { --weave:url(silk-c.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-carbon.hue-2 { --weave:url(silk-d.jpg); --weave-w:340px; }
+.kms.kms.kms.ground-carbon.hue-3 { --weave:url(silk-e.jpg); --weave-w:360px; }
+.kms.kms.kms.ground-carbon.hue-13 { --weave:url(silk-a.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-carbon.hue-8 { --weave:url(silk-b.jpg); --weave-w:380px; }
+.kms.kms.kms.ground-carbon {
+  --s-ground: linear-gradient(rgba(23,24,27,.12),rgba(23,24,27,.12)), var(--weave) 0 0 / var(--weave-w) auto, #17181b;
+  --s-node: linear-gradient(rgba(32,24,19,0.2),rgba(32,24,19,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #201813;
+  --s-definition: linear-gradient(rgba(16,32,41,0.22),rgba(16,32,41,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #102029;
+  --s-case: linear-gradient(rgba(36,19,26,0.22),rgba(36,19,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #24131a;
+  --s-test: linear-gradient(rgba(16,35,26,0.22),rgba(16,35,26,0.22)), var(--weave) 0 0 / var(--weave-w) auto, #10231a;
+  --s-objection: linear-gradient(rgba(38,17,19,0.15),rgba(38,17,19,0.15)), var(--weave) 0 0 / var(--weave-w) auto, #261113;
+  --s-table-head: linear-gradient(rgba(28,30,34,.12),rgba(28,30,34,.12)), var(--weave) 0 0 / var(--weave-w) auto, #1c1e22;
+  --s-box-frame: linear-gradient(rgba(33,35,39,.12),rgba(33,35,39,.12)), var(--weave) 0 0 / var(--weave-w) auto, #212327;
+  --s-box-title: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+  --s-contents-head: linear-gradient(rgba(29,22,18,0.2),rgba(29,22,18,0.2)), var(--weave) 0 0 / var(--weave-w) auto, #1d1612;
+}
+.markdown-preview-view.markdown-rendered.kms.kms.kms.kms.ground-carbon { background:var(--s-ground) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-carbon .callout[data-callout="node"] { background:var(--s-node) !important; background-blend-mode:normal, soft-light !important; padding:18px 22px 20px; }
+.kms.kms.kms.ground-carbon .callout[data-callout="definition"] { background:var(--s-definition) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-carbon .callout[data-callout="case"] { background:var(--s-case) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-carbon .callout[data-callout="test"] { background:var(--s-test) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-carbon .callout[data-callout="objection"] { background:var(--s-objection) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-carbon .markdown-preview-sizer > .el-table thead tr > th { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-carbon .markdown-preview-sizer > .el-table thead tr { background:var(--s-table-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-carbon .markdown-preview-sizer > .el-table thead tr > th { background:transparent !important; }
+.kms.kms.kms.ground-carbon .callout[data-callout="infobox"] { background:var(--s-box-frame) !important; background-blend-mode:normal, soft-light !important; padding:13px; }
+.kms.kms.kms.ground-carbon .callout[data-callout="infobox"] > .callout-title { background:var(--s-box-title) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-carbon .callout[data-callout="contents"] > .callout-title { background:var(--s-contents-head) !important; background-blend-mode:normal, soft-light !important; }
+.kms.kms.kms.ground-carbon .callout[data-callout="node"] li:nth-child(1) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--up-l),.14),rgba(var(--up-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-carbon .callout[data-callout="node"] li:nth-child(5) a { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--down-l),.14),rgba(var(--down-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+.kms.kms.kms.ground-carbon .callout[data-callout="node"] li:nth-child(3) { background:linear-gradient(rgba(32,24,19,.4),rgba(32,24,19,.4)), var(--weave) 0 0 / var(--weave-w) auto, linear-gradient(rgba(var(--here-l),.14),rgba(var(--here-l),.14)), #201813 !important; background-blend-mode:normal, soft-light, normal, normal !important; }
+
+.kms.kms.kms.ground-carbon .callout:is([data-callout="definition"],[data-callout="case"],[data-callout="test"],[data-callout="objection"]) a { color:#f8c59a !important; }
+.kms.kms.kms.ground-carbon .callout[data-callout="definition"] > .callout-title { color:#c2e4f8 !important; }
+.kms.kms.kms.ground-carbon .callout[data-callout="test"] > .callout-title { color:#b2eecd !important; }
+.kms.kms.kms.ground-carbon .callout[data-callout="objection"] > .callout-title::before { color:#eed9a4 !important; }
+.kms.kms.kms.ground-carbon .callout[data-callout="node"] a { color:#f8c59a !important; }
+.kms.kms.kms.ground-carbon.level-field .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-carbon.level-category .callout[data-callout="node"] li:nth-child(1) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-carbon.level-core .callout[data-callout="node"] li:nth-child(1) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-carbon.level-subpage .callout[data-callout="node"] li:nth-child(1) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-carbon.level-field .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#fbd3b2 !important; }
+.kms.kms.kms.ground-carbon.level-category .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-carbon.level-core .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-carbon.level-subpage .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-carbon.level-field .callout[data-callout="node"] li:nth-child(5) a { color:#ecdbf7 !important; }
+.kms.kms.kms.ground-carbon.level-category .callout[data-callout="node"] li:nth-child(5) a { color:#c8e3fb !important; }
+.kms.kms.kms.ground-carbon.level-core .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+.kms.kms.kms.ground-carbon.level-subpage .callout[data-callout="node"] li:nth-child(5) a { color:#bdf3d4 !important; }
+
+
+.kms.kms.kms.kms.ground-carbon{--weave:url(weave-carbon.jpg);--weave-w:96px}

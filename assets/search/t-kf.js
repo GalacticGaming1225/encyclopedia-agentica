@@ -1,0 +1,1 @@
+window.SEARCH_SHARD("kf",{"kfar":[3320,4547],"kff":[4612,2648]});

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Reliability and failure · Encyclopedia Agentica</title><link rel="icon" href="data:,"><meta name="description" content="Systems should name their failure states in advance, avoid hidden single points of failure and be judged by how they recover."><link rel="stylesheet" href="../../assets/style.css"><link rel="stylesheet" href="../../assets/rooms/themes/coachbuilt/theme.css"><link rel="stylesheet" href="../../assets/rooms/plan/work/page/look.css"><link rel="stylesheet" href="../../assets/rooms/plan/work/patterns/grounds.css"><link rel="stylesheet" href="../../assets/rooms/plan/work/system/header.css"><link rel="stylesheet" href="../../assets/rooms/plan/work/patterns/add-ons.css"><link rel="stylesheet" href="../../assets/frame.css"></head>
+<body class="theme-dark ency-theme-coachbuilt " data-root="../../">
+<script>if(location.search.indexOf('preview')>=0)document.body.classList.add('preview')</script>
+<header class="site-bar"><button type="button" class="menu-button" aria-label="Fields">☰</button><a href="../../">Encyclopedia Agentica</a><div class="search"><input type="search" placeholder="Search all pages" aria-label="Search all pages"><div class="search-results" hidden></div></div></header>
+<div class="app"><nav class="mod-left-split"><div class="workspace-leaf-content"><a class="nav-file-title nav-top" href="../../">Front page</a><a class="nav-file-title nav-top" href="../../choose-a-field/">Choose a field</a><a class="nav-file-title nav-top" href="../../map/">Map</a><a class="nav-file-title nav-top" href="../../the-questions/">The questions</a><a class="nav-file-title nav-top" href="../../the-books/">The books</a><a class="nav-file-title nav-top" href="../../the-words/">The words</a><a class="nav-file-title nav-top" href="../../the-lecture-hall/">The lecture hall</a><a class="nav-file-title nav-top" href="../../one-of-a-kind/">One of a kind</a><div class="nav-folder"><a data-path="Your own ideas and systems" class="nav-folder-title" href="../../your-own-ideas-and-systems/"><span class="nav-folder-title-content">Your own ideas and systems</span></a></div><div class="nav-folder"><a data-path="Reality and nature" class="nav-folder-title" href="../../reality-and-nature/"><span class="nav-folder-title-content">Reality and nature</span></a></div><div class="nav-folder"><a data-path="Mind and experience" class="nav-folder-title" href="../../mind-and-experience/"><span class="nav-folder-title-content">Mind and experience</span></a></div><div class="nav-folder"><a data-path="Knowledge and reasoning" class="nav-folder-title" href="../../knowledge-and-reasoning/"><span class="nav-folder-title-content">Knowledge and reasoning</span></a></div><div class="nav-folder"><a data-path="Ethics and value" class="nav-folder-title" href="../../ethics-and-value/"><span class="nav-folder-title-content">Ethics and value</span></a></div><div class="nav-folder"><a data-path="The person" class="nav-folder-title" href="../../the-person/"><span class="nav-folder-title-content">The person</span></a></div><div class="nav-folder"><a data-path="Relationships and the body" class="nav-folder-title" href="../../relationships-and-the-body/"><span class="nav-folder-title-content">Relationships and the body</span></a></div><div class="nav-folder"><a data-path="Power and freedom" class="nav-folder-title" href="../../power-and-freedom/"><span class="nav-folder-title-content">Power and freedom</span></a></div><div class="nav-folder"><a data-path="Society and culture" class="nav-folder-title" href="../../society-and-culture/"><span class="nav-folder-title-content">Society and culture</span></a></div><div class="nav-folder"><a data-path="Work, property and economy" class="nav-folder-title" href="../../work-property-and-economy/"><span class="nav-folder-title-content">Work, property and economy</span></a></div><div class="nav-folder"><a data-path="Law and government" class="nav-folder-title" href="../../law-and-government/"><span class="nav-folder-title-content">Law and government</span></a></div><div class="nav-folder"><a data-path="Force, war and political orders" class="nav-folder-title" href="../../force-war-and-political-orders/"><span class="nav-folder-title-content">Force, war and political orders</span></a></div><div class="nav-folder"><a data-path="History and change" class="nav-folder-title" href="../../history-and-change/"><span class="nav-folder-title-content">History and change</span></a></div><div class="nav-folder"><a data-path="Technology and artificial intelligence" class="nav-folder-title" href="../../technology-and-artificial-intelligence/"><span class="nav-folder-title-content">Technology and artificial intelligence</span></a><div class="nav-folder-children"><a class="nav-file-title" href="../../technology-and-artificial-intelligence/technology-and-society/">Technology and society</a><a class="nav-file-title" href="../../technology-and-artificial-intelligence/engineering-and-design/">Engineering and design</a><a class="nav-file-title" href="../../technology-and-artificial-intelligence/systems-and-control/">Systems and control</a><a class="nav-file-title" href="../../technology-and-artificial-intelligence/computation-and-software/">Computation and software</a><a class="nav-file-title" href="../../technology-and-artificial-intelligence/how-ai-systems-work/">How AI systems work</a><a class="nav-file-title" href="../../technology-and-artificial-intelligence/reasoning-integrity-and-verification/">Reasoning integrity and verification</a><a class="nav-file-title" href="../../technology-and-artificial-intelligence/ai-agents-and-alignment/">AI agents and alignment</a><a class="nav-file-title" href="../../technology-and-artificial-intelligence/working-with-ai/">Working with AI</a><a class="nav-file-title" href="../../technology-and-artificial-intelligence/ai-thought-and-authorship/">AI, thought and authorship</a><a class="nav-file-title" href="../../technology-and-artificial-intelligence/ai-power-and-economy/">AI, power and economy</a><a class="nav-file-title" href="../../technology-and-artificial-intelligence/platforms-and-surveillance/">Platforms and surveillance</a><a class="nav-file-title nav-current is-active" href="../../technology-and-artificial-intelligence/reliability-and-failure/">Reliability and failure</a></div></div><div class="nav-folder"><a data-path="Religion" class="nav-folder-title" href="../../religion/"><span class="nav-folder-title-content">Religion</span></a></div></div></nav><main class="main"><div class="markdown-preview-view markdown-rendered kms level-core hue-14 kind-idea ground-carbon"><div class="markdown-preview-sizer markdown-preview-section"><div class="mod-header mod-ui"><h1 class="inline-title">Reliability and failure</h1></div><div class="el-div"><div data-callout-metadata="plain" data-callout="backdrop" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Reliability and failure</div></div><div class="callout-content">
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="trail" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><a class="internal-link pl" href="../../">Front page</a> › <a class="internal-link pl" href="../../technology-and-artificial-intelligence/">Technology and artificial intelligence</a> › <a class="internal-link pl" href="../../technology-and-artificial-intelligence/engineering-and-design/">Engineering and design</a> › <strong>Reliability and failure</strong></div></div><div class="callout-content">
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="infobox" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Reliability and failure</div></div><div class="callout-content">
+<p><img src="https://upload.wikimedia.org/wikipedia/commons/6/65/Eddystonelighthouse.jpg" alt="Picture: Eddystonelighthouse" loading="lazy" referrerpolicy="no-referrer"><br />
+<em><a class="external-link" href="https://commons.wikimedia.org/wiki/File:Eddystonelighthouse.jpg" target="_blank" rel="noopener noreferrer">Eddystone Lighthouse</a></em></p>
+</div></div>
+</div><div class="el-p"><p><strong>Reliability and failure</strong> is the study of how systems break, how far a break spreads, and how well a system returns to working order. Any system made of parts and dependencies will fail under some conditions, so the useful questions concern the kind of failure, what it disables, and whether recovery is possible. Systems should name their failure states in advance, avoid hidden single points of failure, and be judged by how they recover.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="node" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Place in the tree</div></div><div class="callout-content">
+<ul>
+<li><strong><a class="internal-link pl" href="../../technology-and-artificial-intelligence/engineering-and-design/">Engineering and design</a></strong></li>
+<li>← <a class="internal-link pl" href="../../technology-and-artificial-intelligence/testing-and-validation/">Testing and validation</a></li>
+<li><strong>Reliability and failure</strong></li>
+<li><a class="internal-link pl" href="../../technology-and-artificial-intelligence/open-modular-hardware/">Open modular hardware</a> →</li>
+<li><em><a class="internal-link pl" href="../../technology-and-artificial-intelligence/protecting-service-not-failed-owners/">Protecting service, not failed owners</a></em> <em><a class="internal-link pl" href="../../technology-and-artificial-intelligence/safety-case/">Safety case</a></em> <em><a class="internal-link pl" href="../../technology-and-artificial-intelligence/fault-defect-and-failure-mode/">Fault, defect and failure mode</a></em> <em><a class="internal-link pl" href="../../technology-and-artificial-intelligence/safe-state/">Safe state</a></em> <em><a class="internal-link pl" href="../../technology-and-artificial-intelligence/critical-components-and-functions/">Critical components and functions</a></em> <em><a class="internal-link pl" href="../../technology-and-artificial-intelligence/slack-utilization-and-fragility/">Slack, utilization and fragility</a></em> <em><a class="internal-link pl" href="../../technology-and-artificial-intelligence/tight-coupling-and-cascades/">Tight coupling and cascades</a></em> <em><a class="internal-link pl" href="../../technology-and-artificial-intelligence/graceful-degradation/">Graceful degradation</a></em> <em><a class="internal-link pl" href="../../technology-and-artificial-intelligence/recoverable-political-order/">Recoverable political order</a></em></li>
+</ul>
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="claim" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Main claims</div></div><div class="callout-content">
+<ol>
+<li>Failure is best handled by naming its modes and effects before it happens.</li>
+<li>Hidden single points of failure and shared causes can defeat apparent redundancy.</li>
+<li>Resistance to failure and recovery from failure are different properties, and a system should be judged by both.</li>
+</ol>
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="contents" data-callout-fold="+" class="callout is-collapsible"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Contents</div><div class="callout-fold"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-chevron-down" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div><div class="callout-content">
+<ol>
+<li><a class="internal-link" href="#faults-defects-and-failure-modes">Faults, defects and failure modes</a></li>
+<li><a class="internal-link" href="#single-points-and-chokepoints">Single points and chokepoints</a></li>
+<li><a class="internal-link" href="#critical-components-and-functions">Critical components and functions</a></li>
+<li><a class="internal-link" href="#safe-states-and-stopping">Safe states and stopping</a></li>
+<li><a class="internal-link" href="#safety-cases-and-their-limits">Safety cases and their limits</a></li>
+<li><a class="internal-link" href="#degradation-and-graceful-failure">Degradation and graceful failure</a></li>
+<li><a class="internal-link" href="#backups-and-shared-causes">Backups and shared causes</a></li>
+<li><a class="internal-link" href="#slack-utilization-and-efficiency">Slack, utilization and efficiency</a></li>
+<li><a class="internal-link" href="#coupling-and-cascades">Coupling and cascades</a></li>
+<li><a class="internal-link" href="#alerts-and-monitoring">Alerts and monitoring</a></li>
+<li><a class="internal-link" href="#recovery-and-resilience">Recovery and resilience</a></li>
+</ol>
+</div></div>
+</div><div class="el-h2"><h2 data-heading="Faults, defects and failure modes" id="faults-defects-and-failure-modes">Faults, defects and failure modes</h2>
+</div><div class="el-p"><p>Several words describe failure, and they do not mean the same thing. A <strong>defect</strong> is a departure from specified or expected structure that impairs function. A <strong>fault</strong> is a defect or condition that produces a malfunction. A <strong>failure</strong> is nonachievement of a target, an expected state, or a required performance. A <strong>failure mode</strong> is a characteristic way a function fails.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="cards" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Four terms</div></div><div class="callout-content">
+<ul>
+<li><strong>Defect</strong><br>a departure from expected structure that impairs function</li>
+<li><strong>Fault</strong><br>a defect or condition that produces malfunction</li>
+<li><strong>Failure</strong><br>nonachievement of a target, expected state or required performance</li>
+<li><strong>Failure mode</strong><br>a characteristic way a function fails</li>
+</ul>
+</div></div>
+</div><div class="el-p"><p>These terms separate causes from consequences. A failure can occur without any component malfunctioning, because a plan can fail while every part works as designed. A malfunction needs a function to measure against. A rock that does not float is malfunctioning only if floating is its function under some assigned relation. Failure mode, failure mechanism and failure effect are distinct. The mode describes what the failure looks like, the mechanism is its cause, and the effect is the consequence at a higher level of the system.</p>
+</div><div class="el-pre"><div class="mermaid"><svg xmlns="http://www.w3.org/2000/svg" class="pele pele-flowchart" viewBox="0 0 991 170" width="991" height="170" style="--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_r:var(--pele-radius,4px);--_fm:var(--pele-font-mono,monospace);font:16px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,ui-sans-serif, -apple-system, BlinkMacSystemFont, system-ui, &quot;Segoe UI&quot;, Roboto, &quot;Inter&quot;, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="flowchart" aria-labelledby="mc1df0ce746baa809ff28-title" aria-describedby="mc1df0ce746baa809ff28-desc" id="mc1df0ce746baa809ff28"><title id="mc1df0ce746baa809ff28-title">Diagram for Reliability and failure</title><desc id="mc1df0ce746baa809ff28-desc">Defect or condition leads to Fault  produces malfunction. Fault  produces malfunction leads to Failure mode  how the function fails. Failure mode  how the function fails leads to Failure effect at system level. System context leads to Failure effect at system level.</desc><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge" data-id="L_A_B_0" style="stroke:#a98a4f;stroke-width:1.3px;"><path d="M180.32,41L221.32,41"/><path class="pele-marker" d="M228.32,41L220.32,44.36L220.32,37.64Z" fill="#a98a4f" stroke="none"/></g><g class="pele-edge" data-id="L_B_C_0" style="stroke:#a98a4f;stroke-width:1.3px;"><path d="M459.71,41L500.71,41"/><path class="pele-marker" d="M507.71,41L499.71,44.36L499.71,37.64Z" fill="#a98a4f" stroke="none"/></g><g class="pele-edge" data-id="L_C_D_0" style="stroke:#a98a4f;stroke-width:1.3px;"><path d="M700.25,41C717.75,41 717.75,81.5 735.25,81.5L741.25,81.5"/><path class="pele-marker" d="M748.25,81.5L740.25,84.86L740.25,78.14Z" fill="#a98a4f" stroke="none"/></g><g class="pele-edge" data-id="L_E_D_0" style="stroke:#a98a4f;stroke-width:1.3px;"><path d="M675.43,138C705.34,138 705.34,97.5 735.25,97.5L741.25,97.5"/><path class="pele-marker" d="M748.25,97.5L740.25,100.86L740.25,94.14Z" fill="#a98a4f" stroke="none"/></g></g><g class="pele-nodes"><g class="pele-node pele-shape-rect" data-id="A" transform="translate(94.16,41)"><rect x="-86.16" y="-24" width="172.32" height="48" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r);fill:#1a140f;stroke:#8c7040;stroke-width:1px;"/><text class="pele-label" style="fill:#efe6d2;" x="0" y="5.6" text-anchor="middle">Defect or condition</text></g><g class="pele-node pele-shape-rect" data-id="B" transform="translate(344.02,41)"><rect x="-115.7" y="-24" width="231.39" height="48" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r);fill:#1a140f;stroke:#8c7040;stroke-width:1px;"/><text class="pele-label" style="fill:#efe6d2;" x="0" y="5.6" text-anchor="middle">Fault: produces malfunction</text></g><g class="pele-node pele-shape-rect" data-id="C" transform="translate(603.98,41)"><rect x="-96.27" y="-33" width="192.54" height="66" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r);fill:#1a140f;stroke:#8c7040;stroke-width:1px;"/><text class="pele-label" style="fill:#efe6d2;" text-anchor="middle" xml:space="preserve"><tspan x="0" y="-4.9">Failure mode: how the</tspan><tspan x="0" y="16.1">function fails</tspan></text></g><g class="pele-node pele-shape-rect" data-id="D" transform="translate(865.17,89.5)"><rect x="-116.92" y="-24" width="233.84" height="48" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r);fill:#1a140f;stroke:#8c7040;stroke-width:1px;"/><text class="pele-label" style="fill:#efe6d2;" x="0" y="5.6" text-anchor="middle">Failure effect at system level</text></g><g class="pele-node pele-shape-rect" data-id="E" transform="translate(603.98,138)"><rect x="-71.45" y="-24" width="142.89" height="48" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r);fill:#1a140f;stroke:#8c7040;stroke-width:1px;"/><text class="pele-label" style="fill:#efe6d2;" x="0" y="5.6" text-anchor="middle">System context</text></g></g></svg></div></div><div class="el-p"><p>The same component failure can have very different results depending on the surrounding design. One component failure can be harmless under redundancy and catastrophic under another architecture. The effect therefore depends on the failure mode together with the system context.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="definition" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><img class="ency-sign" alt="" src="../../assets/rooms/plan/work/directory/gold/special-cases--definition.webp">Fault tree</div></div><div class="callout-content">
+<p>A fault tree decomposes a top-level undesirable event into combinations of lower-level faults or conditions. It is a way of tracing a system-level failure back to the lower-level conditions that could produce it.</p>
+</div></div>
+</div><div class="el-p"><p>Reliability is the probability or frequency of producing intended output under specified conditions. Reliability is not correctness, unless the intended output is itself valid. A system can behave consistently and still produce the wrong result.</p>
+</div><div class="el-h2"><h2 data-heading="Single points and chokepoints" id="single-points-and-chokepoints">Single points and chokepoints</h2>
+</div><div class="el-p"><p>A <strong>single point of failure</strong> is a nonredundant component whose failure can cause the failure of the whole system. A <strong>chokepoint</strong> is a component or gateway through which a disproportionate share of dependent activity must pass. Size does not set importance. A small node can have very high system importance, and a small chokepoint can dominate the behavior of a much larger network.</p>
+</div><div class="el-p"><p>Averages can hide these points. A network can show high average reliability while some of its users receive much worse service. Average reliability is not equal reliability. Price, compatibility and administration can also exclude some users, so a system has to be assessed for each group it serves.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="cards" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Why averages mislead</div></div><div class="callout-content">
+<ul>
+<li><strong>Small chokepoints</strong><br>a minor node can carry a major share of the dependence</li>
+<li><strong>Near-capacity systems</strong><br>a system running close to its limit can be dangerously brittle</li>
+<li><strong>Independent backup</strong><br>a separate path can be the essential resilience for a service</li>
+<li><strong>Uneven service</strong><br>the average can conceal some users receiving far worse service</li>
+</ul>
+</div></div>
+</div><div class="el-h2"><h2 data-heading="Critical components and functions" id="critical-components-and-functions">Critical components and functions</h2>
+</div><div class="el-p"><p>A <strong>critical component</strong> is one whose failure can materially disable the whole under specified conditions. Criticality is relational. It depends on the whole system, the role the part plays, and the context in which it operates. It also depends on redundancy, architecture and operating state. A component can be critical in one configuration and ordinary in another. For this reason a label such as &quot;critical component&quot; is incomplete unless the whole, the role and the context are stated.</p>
+</div><div class="el-p"><p>A <strong>critical function</strong> is one whose loss produces disproportionate system failure, meaning the whole fails by much more than the size of the loss. A <strong>noncritical function</strong> can fail without catastrophic system loss. Criticality is set by what a failure would do, not by how large the part is. A small component can carry a critical function, and a large one may carry none. A system can lose some performance and keep its core function, but a critical function can fail abruptly and disable the system.</p>
+</div><div class="el-p"><p>Assessing criticality means asking several questions of the same part.</p>
+</div><div class="el-table"><table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>The question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Necessity for function</td>
+<td>Does the function depend on this part at all?</td>
+</tr>
+<tr>
+<td>Substitute count</td>
+<td>How many alternative realizations of the role exist?</td>
+</tr>
+<tr>
+<td>Reroute cost</td>
+<td>What does it cost to route around the part?</td>
+</tr>
+<tr>
+<td>Failure propagation</td>
+<td>How far does a failure of the part spread?</td>
+</tr>
+<tr>
+<td>Recovery time</td>
+<td>How long does restoration take?</td>
+</tr>
+</tbody>
+</table>
+</div><div class="el-h2"><h2 data-heading="Safe states and stopping" id="safe-states-and-stopping">Safe states and stopping</h2>
+</div><div class="el-p"><p>A <strong>safe state</strong> is a condition that minimizes the relevant risk when something fails. What counts as safe depends on the system. Stopping is safer in some systems and continued operation is safer in others. Fail-safe design is therefore context-specific. Stopping can be safe in one system and dangerous in another, so the safe failure state has to be derived from the hazards the system presents.</p>
+</div><div class="el-p"><p>Fail-safe and fault tolerance are different aims. A <strong>fail-safe</strong> architecture moves toward a safer state when failure occurs, and a system can stop safely rather than keep operating. A <strong>fault-tolerant</strong> system continues acceptable operation despite some failures. The two can be combined, but neither implies the other.</p>
+</div><div class="el-p"><p>Some systems should keep meaningful human supervisory control. The supervisor needs information and the capacity to intervene. A human who only executes decisions is in a different position from a human who supervises and can stop the process.</p>
+</div><div class="el-h2"><h2 data-heading="Safety cases and their limits" id="safety-cases-and-their-limits">Safety cases and their limits</h2>
+</div><div class="el-p"><p>A <strong>safety case</strong> is a structured argument, supported by evidence, that a system is acceptably safe for a specified context. It makes the reasoning visible. The safety case is not the same as safety itself. Documentation does not guarantee reality, so a complete and well-organized case can still describe a system that fails in practice.</p>
+</div><div class="el-p"><p>A <strong>hazard</strong> is a condition with potential to cause harm. <strong>Risk</strong> combines a hazard with uncertainty and exposure. Safety is not zero risk. It is acceptable management of harm-producing failure, and it requires attention to hazard, exposure, probability and severity together.</p>
+</div><div class="el-p"><p>A <strong>safety margin</strong> separates expected demand from the failure threshold. Margins account for uncertainty, variation, degradation and the limits of models. A larger margin can improve safety while adding cost, mass or inefficiency, so the margin is a design decision with a price.</p>
+</div><div class="el-h2"><h2 data-heading="Degradation and graceful failure" id="degradation-and-graceful-failure">Degradation and graceful failure</h2>
+</div><div class="el-p"><p><strong>Degradation</strong> is progressive reduction in relevant performance, capacity or integrity. It is not necessarily total failure. A system can fail in one function while preserving others, so failure is best assessed function by function. A system <strong>degrades gracefully</strong> when its performance declines progressively rather than collapsing abruptly under disturbance. Graceful degradation describes a response shape, and it can improve resilience.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="case" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><img class="ency-sign" alt="" src="../../assets/rooms/plan/work/directory/gold/special-cases--worked-case.webp">Case: losing parts of an aircraft</div></div><div class="callout-content">
+<p>Catastrophic collapse is an airplane losing its wings in mid-air. Graceful failure is an airplane losing its engines while using its engineered glide path to land safely. Both events are losses of major parts. The difference lies in what the design preserved.</p>
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="case" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><img class="ency-sign" alt="" src="../../assets/rooms/plan/work/directory/gold/special-cases--worked-case.webp">Case: bulkheads between systems</div></div><div class="callout-content">
+<p>A national grid, a banking system and regional governments can each be built with heavy bulkheads between them. If the central authority fails, local municipalities can sever the connection and keep operating on their own. The bulkheads limit how far a failure can travel.</p>
+</div></div>
+</div><div class="el-p"><p>Failures also take different shapes, and each shape needs its own detection approach.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="cards" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Shapes of failure</div></div><div class="callout-content">
+<ul>
+<li><strong>Hard failure</strong><br>no output, unsafe shutdown, or loss of a required component</li>
+<li><strong>Soft degradation</strong><br>output continues but with reduced performance</li>
+<li><strong>Silent error</strong><br>wrong output that gives no signal of error</li>
+<li><strong>Intermittent failure</strong><br>failure that appears and then disappears</li>
+</ul>
+</div></div>
+</div><div class="el-p"><p>Different modes require different detection strategies, so a monitor built for one shape can miss another.</p>
+</div><div class="el-h2"><h2 data-heading="Backups and shared causes" id="backups-and-shared-causes">Backups and shared causes</h2>
+</div><div class="el-p"><p>Redundancy adds alternative components or pathways. It can improve reliability, and it can also increase complexity. It improves reliability only when the redundant paths do not share hidden common causes capable of defeating them together. A <strong>common-mode failure</strong> occurs when several redundant components fail from one shared cause. Redundant channels fail together because they share one dependency. Several nominal substitutes that fail under the same condition do not create deep resilience.</p>
+</div><div class="el-p"><p>Diversity reduces this problem. Different methods fail differently, so independent implementations reduce common-mode failure. A backup must have a genuinely distinct failure mode to count as protection. A duplicate that fails in the same way as the original adds cost without adding safety.</p>
+</div><div class="el-table"><table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>What it protects against</th>
+<th>Its limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Duplicate components</td>
+<td>Loss of one part</td>
+<td>Copies that share a dependency can fail together</td>
+</tr>
+<tr>
+<td>Diverse implementations</td>
+<td>A flaw in one method</td>
+<td>Diversity must be real, not nominal</td>
+</tr>
+<tr>
+<td>Independent backup of state</td>
+<td>Loss of the primary record</td>
+<td>Backup must not share the primary's cause of failure</td>
+</tr>
+</tbody>
+</table>
+</div><div class="el-p"><p>Oversight is itself a form of backup, and it has a matching risk. An oversight body can become aligned with the parties it inspects, and this is a correction capture risk. The <strong>regulator-of-regulator problem</strong> asks who corrects the corrector. Oversight cannot demand an endless hierarchy of perfect supervisors, so every checking arrangement eventually rests on some layer that has to be trusted.</p>
+</div><div class="el-h2"><h2 data-heading="Slack, utilization and efficiency" id="slack-utilization-and-efficiency">Slack, utilization and efficiency</h2>
+</div><div class="el-p"><p>Slack is unused capacity that is available when conditions change. Under narrow utilization metrics, slack and redundancy look wasteful. Under shock, they become the margin that prevents collapse. Maximum utilization reduces that margin.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="cards" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Examples of slack</div></div><div class="callout-content">
+<ul>
+<li><strong>Empty hospital bed</strong><br>capacity that looks idle until a surge arrives</li>
+<li><strong>Reserve power plant</strong><br>generation held back from ordinary use</li>
+<li><strong>Cash reserves</strong><br>money kept available for disruption</li>
+<li><strong>Backup staff</strong><br>people trained and available beyond the daily need</li>
+<li><strong>Excess network bandwidth</strong><br>headroom that absorbs sudden demand</li>
+<li><strong>Emergency inventory</strong><br>stock held against interrupted supply</li>
+</ul>
+</div></div>
+</div><div class="el-p"><p>An organization with no spare time, staff, cash, inventory or technical capacity may be efficient only as long as nothing unexpected occurs. Efficiency is criterion-dependent, so a system that is efficient by one measure can be fragile by another. An efficient harmful mechanism remains harmful.</p>
+</div><div class="el-h2"><h2 data-heading="Coupling and cascades" id="coupling-and-cascades">Coupling and cascades</h2>
+</div><div class="el-p"><p>A <strong>tightly coupled</strong> system has strong, immediate dependencies among its components. Tight coupling can improve speed and coordination, and it can increase cascade risk. In organizations, tight coupling means limited time or flexibility between interdependent process steps. Failure propagates through dependent steps, and tight coupling can accelerate that propagation. Buffers can interrupt a cascade before it spreads.</p>
+</div><div class="el-pre"><div class="mermaid"><svg xmlns="http://www.w3.org/2000/svg" class="pele pele-flowchart" viewBox="0 0 708 152" width="708" height="152" style="--_bg:var(--pele-bg,#fff);--_fg:var(--pele-fg,#1f1f1f);--_m:var(--pele-muted,#6e6e6e);--_l:var(--pele-line,#1f1f1f);--_s:var(--pele-surface,#f3f3f3);--_a:var(--pele-surface-alt,#e6e6e6);--_b:var(--pele-border,#8a8a8a);--_c:var(--pele-accent,#5b7bd5);color:var(--_fg);--_r:var(--pele-radius,4px);--_fm:var(--pele-font-mono,monospace);font:16px sans-serif;letter-spacing:normal;word-spacing:normal;text-transform:none;direction:ltr;font-family:var(--pele-font,ui-sans-serif, -apple-system, BlinkMacSystemFont, system-ui, &quot;Segoe UI&quot;, Roboto, &quot;Inter&quot;, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, sans-serif)" fill="var(--_fg)" role="graphics-document document" aria-roledescription="flowchart" aria-labelledby="m0384ac32396780638d2b-title" aria-describedby="m0384ac32396780638d2b-desc" id="m0384ac32396780638d2b"><title id="m0384ac32396780638d2b-title">Diagram for Reliability and failure</title><desc id="m0384ac32396780638d2b-desc">Component fails leads to Dependent step. Dependent step leads to Downstream failure. Component fails leads to Contained locally (buffer interrupts).</desc><g class="pele-edges" fill="none" stroke="var(--_l)" stroke-linecap="round"><g class="pele-edge" data-id="L_A_B_0" style="stroke:#a98a4f;stroke-width:1.3px;"><path d="M159.81,68C235.81,68 235.81,32 311.82,32L317.82,32"/><path class="pele-marker" d="M324.82,32L316.82,35.36L316.82,28.64Z" fill="#a98a4f" stroke="none"/></g><g class="pele-edge" data-id="L_B_C_0" style="stroke:#a98a4f;stroke-width:1.3px;"><path d="M473.86,32L518.98,32"/><path class="pele-marker" d="M525.98,32L517.98,35.36L517.98,28.64Z" fill="#a98a4f" stroke="none"/></g><g class="pele-edge" data-id="L_A_X_0" style="stroke:#a98a4f;stroke-width:1.3px;"><path d="M159.81,84C170.06,84 170.06,120 180.31,120L313.7,120" stroke-dasharray="3 4"/><path class="pele-marker" d="M320.7,120L312.7,123.36L312.7,116.64Z" fill="#a98a4f" stroke="none"/></g></g><g class="pele-edge-labels" font-size="14"><g class="pele-edge-label" data-id="L_A_X_0"><rect x="182.31" y="109.5" width="108.89" height="21" rx="3" fill="var(--_bg)"/><text x="236.76" y="124.9" text-anchor="middle">buffer interrupts</text></g></g><g class="pele-nodes"><g class="pele-node pele-shape-rect" data-id="A" transform="translate(83.91,76)"><rect x="-75.91" y="-24" width="151.81" height="48" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r);fill:#1a140f;stroke:#8c7040;stroke-width:1px;"/><text class="pele-label" style="fill:#efe6d2;" x="0" y="5.6" text-anchor="middle">Component fails</text></g><g class="pele-node pele-shape-rect" data-id="B" transform="translate(399.34,32)"><rect x="-74.52" y="-24" width="149.05" height="48" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r);fill:#1a140f;stroke:#8c7040;stroke-width:1px;"/><text class="pele-label" style="fill:#efe6d2;" x="0" y="5.6" text-anchor="middle">Dependent step</text></g><g class="pele-node pele-shape-rect" data-id="C" transform="translate(612.75,32)"><rect x="-86.77" y="-24" width="173.54" height="48" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r);fill:#1a140f;stroke:#8c7040;stroke-width:1px;"/><text class="pele-label" style="fill:#efe6d2;" x="0" y="5.6" text-anchor="middle">Downstream failure</text></g><g class="pele-node pele-shape-rect" data-id="X" transform="translate(399.34,120)"><rect x="-78.64" y="-24" width="157.27" height="48" fill="var(--_s)" stroke="var(--_b)" style="rx:var(--_r);fill:#1a140f;stroke:#8c7040;stroke-width:1px;"/><text class="pele-label" style="fill:#efe6d2;" x="0" y="5.6" text-anchor="middle">Contained locally</text></g></g></svg></div></div><div class="el-p"><p>No universal ranking follows from this. No level of coupling is best everywhere. Loosely coupled systems permit more local independence and can contain disturbances better, but they can be less efficient in the coordination that tight coupling provides.</p>
+</div><div class="el-h2"><h2 data-heading="Alerts and monitoring" id="alerts-and-monitoring">Alerts and monitoring</h2>
+</div><div class="el-p"><p>An <strong>alert</strong> is a signal that a monitored state has crossed a set condition. An alert points to a possible concern. It does not identify the cause. Noise can trigger unnecessary response, and too many weak alerts reduce response quality. A monitoring system can also fail to detect real deterioration, so an absence of alerts is not proof that nothing is wrong.</p>
+</div><div class="el-table"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Alert condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task success rate</td>
+<td>Below 95 percent over the last hour</td>
+</tr>
+<tr>
+<td>Average task latency</td>
+<td>Above 2 seconds for any capability</td>
+</tr>
+<tr>
+<td>Circuit breaker state</td>
+<td>Open for more than 5 minutes</td>
+</tr>
+</tbody>
+</table>
+</div><div class="el-p"><p>Thresholds like these tell an operator where to look. The cause still has to be found by investigation.</p>
+</div><div class="el-h2"><h2 data-heading="Recovery and resilience" id="recovery-and-resilience">Recovery and resilience</h2>
+</div><div class="el-p"><p>Resilience concerns recovery as well as resistance. <strong>Resistance</strong> is the degree to which a state changes on impact. High resistance is not the same as rapid recovery. <strong>Recovery</strong> is a return toward a prior or acceptable state, and it can restore function without restoring the exact earlier structure. Recovery time and recovery path both matter. Some systems survive a disturbance by reorganizing rather than returning to their former state.</p>
+</div><div class="el-p"><p>Recovery design determines whether a failure becomes an interruption or a loss. An interruption ends when service resumes. A loss persists because the function or the data cannot be restored. Independent backups protect state, and least privilege limits what one component can damage, so each is part of the recovery design.</p>
+</div><div class="el-p"><p>Correction is not the same as resilience. A system can restore operation without fixing the cause of a failure. For this reason a harmful system can be very resilient. Repairability, the ease of fixing components, is a separate property from both resistance and recovery.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="pull" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Engineering competence is measured by how systems fail, not just how they work.</div></div><div class="callout-content">
+</div></div>
+</div><div class="el-p"><p>Reliability, safety, robustness, resilience, maintainability, repairability and serviceability are distinct engineering properties. They should not be collapsed into one measure of technical quality, because a design can score well on one and poorly on another.</p>
+</div><div class="el-h3"><h3 data-heading="Protecting service, not failed owners" id="protecting-service-not-failed-owners">Protecting service, not failed owners</h3>
+</div><div class="el-p"><p>When an operator that provides an essential service fails, four distinct things are at stake. The <strong>firm</strong> is the corporate vehicle, and its equity may be worthless. The <strong>asset</strong> is the productive thing itself, such as a building or a power plant. The <strong>service</strong> is what the asset provides, such as housing, electricity or payments. The <strong>household</strong> is the set of people who depended on that service and may face eviction, blackout or frozen accounts.</p>
+</div><div class="el-table"><table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>What fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Firm failure</td>
+<td>The corporate vehicle, its management and its creditors' claims</td>
+</tr>
+<tr>
+<td>Asset failure</td>
+<td>The physical or productive thing</td>
+</tr>
+<tr>
+<td>Service failure</td>
+<td>The interruption of what the asset provides</td>
+</tr>
+<tr>
+<td>Household failure</td>
+<td>The harm to people who depended on the service</td>
+</tr>
+</tbody>
+</table>
+</div><div class="el-p"><p>Under current practice these four are often fused. When the operator fails, the rescue saves the firm along with the service, so the owners of the failed vehicle are protected because they hold the function hostage. A system built for recovery would keep the four separable.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="case" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><img class="ency-sign" alt="" src="../../assets/rooms/plan/work/directory/gold/special-cases--worked-case.webp">Case: an insolvent housing operator</div></div><div class="callout-content">
+<p>Suppose a housing operator becomes insolvent. The operator goes bankrupt, and its equity is wiped out. The asset and the service can continue under a successor, so the households are not harmed by the firm's collapse. The state protects the function, not the firm.</p>
+</div></div>
+</div><div class="el-h3"><h3 data-heading="Recoverable orders" id="recoverable-orders">Recoverable orders</h3>
+</div><div class="el-p"><p>The same test applies beyond machines. A political order is more resilient when a losing faction can remain inside it and recover its position. Recoverability distinguishes resilient order from successful suppression. The questions that test it are practical. Can damaged records be corrected? Can services continue during a dispute? Can a bad policy be reversed without institutional breakdown? Can trust be rebuilt?</p>
+</div><div class="el-p"><p>Every major decision changes the future range of action. Some decisions create options, and others close them. When uncertainty is high, a system should preserve future routes where possible. When an intervention must be irreversible, the burden of justification for it should be higher.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="gist" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Recovery is the measure of a system's stability</div></div><div class="callout-content">
+<p>A system is judged by what it can recover from, and by how the recovery happens.</p>
+</div></div>
+</div><div class="el-h2"><h2 data-heading="Pages inside this one" id="pages-inside-this-one">Pages inside this one</h2>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="inside" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Pages inside this one</div></div><div class="callout-content">
+<ul>
+<li><strong><a class="internal-link pl" href="../../technology-and-artificial-intelligence/protecting-service-not-failed-owners/">Protecting service, not failed owners</a></strong><br>Essential service can be protected without protecting the owner who failed.</li>
+<li><strong><a class="internal-link pl" href="../../technology-and-artificial-intelligence/safety-case/">Safety case</a></strong><br>Organized evidence that risks are controlled is not the same as safety itself.</li>
+<li><strong><a class="internal-link pl" href="../../technology-and-artificial-intelligence/fault-defect-and-failure-mode/">Fault, defect and failure mode</a></strong><br>A defect is a departure from expected structure, a fault causes malfunction, and a failure mode is one particular way to fail.</li>
+<li><strong><a class="internal-link pl" href="../../technology-and-artificial-intelligence/safe-state/">Safe state</a></strong><br>The condition that keeps relevant risk lowest when something fails depends on the system, and stopping is not safe everywhere.</li>
+<li><strong><a class="internal-link pl" href="../../technology-and-artificial-intelligence/critical-components-and-functions/">Critical components and functions</a></strong><br>Criticality is set by what failure would do, not by size, and depends on role and context.</li>
+<li><strong><a class="internal-link pl" href="../../technology-and-artificial-intelligence/slack-utilization-and-fragility/">Slack, utilization and fragility</a></strong><br>High utilization buys efficiency with fragility, and systems with no spare capacity cannot experiment or recover.</li>
+<li><strong><a class="internal-link pl" href="../../technology-and-artificial-intelligence/tight-coupling-and-cascades/">Tight coupling and cascades</a></strong><br>Tight coupling carries failures from part to part, though no level of coupling is best everywhere.</li>
+<li><strong><a class="internal-link pl" href="../../technology-and-artificial-intelligence/graceful-degradation/">Graceful degradation</a></strong><br>Large systems fail in patterns, so they should fail gently, with spare capacity and modular parts.</li>
+<li><strong><a class="internal-link pl" href="../../technology-and-artificial-intelligence/recoverable-political-order/">Recoverable political order</a></strong><br>An order that a losing faction can stay inside and recover in is more resilient.</li>
+</ul>
+</div></div>
+</div><nav class="pager"><a class="prev pl" href="../../technology-and-artificial-intelligence/retrieval-quality-gates/"><small>← Previous</small>Retrieval quality gates</a><a class="next pl" href="../../technology-and-artificial-intelligence/protecting-service-not-failed-owners/"><small>Next →</small>Protecting service, not failed owners</a></nav></div></div></main></div>
+<script src="../../assets/site.js" defer></script></body></html>

@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>The Architecture of Formal Systems (book) · Encyclopedia Agentica</title><link rel="icon" href="data:,"><meta name="description" content="A reference work, coded FS02, on the parts of a formal system (symbols, rules, axioms, proofs, models and properties of the whole), built around the difference between what can be derived and what is true."><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/rooms/themes/coachbuilt/theme.css"><link rel="stylesheet" href="../assets/rooms/plan/work/page/look.css"><link rel="stylesheet" href="../assets/rooms/plan/work/patterns/grounds.css"><link rel="stylesheet" href="../assets/rooms/plan/work/system/header.css"><link rel="stylesheet" href="../assets/rooms/plan/work/patterns/add-ons.css"><link rel="stylesheet" href="../assets/frame.css"></head>
+<body class="theme-dark ency-theme-coachbuilt " data-root="../">
+<script>if(location.search.indexOf('preview')>=0)document.body.classList.add('preview')</script>
+<header class="site-bar"><button type="button" class="menu-button" aria-label="Fields">☰</button><a href="../">Encyclopedia Agentica</a><div class="search"><input type="search" placeholder="Search all pages" aria-label="Search all pages"><div class="search-results" hidden></div></div></header>
+<div class="app"><nav class="mod-left-split"><div class="workspace-leaf-content"><a class="nav-file-title nav-top" href="../">Front page</a><a class="nav-file-title nav-top" href="../choose-a-field/">Choose a field</a><a class="nav-file-title nav-top" href="../map/">Map</a><a class="nav-file-title nav-top" href="../the-questions/">The questions</a><a class="nav-file-title nav-top" href="../the-books/">The books</a><a class="nav-file-title nav-top" href="../the-words/">The words</a><a class="nav-file-title nav-top" href="../the-lecture-hall/">The lecture hall</a><a class="nav-file-title nav-top" href="../one-of-a-kind/">One of a kind</a><div class="nav-folder"><a data-path="Your own ideas and systems" class="nav-folder-title" href="../your-own-ideas-and-systems/"><span class="nav-folder-title-content">Your own ideas and systems</span></a></div><div class="nav-folder"><a data-path="Reality and nature" class="nav-folder-title" href="../reality-and-nature/"><span class="nav-folder-title-content">Reality and nature</span></a></div><div class="nav-folder"><a data-path="Mind and experience" class="nav-folder-title" href="../mind-and-experience/"><span class="nav-folder-title-content">Mind and experience</span></a></div><div class="nav-folder"><a data-path="Knowledge and reasoning" class="nav-folder-title" href="../knowledge-and-reasoning/"><span class="nav-folder-title-content">Knowledge and reasoning</span></a></div><div class="nav-folder"><a data-path="Ethics and value" class="nav-folder-title" href="../ethics-and-value/"><span class="nav-folder-title-content">Ethics and value</span></a></div><div class="nav-folder"><a data-path="The person" class="nav-folder-title" href="../the-person/"><span class="nav-folder-title-content">The person</span></a></div><div class="nav-folder"><a data-path="Relationships and the body" class="nav-folder-title" href="../relationships-and-the-body/"><span class="nav-folder-title-content">Relationships and the body</span></a></div><div class="nav-folder"><a data-path="Power and freedom" class="nav-folder-title" href="../power-and-freedom/"><span class="nav-folder-title-content">Power and freedom</span></a></div><div class="nav-folder"><a data-path="Society and culture" class="nav-folder-title" href="../society-and-culture/"><span class="nav-folder-title-content">Society and culture</span></a></div><div class="nav-folder"><a data-path="Work, property and economy" class="nav-folder-title" href="../work-property-and-economy/"><span class="nav-folder-title-content">Work, property and economy</span></a></div><div class="nav-folder"><a data-path="Law and government" class="nav-folder-title" href="../law-and-government/"><span class="nav-folder-title-content">Law and government</span></a></div><div class="nav-folder"><a data-path="Force, war and political orders" class="nav-folder-title" href="../force-war-and-political-orders/"><span class="nav-folder-title-content">Force, war and political orders</span></a></div><div class="nav-folder"><a data-path="History and change" class="nav-folder-title" href="../history-and-change/"><span class="nav-folder-title-content">History and change</span></a></div><div class="nav-folder"><a data-path="Technology and artificial intelligence" class="nav-folder-title" href="../technology-and-artificial-intelligence/"><span class="nav-folder-title-content">Technology and artificial intelligence</span></a></div><div class="nav-folder"><a data-path="Religion" class="nav-folder-title" href="../religion/"><span class="nav-folder-title-content">Religion</span></a></div></div></nav><main class="main"><div class="markdown-preview-view markdown-rendered kms level-core hue-1 kind-text book-page ground-mahogany"><div class="markdown-preview-sizer markdown-preview-section"><div class="mod-header mod-ui"><h1 class="inline-title">The Architecture of Formal Systems (book)</h1></div><div class="el-div"><div data-callout-metadata="plain" data-callout="backdrop" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><div class="ency-kind"><img alt="" src="../assets/rooms/plan/work/directory/gold/special-cases--document.webp"><span>Text</span></div>The Architecture of Formal Systems</div></div><div class="callout-content">
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="trail" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><a class="internal-link pl" href="../">Front page</a> › <a class="internal-link pl" href="../the-books/">The books</a> › <strong>The Architecture of Formal Systems</strong></div></div><div class="callout-content">
+</div></div>
+</div><div class="el-p"><p>A reference work, coded FS02, on the parts of a formal system (symbols, rules, axioms, proofs, models and properties of the whole), built around the difference between what can be derived and what is true.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="volume" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"></div></div><div class="callout-content">
+<p>217 pages · 28,710 words · about 2 hours of reading</p>
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="claim" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Main claims</div></div><div class="callout-content">
+<ol>
+<li>Derivability and truth are different. &quot;A theorem is not automatically a truth about the world.&quot;</li>
+<li>A true sentence may not be provable in a given method. &quot;A true sentence in an interpretation need not be derivable in a given calculus.&quot;</li>
+<li>Incompleteness has a narrow reach. &quot;Formal incompleteness does not imply that every question, science, or form of knowledge is globally undecidable.&quot;</li>
+<li>Soundness depends on the chosen method and meaning. &quot;Soundness is relative to the selected proof system and semantics.&quot;</li>
+<li>A verified proof can rest on a wrong specification. &quot;A machine can verify every formal step while the specification itself is wrong.&quot;</li>
+<li>Errors should be located by layer. &quot;Formal diagnosis therefore requires <strong>layer localization before revision</strong>.&quot;</li>
+</ol>
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="contents" data-callout-fold="-" class="callout is-collapsible is-collapsed"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Chapters</div><div class="callout-fold is-collapsed"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-chevron-down" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div><div class="callout-content">
+<ol>
+<li>Abstract</li>
+<li>1. The Formal-System Problem</li>
+<li>2. Formal System</li>
+<li>3. System Boundary</li>
+<li>4. Object Language</li>
+<li>5. Metalanguage</li>
+<li>6. Meta-Level Firewall</li>
+<li>7. Alphabet</li>
+<li>8. Signature</li>
+<li>9. Symbol Token</li>
+<li>10. Symbol Type</li>
+<li>11. Logical Vocabulary</li>
+<li>12. Nonlogical Vocabulary</li>
+<li>13. Constant Symbol</li>
+<li>14. Variable</li>
+<li>15. Function Symbol</li>
+<li>16. Relation Symbol</li>
+<li>17. Arity</li>
+<li>18. Typing</li>
+<li>19. Typed Language</li>
+<li>20. Type Error</li>
+<li>21. Grammar</li>
+<li>22. Formation Rule</li>
+<li>23. Term</li>
+<li>24. Atomic Formula</li>
+<li>25. Compound Formula</li>
+<li>26. Formula</li>
+<li>27. Open Formula</li>
+<li>28. Sentence</li>
+<li>29. Free Variable</li>
+<li>30. Bound Variable</li>
+<li>31. Scope</li>
+<li>32. Substitution</li>
+<li>33. Variable Capture</li>
+<li>34. Capture-Avoiding Substitution</li>
+<li>35. Well-Formedness</li>
+<li>36. Malformed Expression</li>
+<li>37. String</li>
+<li>38. Formal Language</li>
+<li>39. Generated Language</li>
+<li>40. Syntax</li>
+<li>41. Syntax Firewall</li>
+<li>42. Parse</li>
+<li>43. Parse Tree</li>
+<li>44. Ambiguity</li>
+<li>45. Unambiguous Grammar</li>
+<li>46. Notation</li>
+<li>47. Notation Firewall</li>
+<li>48. Axiom</li>
+<li>49. Axiom Firewall</li>
+<li>50. Axiom Schema</li>
+<li>51. Axiom Instance</li>
+<li>52. Primitive Assumption</li>
+<li>53. Premise</li>
+<li>54. Hypothesis</li>
+<li>55. Background Theory</li>
+<li>56. Formal Theory</li>
+<li>57. Formal-Theory Firewall</li>
+<li>58. Rule of Inference</li>
+<li>59. Inference Schema</li>
+<li>60. Rule Instance</li>
+<li>61. Structural Rule</li>
+<li>62. Primitive Rule</li>
+<li>63. Derived Rule</li>
+<li>64. Admissible Rule</li>
+<li>65. Derivation</li>
+<li>66. Derivation Step</li>
+<li>67. Derivation Tree</li>
+<li>68. Syntactic Consequence</li>
+<li>69. Derivability</li>
+<li>70. Theorem</li>
+<li>71. Lemma</li>
+<li>72. Corollary</li>
+<li>73. Conjecture</li>
+<li>74. Metatheorem</li>
+<li>75. Proof Calculus</li>
+<li>76. Calculus Firewall</li>
+<li>77. Hilbert-Like Calculus</li>
+<li>78. Natural-Deduction-Like Calculus</li>
+<li>79. Sequent-Like Calculus</li>
+<li>80. Tableau-Like Calculus</li>
+<li>81. Resolution-Like Calculus</li>
+<li>82. Multiple Calculi</li>
+<li>83. Proof-System Equivalence</li>
+<li>84. Proof Length</li>
+<li>85. Proof Complexity</li>
+<li>86. Proof Search</li>
+<li>87. Proof Checking</li>
+<li>88. Search/Check Firewall</li>
+<li>89. Semantics</li>
+<li>90. Interpretation</li>
+<li>91. Domain of Interpretation</li>
+<li>92. Assignment</li>
+<li>93. Structure</li>
+<li>94. Model</li>
+<li>95. Model Firewall</li>
+<li>96. Satisfaction</li>
+<li>97. Truth in a Model</li>
+<li>98. System-Relative Truth</li>
+<li>99. Validity</li>
+<li>100. Semantic Consequence</li>
+<li>101. Satisfiability</li>
+<li>102. Unsatisfiability</li>
+<li>103. Syntactic Inconsistency</li>
+<li>104. Semantic Inconsistency</li>
+<li>105. Consistency</li>
+<li>106. Consistency Firewall</li>
+<li>107. Relative Consistency</li>
+<li>108. Contradiction</li>
+<li>109. Explosion-Like Rule</li>
+<li>110. Paraconsistent Boundary</li>
+<li>111. Logic</li>
+<li>112. Logic Firewall</li>
+<li>113. Semantic Class</li>
+<li>114. Intended Model</li>
+<li>115. Nonstandard Model</li>
+<li>116. Model Multiplicity</li>
+<li>117. Categoricity-Like Property</li>
+<li>118. Semantic Underdetermination</li>
+<li>119. Definability</li>
+<li>120. Explicit Definability</li>
+<li>121. Implicit Definability</li>
+<li>122. Undefinability</li>
+<li>123. Expressiveness</li>
+<li>124. Expressive Strength</li>
+<li>125. Expressiveness Cost</li>
+<li>126. Language Extension</li>
+<li>127. Theory Extension</li>
+<li>128. Conservative Extension</li>
+<li>129. Nonconservative Extension</li>
+<li>130. Definitional Extension</li>
+<li>131. Theory Restriction</li>
+<li>132. Subsystem</li>
+<li>133. Translation</li>
+<li>134. Faithful Translation</li>
+<li>135. Interpretability</li>
+<li>136. Formal Equivalence</li>
+<li>137. Equivalence Firewall</li>
+<li>138. Soundness</li>
+<li>139. Soundness Schema</li>
+<li>140. Soundness Firewall</li>
+<li>141. Rule Soundness</li>
+<li>142. Global Soundness</li>
+<li>143. Completeness</li>
+<li>144. Completeness Schema</li>
+<li>145. Completeness Firewall</li>
+<li>146. Semantic Completeness</li>
+<li>147. Theory Completeness</li>
+<li>148. Completeness Ambiguity</li>
+<li>149. Independence</li>
+<li>150. Relative Independence</li>
+<li>151. Undecided Sentence</li>
+<li>152. Extension by Decision</li>
+<li>153. Incompleteness Boundary</li>
+<li>154. Incompleteness Firewall</li>
+<li>155. Decidability</li>
+<li>156. Decision Procedure</li>
+<li>157. Theoremhood Decision</li>
+<li>158. Validity Decision</li>
+<li>159. Satisfiability Decision</li>
+<li>160. Model Checking</li>
+<li>161. Semi-Decidability</li>
+<li>162. Enumeration</li>
+<li>163. Recursive-Enumerability-Like Property</li>
+<li>164. Undecidability</li>
+<li>165. Undecidability Firewall</li>
+<li>166. Computational Complexity</li>
+<li>167. Decidable but Intractable</li>
+<li>168. Complexity Firewall</li>
+<li>169. Termination</li>
+<li>170. Total Procedure</li>
+<li>171. Partial Procedure</li>
+<li>172. Effective Procedure</li>
+<li>173. Proof Enumeration</li>
+<li>174. Theorem Enumeration</li>
+<li>175. Finite Model</li>
+<li>176. Infinite Model</li>
+<li>177. Compactness-Like Property</li>
+<li>178. Compactness Firewall</li>
+<li>179. Model Theory</li>
+<li>180. Proof Theory</li>
+<li>181. Metalanguage Expressiveness</li>
+<li>182. Metatheory</li>
+<li>183. Meta-Axiom</li>
+<li>184. Meta-Proof</li>
+<li>185. Internalization</li>
+<li>186. Self-Representation</li>
+<li>187. Self-Reference Risk</li>
+<li>188. Object/Meta Collapse</li>
+<li>189. Language Hierarchy</li>
+<li>190. Truth Predicate Boundary</li>
+<li>191. Proof Predicate</li>
+<li>192. Consistency Statement</li>
+<li>193. Reflection Principle</li>
+<li>194. Reflection Risk</li>
+<li>195. External Soundness Claim</li>
+<li>196. Relative Meta-Warrant</li>
+<li>197. Meta-Regress Firewall</li>
+<li>198. Monotonic Consequence</li>
+<li>199. Nonmonotonic Boundary</li>
+<li>200. Finitary Rule</li>
+<li>201. Infinitary Rule</li>
+<li>202. Proof Object</li>
+<li>203. Proof Term</li>
+<li>204. Proof Identity</li>
+<li>205. Theorem/Proof Distinction</li>
+<li>206. Normalization</li>
+<li>207. Cut-Like Rule</li>
+<li>208. Cut-Elimination-Like Property</li>
+<li>209. Proof-Theoretic Strength</li>
+<li>210. Axiom Independence</li>
+<li>211. Redundant Axiom</li>
+<li>212. Equivalent Axiomatization</li>
+<li>213. Finite Axiomatizability</li>
+<li>214. Recursive Axiomatizability</li>
+<li>215. Axiom Economy</li>
+<li>216. Definitional Compression</li>
+<li>217. Primitive/Defined Distinction</li>
+<li>218. Theory Signature</li>
+<li>219. Signature Expansion</li>
+<li>220. Signature Reduction</li>
+<li>221. Formal Ontology</li>
+<li>222. Ontology Firewall</li>
+<li>223. Quantificational Commitment</li>
+<li>224. Equality Theory</li>
+<li>225. Extensionality</li>
+<li>226. Intensionality</li>
+<li>227. Modal Extension</li>
+<li>228. Temporal Extension</li>
+<li>229. Epistemic Extension</li>
+<li>230. Deontic Extension</li>
+<li>231. Many-Valued Logic</li>
+<li>232. Fuzzy-Like Boundary</li>
+<li>233. Intuitionistic-Like Boundary</li>
+<li>234. Relevant-Like Boundary</li>
+<li>235. Paraconsistent Boundary</li>
+<li>236. Substructural Boundary</li>
+<li>237. Logic Pluralism Boundary</li>
+<li>238. Logic Choice</li>
+<li>239. System Strength</li>
+<li>240. Theory Extension Order</li>
+<li>241. Intersection Theory</li>
+<li>242. Union Theory</li>
+<li>243. Compatibility Test</li>
+<li>244. Theory Fusion</li>
+<li>245. Bridge Axiom</li>
+<li>246. Bridge Risk</li>
+<li>247. Formal Interoperability</li>
+<li>248. Semantic Preservation</li>
+<li>249. Syntactic Preservation</li>
+<li>250. Lossy Translation</li>
+<li>251. Formal Reduction</li>
+<li>252. Reduction Firewall</li>
+<li>253. Formal Unification</li>
+<li>254. Unification Firewall</li>
+<li>255. Observational Equivalence</li>
+<li>256. Expressive Refinement</li>
+<li>257. Semantic Granularity</li>
+<li>258. Theory Granularity</li>
+<li>259. Proof Granularity</li>
+<li>260. Meta-Property</li>
+<li>261. Internal Property</li>
+<li>262. External Property</li>
+<li>263. Formal-System Audit</li>
+<li>264. Audit — Signature</li>
+<li>265. Audit — Grammar</li>
+<li>266. Audit — Axioms</li>
+<li>267. Audit — Rules</li>
+<li>268. Audit — Derivability</li>
+<li>269. Audit — Semantics</li>
+<li>270. Audit — Soundness</li>
+<li>271. Audit — Completeness</li>
+<li>272. Audit — Consistency</li>
+<li>273. Audit — Decidability</li>
+<li>274. Audit — Expressiveness</li>
+<li>275. Audit — Interpretation</li>
+<li>276. Audit — Scope</li>
+<li>277. Audit — Meta-Level</li>
+<li>278. Audit — Translation</li>
+<li>279. System Revision</li>
+<li>280. Axiom Revision</li>
+<li>281. Rule Revision</li>
+<li>282. Semantic Revision</li>
+<li>283. Language Revision</li>
+<li>284. Versioned System</li>
+<li>285. Backward Compatibility</li>
+<li>286. Breaking Change</li>
+<li>287. Conservative Upgrade</li>
+<li>288. Formal Deprecation</li>
+<li>289. Migration</li>
+<li>290. Human Readability</li>
+<li>291. Machine Checkability</li>
+<li>292. Automation Firewall</li>
+<li>293. Theorem Prover</li>
+<li>294. Proof Assistant</li>
+<li>295. Model Checker</li>
+<li>296. SAT-Like Solver</li>
+<li>297. SMT-Like Solver</li>
+<li>298. Formal Verification</li>
+<li>299. Verification Firewall</li>
+<li>300. Specification Error</li>
+<li>301. Semantic Gap</li>
+<li>302. Assumption Gap</li>
+<li>303. Environment Gap</li>
+<li>304. Measurement Gap</li>
+<li>305. Normative Gap</li>
+<li>306. Formalization Risk</li>
+<li>307. Certificate</li>
+<li>308. Certificate Firewall</li>
+<li>309. Formal Assurance</li>
+<li>310. Assurance Scope</li>
+<li>311. Layered Assurance</li>
+<li>312. Formal System and Science</li>
+<li>313. Formal System and Mathematics</li>
+<li>314. Formal System and Computation</li>
+<li>315. Formal System and Law</li>
+<li>316. Formal System and AI</li>
+<li>317. Formal System and Ethics</li>
+<li>318. Formal System and the Library</li>
+<li>Domain Applications</li>
+<li>319. Propositional Logic</li>
+<li>320. First-Order Logic</li>
+<li>321. Modal Logic</li>
+<li>322. Temporal Logic</li>
+<li>323. Epistemic Logic</li>
+<li>324. Deontic Logic</li>
+<li>325. Many-Valued Logics</li>
+<li>326. Paraconsistent Logics</li>
+<li>327. Intuitionistic-Like Logics</li>
+<li>328. Type Theories</li>
+<li>329. Lambda-Calculus-Like Systems</li>
+<li>330. Equational Logic</li>
+<li>331. Set-Theoretic Systems</li>
+<li>332. Arithmetic Theories</li>
+<li>333. Geometric Axiom Systems</li>
+<li>334. Algebraic Theories</li>
+<li>335. Formal Grammars</li>
+<li>336. Automata Systems</li>
+<li>337. Programming Languages</li>
+<li>338. Specification Languages</li>
+<li>339. Proof Assistants</li>
+<li>340. Model Checkers</li>
+<li>341. Database Constraint Systems</li>
+<li>342. Ontology Languages</li>
+<li>343. Knowledge Representation</li>
+<li>344. Rule Engines</li>
+<li>345. Expert Systems</li>
+<li>346. Policy Languages</li>
+<li>347. Access-Control Systems</li>
+<li>348. Protocol Specifications</li>
+<li>349. Cryptographic Protocol Models</li>
+<li>350. Hardware Verification</li>
+<li>351. Software Verification</li>
+<li>352. Smart Contracts</li>
+<li>353. Workflow Systems</li>
+<li>354. Legal Formalization</li>
+<li>355. Voting-System Formalization</li>
+<li>356. Economic Formalization</li>
+<li>357. Game-Theoretic Systems</li>
+<li>358. Control-System Specifications</li>
+<li>359. AI Planning Systems</li>
+<li>360. AI Reasoning Systems</li>
+<li>361. Neural-Symbolic Systems</li>
+<li>362. Formal Safety Constraints</li>
+<li>363. Scientific Theory Formalizations</li>
+<li>364. Mathematical Foundations</li>
+<li>365. Library Formal Schemas</li>
+<li>Formal Meta-Property Matrix</li>
+<li>366. Well-Formedness at the Syntax Layer</li>
+<li>367. Well-Formedness at the Proof Layer</li>
+<li>368. Well-Formedness at the Semantics Layer</li>
+<li>369. Well-Formedness at the Meta-Theory Layer</li>
+<li>370. Derivability at the Syntax Layer</li>
+<li>371. Derivability at the Proof Layer</li>
+<li>372. Derivability at the Semantics Layer</li>
+<li>373. Derivability at the Meta-Theory Layer</li>
+<li>374. Satisfiability at the Syntax Layer</li>
+<li>375. Satisfiability at the Proof Layer</li>
+<li>376. Satisfiability at the Semantics Layer</li>
+<li>377. Satisfiability at the Meta-Theory Layer</li>
+<li>378. Validity at the Syntax Layer</li>
+<li>379. Validity at the Proof Layer</li>
+<li>380. Validity at the Semantics Layer</li>
+<li>381. Validity at the Meta-Theory Layer</li>
+<li>382. Consistency at the Syntax Layer</li>
+<li>383. Consistency at the Proof Layer</li>
+<li>384. Consistency at the Semantics Layer</li>
+<li>385. Consistency at the Meta-Theory Layer</li>
+<li>386. Soundness at the Syntax Layer</li>
+<li>387. Soundness at the Proof Layer</li>
+<li>388. Soundness at the Semantics Layer</li>
+<li>389. Soundness at the Meta-Theory Layer</li>
+<li>390. Completeness at the Syntax Layer</li>
+<li>391. Completeness at the Proof Layer</li>
+<li>392. Completeness at the Semantics Layer</li>
+<li>393. Completeness at the Meta-Theory Layer</li>
+<li>394. Decidability at the Syntax Layer</li>
+<li>395. Decidability at the Proof Layer</li>
+<li>396. Decidability at the Semantics Layer</li>
+<li>397. Decidability at the Meta-Theory Layer</li>
+<li>398. Expressiveness at the Syntax Layer</li>
+<li>399. Expressiveness at the Proof Layer</li>
+<li>400. Expressiveness at the Semantics Layer</li>
+<li>401. Expressiveness at the Meta-Theory Layer</li>
+<li>402. Definability at the Syntax Layer</li>
+<li>403. Definability at the Proof Layer</li>
+<li>404. Definability at the Semantics Layer</li>
+<li>405. Definability at the Meta-Theory Layer</li>
+<li>406. Conservativity at the Syntax Layer</li>
+<li>407. Conservativity at the Proof Layer</li>
+<li>408. Conservativity at the Semantics Layer</li>
+<li>409. Conservativity at the Meta-Theory Layer</li>
+<li>410. Interpretability at the Syntax Layer</li>
+<li>411. Interpretability at the Proof Layer</li>
+<li>412. Interpretability at the Semantics Layer</li>
+<li>413. Interpretability at the Meta-Theory Layer</li>
+<li>Diagnostic Tests</li>
+<li>Fallacies and False Equivalences</li>
+<li>Boundaries With Neighboring Works</li>
+<li>Core Propositions Exported by FS02</li>
+<li>Canonical Vocabulary</li>
+<li>Comparative Architecture of Formal-System Failure Modes</li>
+<li>Closing</li>
+</ol>
+</div></div>
+</div><div class="el-h2"><h2 data-heading="What it says" id="what-it-says">What it says</h2>
+</div><div class="el-p"><p>The front matter marks it &quot;Domain — Frozen&quot;, version 0.1, depending on sixteen earlier works including FS01.</p>
+</div><div class="el-p"><p>The abstract says a formal system is not just symbols, axioms or a proof method, and is not its intended meaning. It is an organised set of symbols, formation rules, assumptions, inference rules, derivations, interpretations, models and meta-properties (properties of the system itself). It separates two kinds of consequence. &quot;Derivable&quot; means a sentence follows by the rules. &quot;Semantic consequence&quot; means every model (a structure in which the premises come out true) that satisfies the premises also satisfies the sentence. Soundness asks whether everything derivable is a semantic consequence; completeness asks the reverse. Consistency, decidability (whether a procedure always settles the question) and expressiveness (what the language can say) are further questions. The system has a syntactic track (symbols to theorems) and a semantic track (interpretations to consequence).</p>
+</div><div class="el-p"><p>There are 318 short numbered entries. They cover language and metalanguage; alphabet, terms, variables, substitution and grammar; axioms, premises and theories; rules and derivations; several styles of proof calculus; proof search and checking; interpretations, truth and models; consistency and contradiction; definability; extensions and translations between theories; soundness, completeness, independence and incompleteness; decidability and complexity; metatheory and self-reference; many kinds of logic; combining theories; an audit list; revision and versioning; and verification tools. Later entries name gaps between a formal result and the world: specification, assumption, environment, measurement and normative gaps.</p>
+</div><div class="el-p"><p>Entries 319 to 365 apply the scheme to particular logics, programming languages, databases, protocols, smart contracts, law, voting, economics, AI reasoning and &quot;library formal schemas&quot;. A &quot;Formal Meta-Property Matrix&quot; (366 to 413) asks about twelve properties at four layers (syntax, proof, semantics, meta-theory).</p>
+</div><div class="el-p"><p>After diagnostic tests, false equivalences (&quot;Derivable Equals True&quot;, &quot;Unprovable Equals False&quot;, &quot;Undecidable Equals Unknowable&quot; and others), boundaries, 32 propositions and a vocabulary list, a long section compares 180 failure modes, numbered FM1 to FM180. These cross thirty kinds of failure (such as under-specified grammar, lost meaning in translation, proxy formalization, normative smuggling, over-trust in automation, external-warrant gap, commercial validation error) with six settings (pure mathematics, science, software, law, AI reasoning, policy rules). The advice is to find the failing layer and revise only that. The closing says formal rigour must be layered, and names FS03 as next.</p>
+</div><div class="el-p"><p><strong>Points the entries make along the way.</strong> A rule can be primitive, derived or only admissible. Proof search and proof checking are separate. Validity is truth across all admissible interpretations, while truth in one model is relative to that model. One theory can have several models, including nonstandard ones that satisfy the axioms but are not what was intended. A language extension is &quot;conservative&quot; when it proves nothing new in the old language. Two senses of completeness are kept apart: a proof method capturing every semantic consequence, and a theory deciding every sentence or its negation. A sentence is independent when neither it nor its negation can be derived; adding it produces a different theory. A problem is decidable when a procedure that always stops gives the right answer for every input, and the text notes that decidable does not mean practical and that undecidable does not mean unknowable.</p>
+</div><div class="el-p"><p><strong>Limits of a system speaking about itself.</strong> The entries on metatheory (reasoning about the system from outside it) cover self-representation, predicates for truth and proof, statements of a system's own consistency, and reflection principles, and they flag the risk of mixing the object level with the meta level or starting an endless regress of justification.</p>
+</div><div class="el-p"><p><strong>Combining and changing systems.</strong> Entries on combining theories treat shared or merged theories, the need for compatibility tests, and &quot;bridge axioms&quot; that link two systems and carry their own risk. Translation can preserve syntax, meaning, or lose information. Revisions to language, axioms, rules or meaning are to be versioned, with attention to backward compatibility, breaking changes and migration.</p>
+</div><div class="el-p"><p><strong>Tools.</strong> Theorem provers, proof assistants, model checkers and satisfiability solvers are listed, with the warning that automation and verification cover only what was specified.</p>
+</div><div class="el-p"><p><strong>What the failure comparison names.</strong> The thirty kinds run from faults in the language (grammar or meaning left open), through axioms (too few or too many) and inference (too weak or unsound), to variable binding, types, translation and drift of interpretation. Others are treating a model as the real thing, assumptions leaking in, confusing levels, misreading completeness, consistency or decidability, ignoring computing cost, specifying the wrong thing, a mismatched environment, formalizing a stand-in instead of the real target, slipping in value judgments, stretching a domain, missing unintended models, neglecting the proof itself, trusting automation too much, version drift, faulty links between theories and mishandled self-reference. The section ends by saying the same visible error can start at different layers: a false prediction can come from a bad empirical link even when every derivation is valid.</p>
+</div><div class="el-p"><p><strong>The closing's summary.</strong> It separates expression from meaning, premise from theorem, derivation from truth, consistency from correctness, validity from empirical fact, decidability from practical ease, and model from reality. It adds that a theorem can be derived from false premises, a consistent theory can fail to model the world, a model can satisfy the axioms and miss the intended meaning, a decidable fragment can be too weak to say what is wanted, and a very expressive system can become undecidable.</p>
+</div><div class="el-p"><p><strong>Applications.</strong> Each application entry lists what that field would formalize, for example propositional logic through variables, connectives and truth assignments, and first-order logic through terms, predicates, quantifiers and structures. It then asks for grammar, assumptions, rules, interpretations and meta-properties to be stated before any result is carried into claims about the subject itself.</p>
+</div><div class="el-h2"><h2 data-heading="In the encyclopedia" id="in-the-encyclopedia">In the encyclopedia</h2>
+</div><div class="el-ul"><ul>
+<li><a class="internal-link pl" href="../your-own-ideas-and-systems/the-architecture-of-formal-systems/">The architecture of formal systems</a></li>
+</ul>
+</div></div></div></main></div>
+<script src="../assets/site.js" defer></script></body></html>

@@ -1,0 +1,1 @@
+window.SEARCH_SHARD("qd",{"qdrant":[6239]});

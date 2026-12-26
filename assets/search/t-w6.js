@@ -1,0 +1,1 @@
+window.SEARCH_SHARD("w6",{"w650187a":[1350]});

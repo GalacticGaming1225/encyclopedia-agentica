@@ -1,0 +1,1 @@
+window.SEARCH_SHARD("sz",{"szanto":[3200],"szkieletor2":[4567]});

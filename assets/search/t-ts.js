@@ -1,0 +1,1 @@
+window.SEARCH_SHARD("ts",{"tsitsernakaberd":[821],"tsarist":[847,271],"tsmc":[1005,178,96],"tsars":[1118,2157],"tsar":[3275,479],"tschinkel":[4434,3925],"tsunami":[5537],"tse":[5599],"tsukiji":[7364]});

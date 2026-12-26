@@ -1,0 +1,1 @@
+window.SEARCH_SHARD("gt",{"gtc":[4295]});

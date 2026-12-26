@@ -1,0 +1,1 @@
+window.SEARCH_SHARD("bg",{"bg":[1003,743,516]});

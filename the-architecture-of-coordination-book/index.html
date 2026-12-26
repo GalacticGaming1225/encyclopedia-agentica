@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>The Architecture of Coordination (book) · Encyclopedia Agentica</title><link rel="icon" href="data:,"><meta name="description" content="It defines coordination as organising actions that depend on one another so that they fit together, and sets out what makes this work or fail."><link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/rooms/themes/coachbuilt/theme.css"><link rel="stylesheet" href="../assets/rooms/plan/work/page/look.css"><link rel="stylesheet" href="../assets/rooms/plan/work/patterns/grounds.css"><link rel="stylesheet" href="../assets/rooms/plan/work/system/header.css"><link rel="stylesheet" href="../assets/rooms/plan/work/patterns/add-ons.css"><link rel="stylesheet" href="../assets/frame.css"></head>
+<body class="theme-dark ency-theme-coachbuilt " data-root="../">
+<script>if(location.search.indexOf('preview')>=0)document.body.classList.add('preview')</script>
+<header class="site-bar"><button type="button" class="menu-button" aria-label="Fields">☰</button><a href="../">Encyclopedia Agentica</a><div class="search"><input type="search" placeholder="Search all pages" aria-label="Search all pages"><div class="search-results" hidden></div></div></header>
+<div class="app"><nav class="mod-left-split"><div class="workspace-leaf-content"><a class="nav-file-title nav-top" href="../">Front page</a><a class="nav-file-title nav-top" href="../choose-a-field/">Choose a field</a><a class="nav-file-title nav-top" href="../map/">Map</a><a class="nav-file-title nav-top" href="../the-questions/">The questions</a><a class="nav-file-title nav-top" href="../the-books/">The books</a><a class="nav-file-title nav-top" href="../the-words/">The words</a><a class="nav-file-title nav-top" href="../the-lecture-hall/">The lecture hall</a><a class="nav-file-title nav-top" href="../one-of-a-kind/">One of a kind</a><div class="nav-folder"><a data-path="Your own ideas and systems" class="nav-folder-title" href="../your-own-ideas-and-systems/"><span class="nav-folder-title-content">Your own ideas and systems</span></a></div><div class="nav-folder"><a data-path="Reality and nature" class="nav-folder-title" href="../reality-and-nature/"><span class="nav-folder-title-content">Reality and nature</span></a></div><div class="nav-folder"><a data-path="Mind and experience" class="nav-folder-title" href="../mind-and-experience/"><span class="nav-folder-title-content">Mind and experience</span></a></div><div class="nav-folder"><a data-path="Knowledge and reasoning" class="nav-folder-title" href="../knowledge-and-reasoning/"><span class="nav-folder-title-content">Knowledge and reasoning</span></a></div><div class="nav-folder"><a data-path="Ethics and value" class="nav-folder-title" href="../ethics-and-value/"><span class="nav-folder-title-content">Ethics and value</span></a></div><div class="nav-folder"><a data-path="The person" class="nav-folder-title" href="../the-person/"><span class="nav-folder-title-content">The person</span></a></div><div class="nav-folder"><a data-path="Relationships and the body" class="nav-folder-title" href="../relationships-and-the-body/"><span class="nav-folder-title-content">Relationships and the body</span></a></div><div class="nav-folder"><a data-path="Power and freedom" class="nav-folder-title" href="../power-and-freedom/"><span class="nav-folder-title-content">Power and freedom</span></a></div><div class="nav-folder"><a data-path="Society and culture" class="nav-folder-title" href="../society-and-culture/"><span class="nav-folder-title-content">Society and culture</span></a></div><div class="nav-folder"><a data-path="Work, property and economy" class="nav-folder-title" href="../work-property-and-economy/"><span class="nav-folder-title-content">Work, property and economy</span></a></div><div class="nav-folder"><a data-path="Law and government" class="nav-folder-title" href="../law-and-government/"><span class="nav-folder-title-content">Law and government</span></a></div><div class="nav-folder"><a data-path="Force, war and political orders" class="nav-folder-title" href="../force-war-and-political-orders/"><span class="nav-folder-title-content">Force, war and political orders</span></a></div><div class="nav-folder"><a data-path="History and change" class="nav-folder-title" href="../history-and-change/"><span class="nav-folder-title-content">History and change</span></a></div><div class="nav-folder"><a data-path="Technology and artificial intelligence" class="nav-folder-title" href="../technology-and-artificial-intelligence/"><span class="nav-folder-title-content">Technology and artificial intelligence</span></a></div><div class="nav-folder"><a data-path="Religion" class="nav-folder-title" href="../religion/"><span class="nav-folder-title-content">Religion</span></a></div></div></nav><main class="main"><div class="markdown-preview-view markdown-rendered kms level-core hue-1 kind-text book-page ground-mahogany"><div class="markdown-preview-sizer markdown-preview-section"><div class="mod-header mod-ui"><h1 class="inline-title">The Architecture of Coordination (book)</h1></div><div class="el-div"><div data-callout-metadata="plain" data-callout="backdrop" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><div class="ency-kind"><img alt="" src="../assets/rooms/plan/work/directory/gold/special-cases--document.webp"><span>Text</span></div>The Architecture of Coordination</div></div><div class="callout-content">
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="trail" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><a class="internal-link pl" href="../">Front page</a> › <a class="internal-link pl" href="../the-books/">The books</a> › <strong>The Architecture of Coordination</strong></div></div><div class="callout-content">
+</div></div>
+</div><div class="el-p"><p>It defines coordination as organising actions that depend on one another so that they fit together, and sets out what makes this work or fail.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="volume" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"></div></div><div class="callout-content">
+<p>135 pages · 7,919 words · about 1 hour of reading</p>
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="claim" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Main claims</div></div><div class="callout-content">
+<ol>
+<li>Its object is fit among dependent actions. &quot;Coordination is the organization of interdependent actions such that multiple agents or units act in mutually compatible ways.&quot;</li>
+<li>Good parts can make a bad whole. &quot;Locally competent units can produce global failure through bad boundaries.&quot;</li>
+<li>Information must arrive. &quot;Knowledge that does not reach the relevant actor cannot coordinate action.&quot;</li>
+<li>Both extremes are risks. &quot;Too little alignment creates conflict; too much destroys speed and autonomy.&quot;</li>
+<li>Structure carries power. &quot;Control over scheduling, routing, standards, and role assignment can shape outcomes.&quot;</li>
+<li>Fault often lies in the design. &quot;Coordination failure is often systemic rather than individual&quot;</li>
+<li>Good coordination can serve bad ends. &quot;Cartels coordinate too.&quot;</li>
+</ol>
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="contents" data-callout-fold="-" class="callout is-collapsible is-collapsed"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Chapters</div><div class="callout-fold is-collapsed"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-chevron-down" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div><div class="callout-content">
+<ol>
+<li>Abstract</li>
+<li>1. The Coordination Problem</li>
+<li>2. Coordination</li>
+<li>3. Interdependence</li>
+<li>4. Independent Action Requires Less Coordination</li>
+<li>5. Coordination Target</li>
+<li>6. Shared Goal Is Not Always Required</li>
+<li>7. Compatible Outcomes</li>
+<li>8. Joint Outcome</li>
+<li>9. Coordination Is Relational</li>
+<li>10. Coordination Is Not Cooperation</li>
+<li>11. Coordination Without Cooperation</li>
+<li>12. Cooperation Without Good Coordination</li>
+<li>13. Cooperation Adds Motivational Alignment</li>
+<li>14. Coordination Is Not Communication</li>
+<li>15. Communication Without Coordination</li>
+<li>16. Coordination Without Rich Communication</li>
+<li>17. Communication Is One Coordination Mechanism</li>
+<li>18. Coordination Is Not Hierarchy</li>
+<li>19. Hierarchical Coordination</li>
+<li>20. Nonhierarchical Coordination</li>
+<li>21. Hierarchy Can Fail Coordination</li>
+<li>22. Coordination Is Not Consensus</li>
+<li>23. Coordination Without Consensus</li>
+<li>24. Consensus Without Coordination</li>
+<li>25. Coordination Is Not Obedience</li>
+<li>26. Obedience Can Produce Coordination</li>
+<li>27. Obedience Can Produce Misalignment</li>
+<li>28. Coordination Is Not Collective Action</li>
+<li>29. Coordination Can Occur Without Collective-Action Problem</li>
+<li>30. Collective Action Can Fail Through Coordination or Motivation</li>
+<li>31. Coordination Is Not Synchronization</li>
+<li>32. Synchronization Is One Dimension</li>
+<li>33. Coordination Is Not Control</li>
+<li>34. Control Can Coordinate</li>
+<li>35. Coordination Can Be Decentralized</li>
+<li>36. Coordination Unit</li>
+<li>37. Role</li>
+<li>38. Role Is Not Person</li>
+<li>39. Role Allocation</li>
+<li>40. Role Clarity</li>
+<li>41. Role Ambiguity</li>
+<li>42. Role Duplication</li>
+<li>43. Role Gap</li>
+<li>44. Role Conflict</li>
+<li>45. Role Overload</li>
+<li>46. Role Underload</li>
+<li>47. Responsibility Assignment</li>
+<li>48. Ownership Is Not Exclusive Execution</li>
+<li>49. Coordination Boundary</li>
+<li>50. Interface</li>
+<li>51. Interface Contract</li>
+<li>52. Input Contract</li>
+<li>53. Output Contract</li>
+<li>54. Timing Contract</li>
+<li>55. Quality Contract</li>
+<li>56. Failure Contract</li>
+<li>57. Standard</li>
+<li>58. Protocol</li>
+<li>59. Convention</li>
+<li>60. Norm</li>
+<li>61. Procedure</li>
+<li>62. Workflow</li>
+<li>63. Hand-off</li>
+<li>64. Handoff Failure</li>
+<li>65. Interface Failure</li>
+<li>66. Local Success, Global Failure</li>
+<li>67. Coordination Is a Composition Problem</li>
+<li>68. Information Requirement</li>
+<li>69. Common Information</li>
+<li>70. Common Knowledge-Like Condition</li>
+<li>71. Shared Plan</li>
+<li>72. Shared Plan Is Not Shared Belief Entirely</li>
+<li>73. Semantic Alignment</li>
+<li>74. Semantic Misalignment</li>
+<li>75. Shared Meaning</li>
+<li>76. Information Latency</li>
+<li>77. Stale Information</li>
+<li>78. Information Asymmetry</li>
+<li>79. Asymmetry Can Be Functional</li>
+<li>80. Asymmetry Becomes Dangerous</li>
+<li>81. Information Routing</li>
+<li>82. Routing Failure</li>
+<li>83. Overcommunication</li>
+<li>84. Undercommunication</li>
+<li>85. Signal-to-Noise Problem</li>
+<li>86. Escalation Channel</li>
+<li>87. Escalation Failure</li>
+<li>88. Escalation Overuse</li>
+<li>89. Decision Rights</li>
+<li>90. Decision Rights Clarity</li>
+<li>91. Decision Rights Overlap</li>
+<li>92. Decision Rights Gap</li>
+<li>93. Coordination Authority</li>
+<li>94. Coordinator</li>
+<li>95. Coordinator Is Not Necessarily Boss</li>
+<li>96. Orchestration</li>
+<li>97. Orchestration Is Not Coordination Entirely</li>
+<li>98. Central Orchestration</li>
+<li>99. Distributed Orchestration</li>
+<li>100. Mutual Adjustment</li>
+<li>101. Mutual Adjustment Works Best</li>
+<li>102. Standardization</li>
+<li>103. Standardization Works Best</li>
+<li>104. Hierarchical Direction</li>
+<li>105. Hierarchy Works Best</li>
+<li>106. Market-Like Coordination</li>
+<li>107. Price Signal</li>
+<li>108. Price Is Not Complete Information</li>
+<li>109. Network Coordination</li>
+<li>110. Norm-Based Coordination</li>
+<li>111. Protocol-Based Coordination</li>
+<li>112. Schedule-Based Coordination</li>
+<li>113. Queue-Based Coordination</li>
+<li>114. Priority-Based Coordination</li>
+<li>115. Token-Based Coordination</li>
+<li>116. Reservation-Based Coordination</li>
+<li>117. Auction-Like Coordination</li>
+<li>118. Voting-Like Coordination</li>
+<li>119. Lottery-Like Coordination</li>
+<li>120. Rule Selection Matters</li>
+<li>121. Timing</li>
+<li>122. Sequencing</li>
+<li>123. Precedence Constraint</li>
+<li>124. Parallel Action</li>
+<li>125. Synchronization</li>
+<li>126. Deadline</li>
+<li>127. Window</li>
+<li>128. Lag</li>
+<li>129. Coordination Under Lag</li>
+<li>130. Timing Mismatch</li>
+<li>131. Premature Action</li>
+<li>132. Late Action</li>
+<li>133. Cadence</li>
+<li>134. Meeting Cadence</li>
+<li>135. Meeting Is Not Coordination Itself</li>
+<li>136. Coordination Cost</li>
+<li>137. Communication Cost</li>
+<li>138. Decision Cost</li>
+<li>139. Monitoring Cost</li>
+<li>140. Negotiation Cost</li>
+<li>141. Switching Cost</li>
+<li>142. Integration Cost</li>
+<li>143. Governance Cost</li>
+<li>144. Coordination Overhead</li>
+<li>145. Necessary Overhead</li>
+<li>146. Excessive Overhead</li>
+<li>147. Coordination Minimalism</li>
+<li>148. Undercoordination</li>
+<li>149. Overcoordination</li>
+<li>150. Coordination Density</li>
+<li>151. Complete Interaction Graph</li>
+<li>152. Scaling Problem</li>
+<li>153. Hub Coordination</li>
+<li>154. Hub Risk</li>
+<li>155. Modular Coordination</li>
+<li>156. Modularity</li>
+<li>157. Interface Standardization</li>
+<li>158. Tight Coupling</li>
+<li>159. Loose Coupling</li>
+<li>160. Tight Coupling Requires More Coordination</li>
+<li>161. Loose Coupling Reduces Coordination Burden</li>
+<li>162. Coupling Is Not Bad by Definition</li>
+<li>163. Coordination Bottleneck</li>
+<li>164. Decision Bottleneck</li>
+<li>165. Information Bottleneck</li>
+<li>166. Resource Bottleneck</li>
+<li>167. Expertise Bottleneck</li>
+<li>168. Interface Bottleneck</li>
+<li>169. Bottleneck Diagnosis</li>
+<li>170. Coordination Capacity</li>
+<li>171. Managerial Span-Like Constraint</li>
+<li>172. Cognitive Limit</li>
+<li>173. Tool-Assisted Coordination</li>
+<li>174. Tool Is Not Coordination</li>
+<li>175. Shared State Representation</li>
+<li>176. Version Control-Like Coordination</li>
+<li>177. Conflict Detection</li>
+<li>178. Merge</li>
+<li>179. Rollback</li>
+<li>180. Coordination and Trust</li>
+<li>181. High-Trust Coordination</li>
+<li>182. Low-Trust Coordination</li>
+<li>183. Overtrust Risk</li>
+<li>184. Distrust Cost</li>
+<li>185. Assurance</li>
+<li>186. Trustworthy Interface</li>
+<li>187. Trustworthy Role</li>
+<li>188. Coordination and Power</li>
+<li>189. Coordination Power</li>
+<li>190. Agenda Through Coordination</li>
+<li>191. Gatekeeping Through Coordination</li>
+<li>192. Scheduling Power</li>
+<li>193. Information Routing Power</li>
+<li>194. Role Allocation Power</li>
+<li>195. Coordination Architecture Allocates Power</li>
+<li>196. Central Coordinator Power</li>
+<li>197. Protocol Designer Power</li>
+<li>198. Standard Setter Power</li>
+<li>199. Platform Coordinator Power</li>
+<li>200. Algorithmic Coordination Power</li>
+<li>201. Coordination and Authority</li>
+<li>202. Informal Coordinator</li>
+<li>203. Formal Coordinator</li>
+<li>204. Coordination Authority Scope</li>
+<li>205. Coordinator Overreach</li>
+<li>206. Coordination and Consent</li>
+<li>207. Consent Is Not Required in Every Coordination Setting</li>
+<li>208. Voluntary Coordination</li>
+<li>209. Mandatory Coordination</li>
+<li>210. Legitimacy Matters More as Exit Weakens</li>
+<li>211. Coordination and Freedom</li>
+<li>212. Coordination Can Restrict Freedom</li>
+<li>213. Local Freedom vs Global Compatibility</li>
+<li>214. Coordination Constraint</li>
+<li>215. Traffic Example</li>
+<li>216. Protocol Freedom Tradeoff</li>
+<li>217. Coordination and Autonomy</li>
+<li>218. Micromanagement</li>
+<li>219. Mission Command-Like Coordination</li>
+<li>220. Local Discretion</li>
+<li>221. Too Little Discretion</li>
+<li>222. Too Much Discretion</li>
+<li>223. Bounded Discretion</li>
+<li>224. Coordination and Shared Meaning</li>
+<li>225. Shared Vocabulary</li>
+<li>226. Codebook</li>
+<li>227. Semantic Standard</li>
+<li>228. Semantic Drift</li>
+<li>229. Translation</li>
+<li>230. Translation Error</li>
+<li>231. Coordination and Infrastructure</li>
+<li>232. Infrastructure Reduces Coordination Cost</li>
+<li>233. Infrastructure Failure Increases Coordination Burden</li>
+<li>234. Coordination as Infrastructure</li>
+<li>235. Calendar Infrastructure</li>
+<li>236. Currency Infrastructure</li>
+<li>237. Addressing Infrastructure</li>
+<li>238. Identity Infrastructure</li>
+<li>239. Protocol Infrastructure</li>
+<li>240. Coordination and Markets</li>
+<li>241. Market Coordination Is Not Central Planning</li>
+<li>242. Market Coordination Has Limits</li>
+<li>243. Organizational Coordination</li>
+<li>244. State Coordination</li>
+<li>245. Community Coordination</li>
+<li>246. Network Coordination</li>
+<li>247. Hybrid Coordination</li>
+<li>248. Coordination Mechanism Portfolio</li>
+<li>249. Mechanism Fit</li>
+<li>250. High Uncertainty</li>
+<li>251. High Repetition</li>
+<li>252. High Speed</li>
+<li>253. High Conflict</li>
+<li>254. High Scale</li>
+<li>255. High Interdependence</li>
+<li>256. Low Interdependence</li>
+<li>257. Coordination and Learning</li>
+<li>258. Coordination Feedback</li>
+<li>259. Correction</li>
+<li>260. Adaptive Coordination</li>
+<li>261. Static Coordination</li>
+<li>262. Static Rules Work Best</li>
+<li>263. Adaptive Rules Work Best</li>
+<li>264. Overadaptation</li>
+<li>265. Underadaptation</li>
+<li>266. Coordination Memory</li>
+<li>267. Institutional Memory</li>
+<li>268. Memory Loss</li>
+<li>269. Documentation</li>
+<li>270. Documentation Is Not Coordination by Itself</li>
+<li>271. Coordination Ritual</li>
+<li>272. Meeting Ritual</li>
+<li>273. Reporting Ritual</li>
+<li>274. Approval Ritual</li>
+<li>275. Bureaucratic Accretion</li>
+<li>276. Coordination Debt</li>
+<li>277. Process Debt</li>
+<li>278. Legacy Constraint</li>
+<li>279. Process Simplification</li>
+<li>280. Interface Reduction</li>
+<li>281. Dependency Reduction</li>
+<li>282. Coordination Refactoring</li>
+<li>283. Reorganization</li>
+<li>284. Reorganization Is Not Improvement Automatically</li>
+<li>285. Coordination Failure</li>
+<li>286. Timing Failure</li>
+<li>287. Role Failure</li>
+<li>288. Information Failure</li>
+<li>289. Interface Failure</li>
+<li>290. Authority Failure</li>
+<li>291. Incentive Failure</li>
+<li>292. Trust Failure</li>
+<li>293. Semantic Failure</li>
+<li>294. Capacity Failure</li>
+<li>295. Bottleneck Failure</li>
+<li>296. Overload Failure</li>
+<li>297. Cascade Failure</li>
+<li>298. Hidden Dependency Failure</li>
+<li>299. Coordination Failure Is Not Individual Failure Automatically</li>
+<li>300. Blame Misallocation</li>
+<li>301. Individual Failure Can Still Matter</li>
+<li>302. Failure Diagnosis Must Identify Layer</li>
+<li>303. Coordination Breakdown</li>
+<li>304. Coordination Recovery</li>
+<li>305. Fallback Protocol</li>
+<li>306. Graceful Degradation</li>
+<li>307. Emergency Coordination</li>
+<li>308. Incident Command-Like Structure</li>
+<li>309. Emergency Coordination Risk</li>
+<li>310. Post-Incident Review</li>
+<li>311. Coordination Under Adversarial Conditions</li>
+<li>312. Sabotage</li>
+<li>313. Misinformation</li>
+<li>314. Spoofing</li>
+<li>315. Byzantine-Like Problem</li>
+<li>316. Robust Coordination</li>
+<li>317. Authentication</li>
+<li>318. Authorization</li>
+<li>319. Redundancy</li>
+<li>320. Quorum</li>
+<li>321. Quorum Is One Coordination Rule</li>
+<li>322. Consensus Protocol-Like Coordination</li>
+<li>323. Consensus Protocol Is Not Social Consensus Entirely</li>
+<li>324. Coordination and Networks</li>
+<li>325. Dense Network</li>
+<li>326. Sparse Network</li>
+<li>327. Centralized Network</li>
+<li>328. Decentralized Network</li>
+<li>329. Distributed Network</li>
+<li>330. Network Topology Is Not Governance Automatically</li>
+<li>331. Brokerage</li>
+<li>332. Broker Coordination</li>
+<li>333. Broker Power</li>
+<li>334. Broker Failure</li>
+<li>335. Redundant Bridges</li>
+<li>336. Boundary Spanner</li>
+<li>337. Boundary Spanning Skill</li>
+<li>338. Cross-Functional Coordination</li>
+<li>339. Cross-Domain Failure</li>
+<li>340. Translation Layer</li>
+<li>341. Coordination and Scale</li>
+<li>342. Small Group</li>
+<li>343. Medium Organization</li>
+<li>344. Large System</li>
+<li>345. Scale Threshold</li>
+<li>346. Coordination Complexity</li>
+<li>347. Complexity Reduction</li>
+<li>348. Local Knowledge</li>
+<li>349. Central Knowledge</li>
+<li>350. Knowledge Tradeoff</li>
+<li>351. Central Planning Problem</li>
+<li>352. Local Optimization Problem</li>
+<li>353. Polycentric Coordination-Like Structure</li>
+<li>354. Polycentric Benefit</li>
+<li>355. Polycentric Cost</li>
+<li>356. Subsidiarity-Like Principle</li>
+<li>357. Subsidiarity Is Not Universal</li>
+<li>358. Escalation Rule</li>
+<li>359. Coordination and Incentives</li>
+<li>360. Incentive Alignment</li>
+<li>361. Incentive Misalignment</li>
+<li>362. Incentives Are Not Coordination Entirely</li>
+<li>363. Coordination and Collective Action Boundary</li>
+<li>364. Free-Riding-Like Problem</li>
+<li>365. Coordination Problem Proper</li>
+<li>366. Mixed Problem</li>
+<li>367. Coordination and Competition</li>
+<li>368. Coopetition-Like Structure</li>
+<li>369. Antitrust-Like Boundary</li>
+<li>370. Coordination Is Not Normatively Good Automatically</li>
+<li>371. Harmful Coordination</li>
+<li>372. Criminal Coordination</li>
+<li>373. Normative Evaluation Is Separate</li>
+<li>374. Coordination and Legitimacy</li>
+<li>375. Mandatory Standard</li>
+<li>376. Standard Legitimacy</li>
+<li>377. Coordination and Property</li>
+<li>378. Property Can Simplify Coordination</li>
+<li>379. Property Can Create Chokepoints</li>
+<li>380. Coordination and Commons</li>
+<li>381. Commons Coordination</li>
+<li>382. Commons Failure</li>
+<li>383. Coordination and Public Goods</li>
+<li>384. Public-Goods Coordination</li>
+<li>385. Coordination and Language</li>
+<li>386. Language as Coordination Infrastructure</li>
+<li>387. Semantic Fragmentation</li>
+<li>388. Coordination and Culture</li>
+<li>389. Cultural Coordination</li>
+<li>390. Cultural Rigidity</li>
+<li>391. Coordination and Law</li>
+<li>392. Legal Coordination</li>
+<li>393. Legal Uncertainty</li>
+<li>394. Rule Instability</li>
+<li>395. Coordination and Money</li>
+<li>396. Money as Standardized Interface</li>
+<li>397. Coordination and Identity</li>
+<li>398. Identity Can Also Exclude</li>
+<li>399. Coordination and Organizations</li>
+<li>400. Organization as Coordination Machine</li>
+<li>401. Coordination and State</li>
+<li>402. Coordination and Technology</li>
+<li>403. Coordination and Software</li>
+<li>404. Coordination and Protocols</li>
+<li>405. Coordination and AI</li>
+<li>406. AI Coordinator</li>
+<li>407. AI Coordination Advantage</li>
+<li>408. AI Coordination Risk</li>
+<li>409. AI Role Allocation</li>
+<li>410. AI Scheduling</li>
+<li>411. AI Routing</li>
+<li>412. AI Coordination Power</li>
+<li>413. Human Override</li>
+<li>414. AI Opacity</li>
+<li>415. Contestability</li>
+<li>416. Coordination and Resilience</li>
+<li>417. Redundant Communication</li>
+<li>418. Role Backup</li>
+<li>419. Failover</li>
+<li>420. Graceful Isolation</li>
+<li>421. Coordination Reserve</li>
+<li>422. Slack</li>
+<li>423. Efficiency vs Resilience</li>
+<li>424. Coordination and Adaptation</li>
+<li>425. Adaptive Role Allocation</li>
+<li>426. Dynamic Scheduling</li>
+<li>427. Adaptive Standard</li>
+<li>428. Version Compatibility</li>
+<li>429. Migration Coordination</li>
+<li>430. Transition Protocol</li>
+<li>431. Coordination During Change</li>
+<li>432. Dual-System Period</li>
+<li>433. Dual-System Cost</li>
+<li>434. Cutover</li>
+<li>435. Rollback</li>
+<li>436. Coordination and Innovation</li>
+<li>437. Innovation Coordination Problem</li>
+<li>438. Complementary Innovation</li>
+<li>439. Standards War-Like Problem</li>
+<li>440. Network Effect</li>
+<li>441. Path Dependence</li>
+<li>442. Lock-In</li>
+<li>443. Coordination and Path Dependence</li>
+<li>444. Collective Migration Problem</li>
+<li>445. Bridge Compatibility</li>
+<li>446. Coordination and Shared Meaning</li>
+<li>447. Coordination and Narrative</li>
+<li>448. Narrative Coordination</li>
+<li>449. Narrative Is Not Coordination Itself</li>
+<li>450. Mission</li>
+<li>451. Mission Clarity</li>
+<li>452. Mission Ambiguity</li>
+<li>453. Goal Hierarchy</li>
+<li>454. Goal Conflict</li>
+<li>455. Local Metric Conflict</li>
+<li>456. Proxy Displacement</li>
+<li>457. Coordination Metric</li>
+<li>458. Local Metric Is Insufficient</li>
+<li>459. End-to-End Metric</li>
+<li>460. Coordination Observability</li>
+<li>461. Hidden Work</li>
+<li>462. Shadow Process</li>
+<li>463. Shadow Coordination Can Be Adaptive</li>
+<li>464. Shadow Coordination Can Be Risky</li>
+<li>465. Formalization Threshold</li>
+<li>466. Do Not Formalize Everything</li>
+<li>467. Coordination and Correctability</li>
+<li>468. Review Loop</li>
+<li>469. Process Review</li>
+<li>470. Failure Review</li>
+<li>471. Blameless-Learning-Like Review</li>
+<li>472. Accountability Still Matters</li>
+<li>473. Coordination Memory</li>
+<li>474. Coordination Knowledge Base</li>
+<li>475. Coordination Audit</li>
+<li>476. Interdependence Test</li>
+<li>477. Role Test</li>
+<li>478. Role-Gap Test</li>
+<li>479. Role-Duplication Test</li>
+<li>480. Interface Test</li>
+<li>481. Contract Test</li>
+<li>482. Information Test</li>
+<li>483. Routing Test</li>
+<li>484. Latency Test</li>
+<li>485. Semantic Test</li>
+<li>486. Timing Test</li>
+<li>487. Synchronization Test</li>
+<li>488. Decision-Rights Test</li>
+<li>489. Escalation Test</li>
+<li>490. Bottleneck Test</li>
+<li>491. Coupling Test</li>
+<li>492. Modularity Test</li>
+<li>493. Trust Test</li>
+<li>494. Assurance Test</li>
+<li>495. Incentive Test</li>
+<li>496. Power Test</li>
+<li>497. Overcoordination Test</li>
+<li>498. Undercoordination Test</li>
+<li>499. Scale Test</li>
+<li>500. Local-Knowledge Test</li>
+<li>501. Global-View Test</li>
+<li>502. Resilience Test</li>
+<li>503. Migration Test</li>
+<li>504. Correction Test</li>
+<li>505. Coordination Firewall — Cooperation</li>
+<li>506. Coordination Firewall — Communication</li>
+<li>507. Coordination Firewall — Hierarchy</li>
+<li>508. Coordination Firewall — Consensus</li>
+<li>509. Coordination Firewall — Obedience</li>
+<li>510. Coordination Firewall — Collective Action</li>
+<li>511. Coordination Firewall — Synchronization</li>
+<li>512. Coordination Firewall — Control</li>
+<li>513. Coordination Firewall — Meetings</li>
+<li>514. Coordination Firewall — Documentation</li>
+<li>515. Coordination Firewall — Standards</li>
+<li>516. Coordination Firewall — Decentralization</li>
+<li>517. Coordination Firewall — Centralization</li>
+<li>518. Coordination Firewall — Efficiency</li>
+<li>519. Coordination Firewall — Trust</li>
+<li>520. Coordination Firewall — Power</li>
+<li>521. Canonical Vocabulary</li>
+<li>522. Coordination Fallacy: Cooperation Means Coordination</li>
+<li>523. Coordination Fallacy: Communication Means Coordination</li>
+<li>524. Coordination Fallacy: Hierarchy Means Coordination</li>
+<li>525. Coordination Fallacy: Consensus Means Coordination</li>
+<li>526. Coordination Fallacy: Obedience Means Coordination</li>
+<li>527. Coordination Fallacy: Synchronization Means Coordination</li>
+<li>528. Coordination Fallacy: Control Is Required for Coordination</li>
+<li>529. Coordination Fallacy: Decentralization Removes Coordination Cost</li>
+<li>530. Coordination Fallacy: Centralization Removes Coordination Cost</li>
+<li>531. Coordination Fallacy: More Meetings Mean Better Alignment</li>
+<li>532. Coordination Fallacy: More Documentation Means Better Coordination</li>
+<li>533. Coordination Fallacy: More Standardization Is Better</li>
+<li>534. Coordination Fallacy: More Flexibility Is Better</li>
+<li>535. Coordination Fallacy: Local Optimization Improves the Whole</li>
+<li>536. Coordination Fallacy: Global Optimization Requires Centralization</li>
+<li>537. Coordination Fallacy: Trust Eliminates Need for Structure</li>
+<li>538. Coordination Fallacy: Structure Eliminates Need for Trust</li>
+<li>539. Coordination Fallacy: Efficient Means Resilient</li>
+<li>540. Coordination Fallacy: Redundancy Is Waste</li>
+<li>541. Coordination Fallacy: Role Clarity Means No Overlap</li>
+<li>542. Coordination Fallacy: One Owner Means One Worker</li>
+<li>543. Coordination Fallacy: Shared Goal Means Shared Interpretation</li>
+<li>544. Coordination Fallacy: Shared Vocabulary Means Shared Meaning</li>
+<li>545. Coordination Fallacy: Standards Are Neutral</li>
+<li>546. Coordination Fallacy: Protocol Compliance Proves Legitimate Outcome</li>
+<li>547. Coordination Fallacy: Market Coordination Is Always Efficient</li>
+<li>548. Coordination Fallacy: Hierarchy Is Always Inefficient</li>
+<li>549. Coordination Fallacy: Flat Organizations Have No Power Centers</li>
+<li>550. Coordination Fallacy: Technology Solves Coordination Automatically</li>
+<li>551. Coordination Fallacy: AI Coordination Is Neutral</li>
+<li>552. Coordination Fallacy: Common Knowledge Means Truth</li>
+<li>553. Coordination Fallacy: Stable Coordination Means Good Coordination</li>
+<li>554. Coordination Fallacy: Coordination Failure Means Individual Incompetence</li>
+<li>555. Coordination Fallacy: Individual Competence Eliminates Coordination Failure</li>
+<li>556. Coordination Fallacy: More Coordination Is Always Better</li>
+<li>557. Coordination Fallacy: Less Coordination Is Always Better</li>
+<li>558. Coordination Fallacy: Commercial Growth Proves Coordination Architecture Is Sound</li>
+<li>559. Boundary With F05 — Relations</li>
+<li>560. Boundary With F09 — Information</li>
+<li>561. Boundary With F14 — Interaction</li>
+<li>562. Boundary With F15 — Collective Order</li>
+<li>563. Boundary With S05 — Interfaces</li>
+<li>564. Boundary With M04 — Regulation and Control</li>
+<li>565. Boundary With BR01 — Choice and Evidence</li>
+<li>566. Boundary With BR03 — Power</li>
+<li>567. Boundary With BR07 — Trust and Reliance</li>
+<li>568. Boundary With BR10 — Collective Action</li>
+<li>569. Boundary With BR12 — Infrastructure</li>
+<li>570. Boundary With BR13 — Shared Meaning</li>
+<li>571. Boundary With BR15 — Moral Standing</li>
+<li>572. Boundary With SY01 — Structural Advantage</li>
+<li>573. Boundary With DS01 — Governed Interdependence</li>
+<li>574. Boundary With SO02 — Organizations</li>
+<li>575. Boundary With PO01 — Political Order</li>
+<li>576. Boundary With EC01 — Markets and Exchange</li>
+<li>577. Boundary With CP04 — Networks and Protocols</li>
+<li>578. Core Propositions Exported by BR09</li>
+<li>579. Diagnostic Tests</li>
+<li>580. Closing</li>
+</ol>
+</div></div>
+</div><div class="el-h2"><h2 data-heading="What it says" id="what-it-says">What it says</h2>
+</div><div class="el-p"><p>The work is labelled BR09, &quot;Derived — Frozen&quot;, version 0.1, written as numbered short sections.</p>
+</div><div class="el-p"><p><strong>The problem.</strong> Tasks often fail not because nobody is capable but because actions do not fit: one acts too early, two take the same job, a key role is empty, information arrives late, or locally sensible goals harm each other. The text writes coordination as eight parts: agents, targets, roles, information, timing, protocols and interfaces (the agreed boundaries between units), costs, and failure and correction.</p>
+</div><div class="el-p"><p><strong>What it is not.</strong> Coordination is not cooperation (rivals can coordinate traffic or ceasefire lines), communication, hierarchy, consensus, obedience, collective action, synchronisation or control. A shared goal is not always needed; avoiding interference can be enough.</p>
+</div><div class="el-p"><p><strong>Building blocks.</strong> A role is not the person in it. Roles can be unclear, duplicated, missing, conflicting or overloaded. Hand-offs should have clear expectations for inputs, outputs, timing, quality and failure. Each part can succeed while the whole fails. Information must reach whoever needs it, on time and with the same meaning. Someone must have the right to decide conflicts. A coordinator need not be a boss.</p>
+</div><div class="el-p"><p><strong>Mechanisms.</strong> It lists mutual adjustment, common standards, hierarchy, prices, networks, norms, protocols, schedules, queues, priorities, reservations, auctions, votes and lotteries. Small fluid groups suit mutual adjustment, repeated tasks suit standards, and fast central decisions suit hierarchy. Choice should fit uncertainty, repetition, speed, conflict, scale and interdependence.</p>
+</div><div class="el-p"><p><strong>Cost and scale.</strong> Alignment takes communication, decisions, monitoring and negotiation. Too little causes conflict; too much becomes bureaucracy. Links between pairs grow quickly with group size. Hubs reduce this but become bottlenecks and failure points. Modularity (semi-independent units behind stable boundaries) helps but can reduce integration. Meetings, reports and approvals can turn into rituals that change nothing.</p>
+</div><div class="el-p"><p><strong>Trust, power and legitimacy.</strong> Trust reduces checking but can become overtrust. Whoever controls schedules, information routes, roles or standards holds power even without giving orders. Mandatory rules need more justification as leaving gets harder. Coordination can both expand and restrict freedom, as with driving on one side of the road.</p>
+</div><div class="el-p"><p><strong>Failure and change.</strong> Failures may be of timing, role, information, interface, authority, incentive, trust, meaning or capacity. They are often built into the design and are not only individual fault, though individuals can still be responsible. Remedies include fallbacks, backups, spare capacity, review and transition plans. Changing standards is itself a coordination problem.</p>
+</div><div class="el-p"><p><strong>Scope.</strong> It also applies the idea to markets, organisations, states, communities, law, money, language and software. AI can schedule, route and assign work quickly, but errors spread widely and control over routing is power, so people need override and ways to contest decisions. Coordination is not good in itself: cartels and criminals can coordinate well.</p>
+</div><div class="el-p"><p><strong>Structure choices.</strong> The text weighs central against local knowledge: a centre may see dependencies across the whole system but be swamped by detail, while local actors know conditions but may harm the whole by improving their own part. It suggests placing decisions at the lowest level able to handle their wider effects, while saying this rule does not fit every case. Tightly linked units need more coordination than loosely linked ones. Unofficial workarounds can keep work going but lack audit and continuity.</p>
+</div><div class="el-p"><p><strong>Checks.</strong> The audit asks who depends on whom, who owns each role, what information must move, what order is required, where failure can occur and who can resolve conflict. Further tests probe bottlenecks, incentives, spare capacity, scale and migration. A closing set of warnings says not to mistake meetings, documents, message volume or command for actual fit.</p>
+</div><div class="el-p"><p><strong>Where it ends.</strong> A system of brilliant people can fail because their work does not fit together, and a system with disagreement can succeed through strong interfaces. The next work is on collective action, where the problem is getting people to contribute at all.</p>
+</div><div class="el-h2"><h2 data-heading="In the encyclopedia" id="in-the-encyclopedia">In the encyclopedia</h2>
+</div><div class="el-ul"><ul>
+<li><a class="internal-link pl" href="../your-own-ideas-and-systems/the-architecture-of-coordination/">The architecture of coordination</a></li>
+</ul>
+</div></div></div></main></div>
+<script src="../assets/site.js" defer></script></body></html>

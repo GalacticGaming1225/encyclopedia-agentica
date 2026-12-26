@@ -1,0 +1,1 @@
+window.SEARCH_SHARD("iz",{"iznik":[1128,3795],"izadkhvast":[5482]});

@@ -1,0 +1,1 @@
+window.SEARCH_SHARD("qa",{"qa":[45,32,18,1,10],"qalandia":[1284],"qanat":[3549],"qanats":[3549],"qantas":[3858],"qat":[6243]});

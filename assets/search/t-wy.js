@@ -1,0 +1,1 @@
+window.SEARCH_SHARD("wy",{"wyoming":[2325,69,1009,3758],"wycliffe":[7698]});

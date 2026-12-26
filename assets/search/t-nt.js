@@ -1,0 +1,1 @@
+window.SEARCH_SHARD("nt",{"ntua":[8118]});
