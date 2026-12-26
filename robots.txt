@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://galacticgaming1225.github.io/encyclopedia-agentica/sitemap.txt
