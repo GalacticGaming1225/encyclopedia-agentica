@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("gw",{"gw":[6005,291,123],"gwyn":[8206]});
+window.SEARCH_SHARD("gw",{"gwyn":[3815],"gw":[7191,291,123]});

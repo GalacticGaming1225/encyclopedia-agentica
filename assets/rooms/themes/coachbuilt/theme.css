@@ -341,7 +341,7 @@ body.ency-theme-coachbuilt .desk-voice mark { background: #d8b66c; color: #17100
 
 
 body.ency-theme-coachbuilt .article.article.hue-1 { --f1: 218,182,110; --deep: hsl(40,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="Your own ideas and systems"] { color: rgb(218,182,110); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="My own ideas and systems"] { color: rgb(218,182,110); }
 body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(1) { --h: 40; }
 body.ency-theme-coachbuilt .article.article.hue-2 { --f1: 116,190,170; --deep: hsl(166,38%,17%); }
 body.ency-theme-coachbuilt .nav-folder-title[data-path="Reality and nature"] { color: rgb(116,190,170); }

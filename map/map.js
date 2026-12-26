@@ -14,7 +14,7 @@ const Wheel = (function () {
   /* every color comes from a --map-* variable declared at the top of styles.css */
   const THEME = ['bg', 'text', 'text-strong', 'muted', 'link', 'near', 'halo', 'tip', 'name', 'name-head', 'name-dim', 'name-row', 'border', 'disc', 'bronze', 'sheet'];
   const KINDS = ['idea', 'argument', 'system', 'test', 'event', 'text', 'body', 'person', 'place'];
-  const HUES = { 'Your own ideas and systems': 42, 'Reality and nature': 168, 'Mind and experience': 322, 'Knowledge and reasoning': 204, 'Ethics and value': 12, 'The person': 262, 'Relationships and the body': 344, 'Power and freedom': 28, 'Society and culture': 186, 'Work, property and economy': 88, 'Law and government': 222, 'Force, war and political orders': 0, 'History and change': 54, 'Technology and artificial intelligence': 192, 'Religion': 282 };
+  const HUES = { 'My own ideas and systems': 42, 'Reality and nature': 168, 'Mind and experience': 322, 'Knowledge and reasoning': 204, 'Ethics and value': 12, 'The person': 262, 'Relationships and the body': 344, 'Power and freedom': 28, 'Society and culture': 186, 'Work, property and economy': 88, 'Law and government': 222, 'Force, war and political orders': 0, 'History and change': 54, 'Technology and artificial intelligence': 192, 'Religion': 282 };
   const DOT = [11, 22, 5.2, 3, 2.3], MINR = [7, 20, 2.6, 1.6, 1.15], MAXR = [22, 38, 15, 12, 9];
   const BEAD = [0, .8, 1, 1.35, 2.2, 5]; /* a page's size is its importance, 1 to 5 */
   const RIM = 878;

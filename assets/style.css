@@ -304,7 +304,7 @@ mark { background: var(--text-highlight-bg, rgba(255,208,0,.4)); color: inherit;
 
 
 .nav-folder-title[data-path] .nav-folder-title-content { white-space: nowrap; }
-.nav-folder-title[data-path="Your own ideas and systems"]{color:#dcba6a}
+.nav-folder-title[data-path="My own ideas and systems"]{color:#dcba6a}
 .nav-folder-title[data-path="Reality and nature"]{color:#6adcc5}
 .nav-folder-title[data-path="Mind and experience"]{color:#dc6ab2}
 .nav-folder-title[data-path="Knowledge and reasoning"]{color:#6aafdc}
