@@ -256,6 +256,7 @@ function KPiece(root, d) {
   else if (KPiece.kinds[d.kind]) KPiece.kinds[d.kind](root, d, { esc: esc, calm: calm, later: later, stop: stop, onSight: onSight });
 }
 KPiece.kinds = {};
+if (typeof window !== "undefined") window.KPiece = KPiece;   // inside Obsidian this file is a module, so the pieces could not find the sound by name
 
 /* sound for a piece: made on the spot, no files, and only ever after the reader has pressed something.
    KPiece.sound.hit({noise:1, f:3200, q:1.2, gain:.2, decay:.03, at:0})  one struck or rubbed sound: noise through a filter at f, or a tone at f (to: slides to), ringing down over decay seconds, at seconds from now
@@ -347,62 +348,465 @@ KPiece.kinds.declared = function (root, d, t) {
 };
 
 /* field-body: a quilt of nine blocks, one for each subject, cut from photographs of nine historic quilts.
-   Turning a block shows its back: muslin, the subject's sentences, and the seams that join it to its neighbours. */
+   Pressing a block brings that quilt down over the bed and an old stitching machine sews it on.
+   Pressing the sewn quilt draws the subject's card: its sentences and what ties it to other subjects. */
 KPiece.kinds['field-body'] = function (root, d, t) {
-  var P = 'fbq', e = t.esc;
+  var P = 'fbq', e = t.esc, snd = (window.KPiece && KPiece.sound) || null;
   function link(page, text, cls) { return '<a class="internal-link ' + (cls || '') + '" data-href="' + e(page) + '" href="' + e(page) + '">' + e(text || page) + '</a>'; }
   function cut(b) { var c = b.cloth; return "background-image:url('" + e(c.src) + "');background-size:" + c.zoom + '%;background-position:' + c.x + '% ' + c.y + '%'; }
-  var tilt = [-1.2, .8, -.5, .9, -.6, 1.1, .6, -1, .7];
+
+  // the quilting of each block, following what is pieced there (on a 200 by 200 square)
+  function ring(cx, cy, r) { return 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0'; }
+  function many(n, f) { var s = '', i; for (i = 0; i < n; i++) s += f(i); return s; }
+  var QUILT = [
+    many(4, function (i) { var r = 30 + i * 30; return 'M100 ' + (100 - r) + 'L' + (100 + r) + ' 100L100 ' + (100 + r) + 'L' + (100 - r) + ' 100Z'; }),           // barn raising: diamonds
+    ring(100, 100, 42) + ring(100, 100, 72) + many(8, function (i) { var a = (i + .5) * Math.PI / 4; return 'M' + (100 + 76 * Math.cos(a)) + ' ' + (100 + 76 * Math.sin(a)) + 'L' + (100 + 118 * Math.cos(a)) + ' ' + (100 + 118 * Math.sin(a)); }), // compass
+    many(5, function (i) { var r = 46 + i * 36; return 'M0 ' + r + 'A' + r + ' ' + r + ' 0 0 0 ' + r + ' 0'; }),                                                      // sun rays: arcs
+    many(9, function (i) { var k = -200 + i * 50; return 'M' + k + ' 0l200 200M' + (k + 200) + ' 0l-200 200'; }),                                                     // album: crosshatch
+    many(5, function (i) { var k = 20 + i * 40; return 'M' + k + ' 4V196M4 ' + k + 'H196'; }),                                                                        // sampler: squares
+    many(4, function (i) { var x = 26 + i * 50; return 'M' + x + ' 4V196' + many(5, function (j) { var y = 18 + j * 40; return 'M' + (x - 14) + ' ' + (y + 14) + 'L' + x + ' ' + y + 'L' + (x + 14) + ' ' + (y + 14); }); }), // geese and bars
+    'M4 62L46 50L70 78L118 66L140 30L196 44M46 50L38 4M70 78L58 130L4 146M58 130L104 142L118 66M104 142L96 196M104 142L158 120L196 134M158 120L140 30M158 120L166 196', // crazy
+    many(4, function (i) { var k = 18 + i * 22; return 'M' + k + ' ' + k + 'H' + (200 - k) + 'V' + (200 - k) + 'H' + k + 'Z'; }),                                     // barn door: squares
+    many(4, function (i) { var r = 28 + i * 28, c = r * .42; return 'M' + (100 - c) + ' ' + (100 - r) + 'H' + (100 + c) + 'L' + (100 + r) + ' ' + (100 - c) + 'V' + (100 + c) + 'L' + (100 + c) + ' ' + (100 + r) + 'H' + (100 - c) + 'L' + (100 - r) + ' ' + (100 + c) + 'V' + (100 - c) + 'Z'; }) // pineapple
+  ];
+  function quilting(i) {
+    var p = '<path d="' + QUILT[i] + '"/>';
+    return '<svg class="' + P + '-quilting" viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true"><g class="' + P + '-hollow">' + p + '</g><g class="' + P + '-puff">' + p + '</g><g class="' + P + '-thread">' + p + '</g></svg>';
+  }
+  // pins, and the corner turned back
+  function pin(cls, head) {
+    return '<svg class="' + P + '-pin ' + P + '-' + cls + '" viewBox="0 0 92 20" aria-hidden="true"><path d="M8 14H36M58 13H88" stroke="rgba(30,10,4,.45)" stroke-width="3" fill="none"/>' +
+      '<path d="M9 9.6H34" stroke="#59606a" stroke-width="2.4"/><path d="M9 9H34" stroke="#e8ecf0" stroke-width="1"/><path d="M56 9.6H84L91 9" stroke="#59606a" stroke-width="2.2" fill="none"/><path d="M56 9H86" stroke="#e8ecf0" stroke-width=".9"/>' +
+      '<circle cx="8" cy="10" r="6.6" fill="' + head + '"/><circle cx="6" cy="7.6" r="2" fill="rgba(255,255,255,.75)"/></svg>';
+  }
+  var corner = '<svg class="' + P + '-corner" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="' + P + 'fl" x1="1" y1="1" x2="0" y2="0"><stop offset=".5" stop-color="#8e7a58"/><stop offset=".62" stop-color="#e9dcbd"/><stop offset="1" stop-color="#cdbd99"/></linearGradient></defs>' +
+    '<path d="M100 18V100H18Z" fill="#4a1620"/><path d="M100 14L14 100" stroke="#f1ead8" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 4"/><path d="M100 17L17 100" stroke="#cfc4aa" stroke-width="3" stroke-dasharray="2 3"/>' +
+    '<path d="M100 12L12 100Q22 70 20 32Q62 26 100 12Z" fill="rgba(20,6,2,.35)" transform="translate(-4 -3)"/><path d="M100 14L14 100Q24 68 22 30Q60 28 100 14Z" fill="url(#' + P + 'fl)"/>' +
+    '<path d="M27 37Q58 34 85 26M27 37Q29 62 22 84" fill="none" stroke="#8f3b37" stroke-width="1.4" stroke-dasharray="5 4"/></svg>';
+
   root.className = 'kpc kpc-field-body';
-  root.innerHTML = '<div class="' + P + '-top"><p>' + link(d.up) + '</p><div class="' + P + '-title" role="heading" aria-level="1">' + e(d.title) + '</div><p class="' + P + '-rule">' + e(d.rule) + '</p><p class="' + P + '-hint">' + e(d.hint) + '</p></div>' +
+  root.innerHTML = '<div class="' + P + '-top"><p>' + link(d.up) + '</p><div class="' + P + '-title" role="heading" aria-level="1">' + e(d.title) + '</div><p class="' + P + '-rule">' + e(d.rule) + '</p></div>' +
     '<div class="' + P + '-bed"><div class="' + P + '-quilt">' + d.blocks.map(function (b, i) {
-      return '<div class="' + P + '-block" style="--tilt:' + tilt[i] + 'deg"><button type="button" class="' + P + '-cloth" data-turn="' + i + '" style="' + cut(b) + '" aria-label="' + e(d.turn + ': ' + b.page) + '"></button>' + link(b.page, b.page, P + '-label') + '</div>';
-    }).join('') + '</div><div class="' + P + '-back" hidden></div></div>' +
-    '<div class="' + P + '-credits"><p>' + e(d.credit) + '</p><ul>' + d.blocks.map(function (b) { return '<li><a class="external-link" href="' + e(b.cloth.page) + '" target="_blank" rel="noopener">' + e(b.cloth.credit) + '</a></li>'; }).join('') + '</ul></div>';
-  var quilt = root.querySelector('.' + P + '-quilt'), back = root.querySelector('.' + P + '-back'), at = null;
-  function side(a, b) { return b === a - 3 ? 'top' : b === a + 3 ? 'bottom' : b === a - 1 ? 'left' : 'right'; }
-  function show(i, quiet) {
-    var from = at; at = i;
-    if (i == null) {
-      back.hidden = true; quilt.hidden = false;
-      if (!quiet && from != null) quilt.querySelector('[data-turn="' + from + '"]').focus({ preventScroll: true });
-      return;
+      return '<div class="' + P + '-block"><button type="button" class="' + P + '-cloth" data-lay="' + i + '" style="' + cut(b) + '" aria-label="' + e(d.lay + ': ' + b.page) + '">' + quilting(i) + '</button>' + link(b.page, b.page, P + '-label') + '</div>';
+    }).join('') + many(16, function (i) { return '<span class="' + P + '-post" style="--c:' + i % 4 + ';--r:' + Math.floor(i / 4) + '"></span>'; }) +
+    corner + pin('p1', '#eee6d2') + pin('p2', '#27201d') + pin('p3', '#eee6d2') + '</div>' +
+    '<button type="button" class="' + P + '-sewn" hidden></button><canvas class="' + P + '-stage" aria-hidden="true"></canvas><div class="' + P + '-name" hidden></div></div>' +
+    '<div class="' + P + '-tape"><p class="' + P + '-hint">' + e(d.hint) + '</p><div class="' + P + '-tray" hidden>' + d.blocks.map(function (b, i) {
+      return '<button type="button" class="' + P + '-mini" data-lay="' + i + '" style="' + cut(b) + '" title="' + e(b.page) + '" aria-label="' + e(d.lay + ': ' + b.page) + '"></button>';
+    }).join('') + '<button type="button" class="' + P + '-fold">' + e(d.fold) + '</button></div></div>' +
+    '<div class="' + P + '-credits"><p>' + e(d.credit) + '</p><ul>' + d.blocks.map(function (b) { return '<li><a class="external-link" href="' + e(b.cloth.page) + '" target="_blank" rel="noopener">' + e(b.cloth.credit) + '</a></li>'; }).join('') + '</ul></div>' +
+    '<div class="' + P + '-card" role="dialog" tabindex="-1" hidden></div>';
+
+  function $(c) { return root.querySelector('.' + P + '-' + c); }
+  var bed = $('bed'), quilt = $('quilt'), sewn = $('sewn'), stage = $('stage'), nameTag = $('name'), tray = $('tray'), hint = $('hint'), card = $('card'), g = stage.getContext('2d');
+  if (snd && snd.toggle) snd.toggle($('tape'));
+
+  var work = null, shadeMap = null, litMap = null, at = null, run = null, raf = 0, images = [], S = 0, M = 0, dpr = 1, face = null, path = null, lift = 0, liftTo = 0, liftRaf = 0;
+  function image(i) {
+    if (!images[i]) { var m = images[i] = new Image(); m.ready = new Promise(function (ok) { m.onload = m.onerror = ok; setTimeout(ok, 2500); }); m.src = d.blocks[i].cloth.src; }
+    return images[i];
+  }
+
+  /* ---------- the large quilt ---------- */
+  function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function measure() {
+    S = bed.clientWidth; dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var view = root.closest('.markdown-preview-view') || document.documentElement, b = bed.getBoundingClientRect(), v = view.getBoundingClientRect();
+    M = Math.max(16, Math.min(110, Math.floor(Math.min(b.left - v.left, v.left + view.clientWidth - b.right)) - 1));
+    stage.width = (S + 2 * M) * dpr; stage.height = (S + 2 * M) * dpr;
+    stage.style.width = stage.style.height = (S + 2 * M) + 'px'; stage.style.left = stage.style.top = -M + 'px';
+    path = seamPath();
+  }
+  function makeFace(i) {
+    var c = canvas(S * dpr, S * dpr), x = c.getContext('2d'), m = image(i), b = Math.max(10, S * .024), k;
+    x.scale(dpr, dpr); x.fillStyle = '#8a6a55'; x.fillRect(0, 0, S, S);
+    if (m.naturalWidth) {   // the whole quilt, filling the square, without the museum's margin
+      var w = m.naturalWidth, h = m.naturalHeight, side = Math.min(w, h) * .93;
+      x.drawImage(m, (w - side) / 2, (h - side) / 2, side, side, 0, 0, S, S);
     }
-    var b = d.blocks[i], seams = {};
-    // the neighbours that are really there, joined with words where the pages give them
-    [i - 3, i - 1, i + 1, i + 3].forEach(function (n) {
-      if (n < 0 || n > 8 || (Math.abs(n - i) === 1 && Math.floor(n / 3) !== Math.floor(i / 3))) return;
-      var s = d.seams.filter(function (x) { return (x.a === i && x.b === n) || (x.b === i && x.a === n); })[0], o = d.blocks[n];
-      seams[side(i, n)] = '<div class="' + P + '-seam ' + P + '-s' + side(i, n) + '"><button type="button" class="' + P + '-swatch" data-turn="' + n + '" style="background-image:url(\'' + e(o.cloth.src) + '\');background-position:' + o.cloth.x + '% ' + o.cloth.y + '%" aria-label="' + e(d.turn + ': ' + o.page) + '"></button><div><p class="' + P + '-to">' + link(o.page) + '</p>' + (s ? '<p>' + e(s.words) + '</p>' : '') + '</div></div>';
+    // quilted: each line sinks, with the cloth puffed beside it
+    var lines = new Path2D(QUILT[i]), n = 2, u = S / n / 200;
+    for (var r = 0; r < n; r++) for (var q = 0; q < n; q++) {
+      x.save(); x.translate(q * S / n, r * S / n); x.scale(u, u); x.lineCap = 'round';
+      x.strokeStyle = 'rgba(30,12,4,.16)'; x.lineWidth = 7 / u; x.stroke(lines);
+      x.translate(0, -3 / u); x.strokeStyle = 'rgba(255,240,215,.13)'; x.lineWidth = 4 / u; x.stroke(lines);
+      x.translate(0, 3 / u); x.setLineDash([5 / u, 4 / u]); x.strokeStyle = 'rgba(246,236,210,.5)'; x.lineWidth = 1.2 / u; x.stroke(lines);
+      x.restore();
+    }
+    // weave and the fall of light
+    for (k = 0; k < S; k += 3) { x.fillStyle = 'rgba(255,246,225,.045)'; x.fillRect(k, 0, 1, S); x.fillStyle = 'rgba(30,14,6,.06)'; x.fillRect(0, k, S, 1); }
+    var light = x.createLinearGradient(0, 0, S, S); light.addColorStop(0, 'rgba(255,238,205,.14)'); light.addColorStop(.5, 'rgba(0,0,0,0)'); light.addColorStop(1, 'rgba(20,6,2,.28)');
+    x.fillStyle = light; x.fillRect(0, 0, S, S);
+    // bound edge, mitred
+    [['#6e2a34', 0], ['#54202a', 1], ['#491b23', 2], ['#62262f', 3]].forEach(function (s) {
+      x.save(); x.translate(S / 2, S / 2); x.rotate(s[1] * Math.PI / 2); x.translate(-S / 2, -S / 2);
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(S, 0); x.lineTo(S - b, b); x.lineTo(b, b); x.closePath(); x.fillStyle = s[0]; x.fill(); x.clip();
+      x.strokeStyle = 'rgba(255,225,210,.09)'; x.lineWidth = 1; for (var j = -b; j < S; j += 4) { x.beginPath(); x.moveTo(j, b); x.lineTo(j + b, 0); x.stroke(); }
+      x.fillStyle = 'rgba(255,230,210,.2)'; x.fillRect(0, 1, S, 1.5); x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(0, b - 2, S, 2);
+      x.setLineDash([6, 4]); x.strokeStyle = 'rgba(244,228,196,.75)'; x.beginPath(); x.moveTo(b * .55, b * .55); x.lineTo(S - b * .55, b * .55); x.stroke();
+      x.restore();
+      x.save(); x.strokeStyle = 'rgba(0,0,0,.55)'; x.translate(S / 2, S / 2); x.rotate(s[1] * Math.PI / 2); x.translate(-S / 2, -S / 2); x.beginPath(); x.moveTo(0, 0); x.lineTo(b, b); x.stroke(); x.restore();
     });
-    back.innerHTML = '<div class="' + P + '-muslin">' + (seams.top || '') + (seams.left || '') +
-      '<div class="' + P + '-mid"><div class="' + P + '-name" role="heading" aria-level="2">' + link(b.page) + '</div>' + b.words.map(function (w) { return '<p>' + e(w) + '</p>'; }).join('') + '<button type="button" class="' + P + '-turn">' + e(d.back) + '</button></div>' +
-      (seams.right || '') + (seams.bottom || '') + '</div>';
-    back.className = P + '-back' + (seams.left ? ' ' + P + '-hl' : '') + (seams.right ? ' ' + P + '-hr' : '');
-    quilt.hidden = true; back.hidden = false;
-    if (!t.calm && !quiet) { back.classList.add(P + '-turning'); }
-    if (!quiet) back.querySelector('.' + P + '-turn').focus({ preventScroll: true });
+    return c;
   }
+  // the cloth as a mesh: z is height above the bed
+  function mesh(z, alpha) {
+    var N = 18, v = [], i, j, step = S / N, sum = 0, L = 40;
+    if (!work) { work = canvas(1, 1); shadeMap = canvas(L, L); litMap = canvas(L, L); }
+    if (work.width !== face.width) { work.width = face.width; work.height = face.height; }
+    var w2 = work.getContext('2d'), dk = shadeMap.getContext('2d'), lt = litMap.getContext('2d'), dd = dk.createImageData(L, L), ld = lt.createImageData(L, L);
+    for (j = 0; j < L; j++) for (i = 0; i < L; i++) {
+      var a0 = i / (L - 1), b0 = j / (L - 1), slope = (z(a0 + .01, b0) - z(a0 - .01, b0) + z(a0, b0 + .01) - z(a0, b0 - .01)) / (.02 * S), o = (j * L + i) * 4;
+      dd.data[o] = 22; dd.data[o + 1] = 5; dd.data[o + 3] = Math.max(0, Math.min(.66, -slope * .8)) * 255;
+      ld.data[o] = 255; ld.data[o + 1] = 236; ld.data[o + 2] = 205; ld.data[o + 3] = Math.max(0, Math.min(.34, slope * .55)) * 255;
+    }
+    dk.putImageData(dd, 0, 0); lt.putImageData(ld, 0, 0);
+    w2.globalCompositeOperation = 'copy'; w2.drawImage(face, 0, 0); w2.globalCompositeOperation = 'source-over';
+    w2.drawImage(shadeMap, 0, 0, work.width, work.height); w2.drawImage(litMap, 0, 0, work.width, work.height);
+    for (j = 0; j <= N; j++) for (i = 0; i <= N; i++) {
+      var h = z(i / N, j / N), s = 1 + h / 1300, x = i * step, y = j * step;
+      v.push({ x: M + S / 2 + (x - S / 2) * s, y: M + S / 2 + (y - S / 2) * s - h * .42, z: h }); sum += h;
+    }
+    var mean = Math.max(0, sum / v.length);
+    g.save(); g.globalAlpha = alpha * .6; g.shadowColor = '#000'; g.shadowBlur = (12 + mean * .5) * dpr; g.shadowOffsetX = 4000 * dpr; g.shadowOffsetY = (10 + mean * .5) * dpr;
+    g.fillRect(M - 4000 + 5, M + 3, S - 10, S - 8); g.restore();
+    g.globalAlpha = alpha;
+    function tri(a, b, c, sx, sy, up) {
+      // the affine map from the flat face to the three lifted points
+      var x1 = up ? sx + step : sx + step, y1 = up ? sy : sy + step, x2 = up ? sx + step : sx, y2 = sy + step;
+      var ax = x1 - sx, ay = y1 - sy, bx = x2 - sx, by = y2 - sy, det = ax * by - bx * ay;
+      var A = ((b.x - a.x) * by - (c.x - a.x) * ay) / det, C = ((c.x - a.x) * ax - (b.x - a.x) * bx) / det, B = ((b.y - a.y) * by - (c.y - a.y) * ay) / det, D = ((c.y - a.y) * ax - (b.y - a.y) * bx) / det;
+      var mx = (a.x + b.x + c.x) / 3, my = (a.y + b.y + c.y) / 3;
+      function out(p) { var dx = p.x - mx, dy = p.y - my, l = Math.hypot(dx, dy) || 1; return [p.x + dx / l * .9, p.y + dy / l * .9]; }
+      g.save(); g.beginPath(); var p = out(a), q = out(b), r = out(c); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.lineTo(r[0], r[1]); g.closePath(); g.clip();
+      g.save(); g.transform(A, B, C, D, a.x - A * sx - C * sy, a.y - B * sx - D * sy);
+      var u = Math.max(0, sx - 2), w = Math.max(0, sy - 2), uw = Math.min(step + 4, S - u), wh = Math.min(step + 4, S - w);
+      g.drawImage(work, u * dpr, w * dpr, uw * dpr, wh * dpr, u, w, uw, wh); g.restore();
+      g.restore();
+    }
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+      var k = j * (N + 1) + i, p00 = v[k], p10 = v[k + 1], p01 = v[k + N + 1], p11 = v[k + N + 2];
+      tri(p00, p10, p11, i * step, j * step, true); tri(p00, p11, p01, i * step, j * step, false);
+    }
+    g.globalAlpha = 1;
+  }
+  function clamp(n) { return n < 0 ? 0 : n > 1 ? 1 : n; }
+  // falling: the far corner trails, folds run across and settle
+  function falling(p) {
+    return function (u, v) {
+      var q = clamp((p - (u * .5 + (1 - v) * .5) * .26) / .6), h = S * .34 * (1 - q * q), rest = Math.pow(1 - p, 1.4);
+      h += S * .12 * rest * Math.sin(u * 10.5 + v * 3.6 - p * 8) + S * .05 * rest * Math.sin(v * 13 - u * 5 + p * 10);
+      if (q >= 1) h += S * .03 * (1 - p) * Math.abs(Math.sin(u * 8 + v * 5.5));
+      return h;
+    };
+  }
+  function flat() { g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 11 * dpr; g.shadowOffsetY = 6 * dpr; g.drawImage(face, M, M, S, S); g.restore(); }
+  function clear() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, stage.width, stage.height); g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+
+  /* ---------- the seam ---------- */
+  function seamPath() {
+    var m = Math.max(22, S * .056), r = Math.max(14, S * .032), a = m, b = S - m, pts = [], corners = [], len = 0, last;
+    function add(x, y) { if (last) len += Math.hypot(x - last[0], y - last[1]); last = [x, y]; pts.push([x, y, len]); }
+    function line(x0, y0, x1, y1) { var n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4); for (var i = 0; i <= n; i++) add(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n); }
+    function arc(cx, cy, a0) { for (var i = 1; i <= 10; i++) { var q = a0 + i / 10 * Math.PI / 2; add(cx + r * Math.cos(q), cy + r * Math.sin(q)); if (i === 5) corners.push(len); } }
+    var start = a + (b - a) * .14;
+    line(start, a, b - r, a); arc(b - r, a + r, -Math.PI / 2); line(b, a + r, b, b - r); arc(b - r, b - r, 0); line(b - r, b, a + r, b); arc(a + r, b - r, Math.PI / 2);
+    line(a, b - r, a, a + r); arc(a + r, a + r, Math.PI); line(a + r, a, start + 14, a);
+    var n = Math.round(Math.max(64, Math.min(108, len / 24)));
+    return { pts: pts, len: len, corners: corners, n: n, pitch: len / n };
+  }
+  function where(s) {
+    var p = path.pts, lo = 0, hi = p.length - 1;
+    s = Math.max(0, Math.min(path.len, s));
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (p[mid][2] < s) lo = mid; else hi = mid; }
+    var a = p[lo], b = p[hi], k = (s - a[2]) / ((b[2] - a[2]) || 1);
+    return { x: M + a[0] + (b[0] - a[0]) * k, y: M + a[1] + (b[1] - a[1]) * k };
+  }
+  function heading(s) { var a = where(s - 17), b = where(s + 17); return Math.atan2(b.y - a.y, b.x - a.x); }
+  // when each stitch is struck, in seconds: a slow start, easing at the corners, running down at the end
+  function beats() {
+    var out = [], at = 0, i, n = path.n;
+    for (i = 0; i < n; i++) {
+      var s = (i + .5) * path.pitch, near = Math.min.apply(null, path.corners.map(function (c) { return Math.abs(c - s); }));
+      var gap = .023 + .042 * Math.max(0, 1 - near / (path.pitch * 3.5)) + .075 * Math.pow(Math.max(0, 1 - i / 7), 2) + .11 * Math.pow(Math.max(0, 1 - (n - 1 - i) / 8), 2);
+      at += gap * (.94 + .12 * Math.abs(Math.sin(i * 12.9898))); out.push(at);
+    }
+    return out;
+  }
+  function stitches(count) {
+    var i, q = path.pitch;
+    g.lineCap = 'round';
+    for (i = 0; i < count; i++) {
+      var a = where(i * q + q * .12), b = where(i * q + q * .88), m = where(i * q + q * .5), j = Math.sin(i * 7.3) * .5;
+      var nx = -(b.y - a.y), ny = b.x - a.x, l = Math.hypot(nx, ny) || 1; nx = nx / l * j; ny = ny / l * j;
+      // the cloth draws in along the seam
+      g.strokeStyle = 'rgba(25,8,2,.3)'; g.lineWidth = 9; g.beginPath(); g.moveTo(a.x, a.y + 1.5); g.quadraticCurveTo(m.x, m.y + 1.5, b.x, b.y + 1.5); g.stroke();
+      [a, b].forEach(function (h) { g.fillStyle = 'rgba(20,6,2,.6)'; g.beginPath(); g.arc(h.x, h.y, 3, 0, 7); g.fill(); g.fillStyle = 'rgba(255,240,215,.35)'; g.beginPath(); g.arc(h.x, h.y + 3.4, 1.5, 0, 7); g.fill(); });
+      [['rgba(25,6,2,.6)', 4.2, 2.6], ['#b7a077', 4, .4], ['#f2e4c2', 2.6, -.3], ['rgba(255,252,238,.85)', 1, -1]].forEach(function (k) {
+        g.strokeStyle = k[0]; g.lineWidth = k[1]; g.beginPath(); g.moveTo(a.x, a.y + k[2]); g.quadraticCurveTo(m.x + nx, m.y + ny + k[2] - .6, b.x, b.y + k[2]); g.stroke();
+      });
+    }
+  }
+
+  /* ---------- the machine: cast iron and steel, drawn solid from any side ---------- */
+  // each metal from its shaded side to its glint
+  function ramp(stops) {
+    var rgb = stops.map(function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }), out = [], i;
+    for (i = 0; i < 9; i++) { var x = i / 8 * (rgb.length - 1), k = Math.min(rgb.length - 2, Math.floor(x)), f = x - k; out.push('rgb(' + [0, 1, 2].map(function (c) { return Math.round(rgb[k][c] + (rgb[k + 1][c] - rgb[k][c]) * f); }).join(',') + ')'); }
+    return out;
+  }
+  var IRON = ramp(['#030303', '#0c0b0a', '#161412', '#1d1b18', '#2b2824', '#8f877b']), STEEL = ramp(['#1d2025', '#474d55', '#868e97', '#5f666f', '#c9d0d8', '#ffffff']),
+      WOOD = ramp(['#1b0c05', '#3d200e', '#5e3418', '#7a4722', '#a87040', '#dfb68a']), BRASS = ramp(['#24190a', '#523d16', '#8a6b2c', '#6f5521', '#c4a258', '#fbeec2']),
+      COTTON = ramp(['#6d5d3e', '#a8956a', '#cdbb90', '#dccb9f', '#eadcb6', '#fff7e0']);
+  function machine(px, py, th, high, down, turn, alpha) {
+    var k = Math.max(.72, Math.min(1.45, S / 520)), c = Math.cos(th), s = Math.sin(th), parts = [], shade = [];
+    function pr(p) { var x = (p[0] * c - p[1] * s) * k, y = (p[0] * s + p[1] * c) * k; return { x: px + x, y: py + y - (p[2] + high) * k * .72, gx: px + x + (p[2] + high) * k * .3, gy: py + y + (p[2] + high) * k * .22, d: y * .7 + (p[2] + high) * k }; }
+    function tube(pts, r, col, bias) {   // a rounded bar through the points
+      var list = [], depth = 0, i, j;
+      for (i = 0; i < pts.length - 1; i++) {
+        var a = pts[i], b = pts[i + 1], ra = Array.isArray(r) ? r[i] : r, rb = Array.isArray(r) ? r[i + 1] : r;
+        var n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 1.6));
+        for (j = 0; j <= n; j++) { var q = pr([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n, a[2] + (b[2] - a[2]) * j / n]); q.r = (ra + (rb - ra) * j / n) * k; list.push(q); depth += q.d; }
+      }
+      parts.push({ d: depth / list.length + (bias || 0), list: list, col: col }); shade.push(list);
+    }
+    function arcPts(cx, cy, cz, R, spin, n, a0, a1) { var o = []; for (var i = 0; i <= n; i++) { var a = spin + a0 + (a1 - a0) * i / n; o.push([cx + R * Math.cos(a), cy, cz + R * Math.sin(a)]); } return o; }
+    var bob = (1 - down) * 13;
+    function plate(pts, col, bias) {   // a flat piece of steel
+      var list = pts.map(pr), depth = 0; list.forEach(function (q) { depth += q.d; }); parts.push({ d: depth / list.length + bias, poly: list, col: col });
+    }
+    function disc(p, rad, h, col, bias) { tube([p, [p[0], p[1], p[2] + h]], rad, col, bias); }
+    // presser foot: a flat slotted toe on the cloth, and its bar
+    plate([[13, -6, 1.5], [15, -3, 3], [3, -2.2, 1.5], [-2, 0, 1.5], [3, 2.2, 1.5], [15, 3, 3], [13, 6, 1.5], [-7, 5, 1.5], [-10, 0, 1.5], [-7, -5, 1.5]], STEEL, -34);
+    tube([[-8, -1.5, 3], [-9, -3, 22], [-7, -6, 46]], 2, STEEL, -6);
+    // needle, needle bar and its clamp
+    tube([[0, 0, bob - 1], [0, 0, bob + 25]], [.3, 1.1], STEEL, 2);
+    tube([[0, 0, bob + 23], [0, 0, bob + 46]], 2.7, STEEL, 3);
+    tube([[0, 0, bob + 24], [0, 0, bob + 29]], 3.9, STEEL, 4);
+    tube([[1, 3, bob + 26.5], [2, 6.5, bob + 26.5]], 1.7, BRASS, 5);
+    // the japanned iron: head, the long arched arm, pillar and lower limb
+    tube([[0, -1, 45], [-1, -4, 57]], [6.5, 8], IRON, 8);
+    tube([[-1, -4, 57], [-6, -18, 66], [-16, -31, 70], [-30, -40, 67], [-42, -44, 59], [-50, -45, 46], [-53, -44, 30], [-52, -43, 14]], [8, 7, 6.4, 6.4, 7, 8.5, 9.5, 10.5], IRON);
+    tube([[-52, -43, 13], [-38, -36, 8], [-24, -22, 6], [-13, -12, 6], [-9, -7, 4]], [8.5, 6, 4.6, 3.6, 2], IRON, -18);
+    disc([-52, -43, 8], 12.5, 3, IRON, -19);
+    disc([-1, -4, 62], 5.6, 2.4, STEEL, 14); disc([-1, -4, 64.4], 1.8, 1.6, BRASS, 15);          // head cap and screw
+    disc([-33, -41.5, 72], 3.6, 3, STEEL, 15); disc([-33, -41.5, 75], 1.4, 2, BRASS, 16);       // thread tension
+    tube([[-4, -11, 70], [-10, -23, 74.5], [-19, -33, 76]], .55, BRASS, 16);                     // what is left of the gilt line
+    // turned wooden grip
+    tube([[-48, -45, 52], [-58, -50, 62], [-65, -53, 66], [-76, -55, 67], [-86, -57, 66], [-91, -58, 65]], [3.5, 4, 6.4, 7, 5.6, 3], WOOD, 2);
+    tube([[-59, -50.4, 62.6], [-62, -52, 64.4]], 5.6, BRASS, 3); tube([[-90, -57.8, 65], [-93, -58.4, 64.6]], 3.4, BRASS, 3);
+    // spoked hand wheel
+    tube(arcPts(-52, -59, 36, 21, -turn, 40, 0, Math.PI * 2), 2.7, IRON, -3);
+    tube(arcPts(-52, -60.5, 36, 21, -turn, 40, 0, Math.PI * 2), .8, STEEL, -2.9);
+    for (var w = 0; w < 6; w++) tube([[-52, -59, 36], arcPts(-52, -59, 36, 20, -turn, 1, w * Math.PI / 3, w * Math.PI / 3)[0]], [2, 1.1], IRON, -4);
+    tube([[-52, -52, 36], [-52, -63, 36]], 4, STEEL, -2);
+    tube([arcPts(-52, -61, 36, 21, -turn, 1, 0, 0)[0], arcPts(-52, -71, 36, 21, -turn, 1, 0, 0)[0]], 2.2, WOOD, 6);
+    // the reel of thread on its pin
+    tube([[-24, -36, 66], [-24, -36, 97]], 1.1, STEEL, 17);
+    disc([-24, -36, 72], 8.4, 2, WOOD, 18); tube([[-24, -36, 75], [-24, -36, 87]], 6.3, COTTON, 19); disc([-24, -36, 87], 8.4, 2, WOOD, 20);
+    disc([-24, -36, 89.6], 2.8, .4, COTTON, 21); disc([-24, -36, 96], 1.6, 1.5, STEEL, 22);
+    parts.sort(function (a, b) { return a.d - b.d; });
+    g.save(); g.globalAlpha = alpha;
+    // shadow on the cloth, closing as the machine comes down
+    g.fillStyle = 'rgba(10,2,0,' + Math.max(.12, .34 - high * .002) + ')'; g.beginPath();
+    shade.forEach(function (l) { for (var i = 0; i < l.length; i += 2) { g.moveTo(l[i].gx + l[i].r, l[i].gy); g.arc(l[i].gx, l[i].gy, l[i].r * 1.05, 0, 7); } });
+    g.fill();
+    parts.forEach(function (p) {
+      if (p.poly) {
+        g.beginPath(); p.poly.forEach(function (q, i) { g[i ? 'lineTo' : 'moveTo'](q.x, q.y); }); g.closePath();
+        var a = p.poly[9], b = p.poly[2], gr = g.createLinearGradient(a.x, a.y, b.x + 1, b.y + 1); gr.addColorStop(0, p.col[7]); gr.addColorStop(.45, p.col[3]); gr.addColorStop(1, p.col[6]);
+        g.fillStyle = gr; g.fill(); g.lineWidth = .8; g.strokeStyle = p.col[0]; g.stroke(); return;
+      }
+      for (var n = 0; n < 9; n++) {   // dark rim first, then narrower and lighter toward the lamp
+        var shrink = n === 0 ? 1 : n === 8 ? .11 : 1 - n * .105, off = Math.min(.5, n * .066);
+        g.fillStyle = p.col[n]; g.beginPath();
+        p.list.forEach(function (q) { var r = Math.max(.35, q.r * shrink) + (n === 0 ? .35 : 0), x = q.x - q.r * off, y = q.y - q.r * off; g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); });
+        g.fill();
+      }
+    });
+    // thread from spool through the guide to the needle
+    var A = pr([-19, -34, 83]), B = pr([-33, -41.5, 76]), C = pr([1, -2, 63]), E = pr([0, 0, bob + 8]);
+    g.strokeStyle = '#efe1bd'; g.lineWidth = 1.4; g.lineJoin = 'round'; g.beginPath(); g.moveTo(A.x, A.y); g.quadraticCurveTo((A.x + B.x) / 2, (A.y + B.y) / 2 + 4, B.x, B.y); g.quadraticCurveTo((B.x + C.x) / 2, (B.y + C.y) / 2 + 3, C.x, C.y); g.quadraticCurveTo(C.x + 4, C.y + 10, E.x, E.y); g.stroke();
+    g.restore();
+  }
+
+  /* ---------- the timeline: one clock for eye and ear ---------- */
+  var DROP = .9, LAND = .32, AWAY = .62;
+  function sounds(T) {
+    if (!snd) return;
+    var h = snd.hit;
+    h({ noise: 1, type: 'lowpass', f: 320, to: 110, q: .7, gain: .5, decay: .24, attack: .015, at: T.t0 + DROP * .66 });
+    h({ f: 92, to: 46, gain: .3, decay: .2, attack: .01, at: T.t0 + DROP * .66 });
+    T.beats.forEach(function (b, i) {
+      var at = T.sew + b, v = .9 + .2 * Math.abs(Math.sin(i * 4.7)), gap = (T.beats[i + 1] || b + .14) - b;
+      h({ f: 162 * (.95 + .1 * Math.abs(Math.sin(i * 2.3))), to: 118, type: 'triangle', gain: .3 * v, decay: .02, attack: .002, at: at });         // punch
+      h({ noise: 1, f: 3100 * (.9 + .22 * Math.abs(Math.sin(i * 3.1))), q: 1.8, gain: .2 * v, decay: .009, attack: .001, at: at });              // the click of it
+      h({ noise: 1, f: 1900, q: 3, gain: .06 * v, decay: .006, at: at + Math.min(.05, gap * .55) });                                              // the lighter return
+      h({ noise: 1, type: 'lowpass', f: 170, q: .8, gain: .075, decay: Math.max(.05, gap * 1.5), attack: .012, at: at });                         // motor
+      h({ f: 88 + 1.6 / gap * .5, type: 'sine', gain: .045, decay: gap * 1.4, attack: .012, at: at });
+    });
+    var end = T.sew + T.beats[T.beats.length - 1];
+    h({ noise: 1, type: 'highpass', f: 5200, q: .8, gain: .22, decay: .018, at: end + .24 });
+    h({ noise: 1, type: 'highpass', f: 4200, q: .8, gain: .3, decay: .025, at: end + .31 });
+    h({ f: 3300, to: 2700, gain: .05, decay: .09, at: end + .31 });
+  }
+  function frame(t) {   // t: seconds since the press
+    var T = run;
+    clear();
+    if (T.from && t < T.t0) { var o = t / T.t0, keep = face; face = T.from; mesh(function (u, v) { return S * .3 * o * o * (.5 + .9 * u) + S * .05 * o * Math.sin(u * 7 + v * 4); }, 1 - o * o); face = keep; return; }
+    var p = clamp((t - T.t0) / DROP);
+    if (p < 1) { mesh(falling(p), clamp(p * 6)); return; }
+    flat();
+    var b = t - T.sew, n = 0, len = T.beats.length, last = T.beats[len - 1];
+    while (n < len && T.beats[n] <= b) n++;
+    stitches(n);
+    var arrive = clamp((t - (T.sew - LAND)) / LAND), leave = clamp((b - last - .36) / AWAY);
+    if (arrive <= 0) return;
+    var prev = n ? T.beats[n - 1] : 0, next = n < len ? T.beats[n] : last + .1, f = clamp((b - prev) / (next - prev));
+    var dist = Math.min(n + (n < len && b > 0 ? f * f * (3 - 2 * f) : 0), len) * path.pitch, pt = where(dist), th = heading(dist);
+    var down = n >= len || b < 0 ? 0 : Math.pow(Math.abs(Math.cos(f * Math.PI)), 1.6);   // in the cloth at each beat
+    if (b - last > .3) {   // cut: two ends left standing
+      var z = where(path.len);
+      g.strokeStyle = '#f2e4c2'; g.lineWidth = 2; g.beginPath(); g.moveTo(z.x, z.y); g.quadraticCurveTo(z.x + 10, z.y - 2, z.x + 14, z.y + 9); g.moveTo(z.x, z.y); g.quadraticCurveTo(z.x + 6, z.y - 9, z.x + 17, z.y - 8); g.stroke();
+    } else if (n >= len) { var z2 = where(path.len), q = clamp((b - last) / .3); g.strokeStyle = '#f2e4c2'; g.lineWidth = 2; g.beginPath(); g.moveTo(z2.x, z2.y); g.lineTo(z2.x + 24 * q, z2.y - 16 * q); g.stroke(); }
+    if (leave < 1) {
+      var e1 = 1 - (1 - arrive) * (1 - arrive), away = leave * leave;
+      machine(pt.x - Math.cos(th) * 0 - away * M * .5, pt.y - away * M * .8, th, (1 - e1) * 90 + away * 130 + (b - last > .1 ? clamp((b - last - .1) * 5) * 14 : 0), down, (n + f) * .55, Math.min(clamp(arrive * 2.5), 1 - away));
+    }
+  }
+  function tick(now) {
+    if (!run) return;
+    if (!root.isConnected) { stop(); return; }
+    var t = (now - run.began) / 1000;
+    frame(t);
+    if (t >= run.end) { settle(); return; }
+    raf = requestAnimationFrame(tick);
+  }
+  function stop() { cancelAnimationFrame(raf); run = null; if (snd) snd.stop(); }
+  function settle() { stop(); clear(); flat(); stitches(path.n); var z = where(path.len); g.strokeStyle = '#f2e4c2'; g.lineWidth = 2; g.beginPath(); g.moveTo(z.x, z.y); g.quadraticCurveTo(z.x + 10, z.y - 2, z.x + 14, z.y + 9); g.moveTo(z.x, z.y); g.quadraticCurveTo(z.x + 6, z.y - 9, z.x + 17, z.y - 8); g.stroke(); root.classList.add(P + '-done'); }
+
+  /* ---------- pressing ---------- */
+  var asked = 0;
+  function lay(i, quiet) {
+    if (i === at && !quiet) return;
+    var from = at != null && face ? face : null, mine = ++asked;
+    closeCard(true); stop(); at = i; lift = liftTo = 0; root.classList.remove(P + '-done');
+    var b = d.blocks[i];
+    root.classList.add(P + '-down'); sewn.hidden = false; nameTag.hidden = false; tray.hidden = false; hint.hidden = true; quilt.setAttribute('inert', '');
+    sewn.setAttribute('aria-label', d.open + ': ' + b.page); sewn.setAttribute('aria-expanded', 'false'); nameTag.innerHTML = link(b.page);
+    tray.querySelectorAll('[data-lay]').forEach(function (m) { m.setAttribute('aria-pressed', +m.getAttribute('data-lay') === i); });
+    if (!quiet) { sewn.focus({ preventScroll: true }); if (snd && !t.calm) snd.hit({ gain: .0002, f: 60, decay: .01 }); }
+    image(i).ready.then(function () {
+      if (mine !== asked || at !== i) return;
+      measure(); face = makeFace(i);
+      var m = image(i);
+      if (!m.naturalWidth) m.addEventListener('load', function () { if (at === i && mine === asked) { face = makeFace(i); if (!run) { clear(); settle(); } } });
+      if (quiet || t.calm) { settle(); if (d.frame != null) hold(d.frame); root.setAttribute('data-laid', i); return; }
+      var T = { from: from, t0: from ? .36 : 0, beats: beats() };
+      T.sew = T.t0 + DROP + LAND; T.end = T.sew + T.beats[T.beats.length - 1] + .36 + AWAY;
+      T.began = performance.now(); run = T; sounds(T); raf = requestAnimationFrame(tick);
+    });
+  }
+  // for the proof pictures: one moment of the timeline, held still
+  function hold(x) {
+    var T = { from: null, t0: 0, beats: beats() }; T.sew = DROP + LAND; run = T; root.classList.remove(P + '-done');
+    var at2 = x.drop != null ? x.drop * DROP : T.sew + (x.corner != null ? T.beats[Math.round(path.corners[x.corner] / path.pitch) - 1] + .004 : x.t);
+    frame(at2); run = null;
+  }
+  function putAway() {
+    if (at == null) return;
+    var i = at; closeCard(true); stop(); asked++; at = null; face = null; clear(); root.classList.remove(P + '-down', P + '-done');
+    sewn.hidden = true; nameTag.hidden = true; tray.hidden = true; hint.hidden = false; quilt.removeAttribute('inert');
+    quilt.querySelector('[data-lay="' + i + '"]').focus({ preventScroll: true });
+  }
+  // the right edge lifts a little under the pointer
+  function raise(to) {
+    if (run || !face || t.calm || !card.hidden) return;
+    liftTo = to; cancelAnimationFrame(liftRaf);
+    (function step() {
+      if (run || !face) return;
+      lift += (liftTo - lift) * .28; if (Math.abs(liftTo - lift) < .02) lift = liftTo;
+      if (!lift) { settle(); return; }
+      clear(); mesh(function (u, v) { return lift * S * .045 * Math.pow(u, 6) * (.55 + .45 * Math.sin(v * Math.PI)); }, 1);
+      var m = M + S * .5; g.save(); g.beginPath(); g.rect(0, 0, m, S + 2 * M); g.clip(); stitches(path.n); g.restore();
+      g.save(); g.beginPath(); g.rect(m, 0, m + M, S + 2 * M); g.clip(); g.translate(0, -lift * 2.5); stitches(path.n); g.restore();
+      if (lift !== liftTo) liftRaf = requestAnimationFrame(step);
+    })();
+  }
+  sewn.addEventListener('pointerenter', function () { raise(1); });
+  sewn.addEventListener('pointerleave', function () { raise(0); });
+
+  /* ---------- the card ---------- */
+  function openCard(quiet) {
+    var b = d.blocks[at];
+    if (run) settle(); cancelAnimationFrame(liftRaf); lift = 0; settle();
+    var ties = d.ties.filter(function (x) { return x.a === at || x.b === at; });
+    card.innerHTML = '<div class="' + P + '-paper"><button type="button" class="' + P + '-close" aria-label="' + e(d.close) + '">\u00d7</button>' +
+      '<div class="' + P + '-cardname" role="heading" aria-level="2">' + link(b.page) + '</div>' + b.words.map(function (w) { return '<p>' + e(w) + '</p>'; }).join('') +
+      '<div class="' + P + '-tied" role="heading" aria-level="3">' + e(d.tied) + '</div><ul>' + ties.map(function (x) {
+        var n = x.a === at ? x.b : x.a, o = d.blocks[n];
+        return '<li><button type="button" class="' + P + '-swatch" data-lay="' + n + '" style="' + cut(o) + '" aria-label="' + e(d.lay + ': ' + o.page) + '"></button><div><p class="' + P + '-to">' + link(o.page) + '</p><p>' + e(x.words) + '</p><p class="' + P + '-from">' + link(x.page) + '</p></div></li>';
+      }).join('') + '</ul></div><div class="' + P + '-pocket" aria-hidden="true"></div>' + pin('cardpin', '#27201d');
+    card.setAttribute('aria-label', b.page);
+    card.hidden = false; sewn.setAttribute('aria-expanded', 'true'); root.classList.add(P + '-open');
+    place();
+    card.querySelector('.' + P + '-paper').scrollTop = 0;
+    if (!quiet) card.focus({ preventScroll: true });
+  }
+  function closeCard(quiet) {
+    if (card.hidden) return;
+    card.hidden = true; sewn.setAttribute('aria-expanded', 'false'); root.classList.remove(P + '-open'); nameTag.style.cssText = '';
+    if (!quiet) sewn.focus({ preventScroll: true });
+  }
+  // beside the stitched frame when there is room there; otherwise on the quilt, inside the frame
+  function place() {
+    if (card.hidden) return;
+    var view = root.closest('.markdown-preview-view'), sizer = root.closest('.markdown-preview-sizer'), r = root.getBoundingClientRect(), b = bed.getBoundingClientRect();
+    var room = view && sizer ? view.getBoundingClientRect().left + view.clientWidth - sizer.getBoundingClientRect().right : 0;
+    var top = b.top - r.top, w = b.width, h = b.height, st = card.style, mode;
+    nameTag.style.cssText = '';
+    if (room >= 296) {
+      mode = 'beside'; var cw = Math.min(380, room - 26);
+      st.left = (sizer.getBoundingClientRect().right - r.left + 13) + 'px'; st.width = cw + 'px'; st.top = top + 'px'; st.height = h + 'px';
+    } else if (w >= 520) {
+      mode = 'over'; var ow = Math.round(Math.min(360, w * .53)), pad = Math.round(w * .068);
+      st.left = (b.left - r.left + w - ow - pad) + 'px'; st.width = ow + 'px'; st.top = (top + pad) + 'px'; st.height = (h - 2 * pad) + 'px';
+      nameTag.style.right = (ow + pad) + 'px';
+    } else {
+      mode = 'under'; st.left = (b.left - r.left + 6) + 'px'; st.width = (w - 12) + 'px'; var foot = tray.parentNode.getBoundingClientRect().bottom - b.top;   // down to the end of the tape, never part way over the credits
+      st.top = (top + h * .28) + 'px'; st.height = (foot - h * .28) + 'px';
+      nameTag.style.bottom = '72%';
+    }
+    card.className = P + '-card ' + P + '-' + mode + (t.calm ? '' : ' ' + P + '-slide');
+  }
+
   root.addEventListener('click', function (ev) {
-    var a = ev.target.closest('a.internal-link'), b = ev.target.closest('[data-turn]');
+    var a = ev.target.closest('a.internal-link'), b = ev.target.closest('[data-lay]');
     if (a) { if (window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute('data-href'), '', ev.ctrlKey || ev.metaKey); } }
-    else if (b) show(+b.getAttribute('data-turn'));
-    else if (ev.target.closest('.' + P + '-turn')) show(null);
+    else if (b) lay(+b.getAttribute('data-lay'));
+    else if (ev.target.closest('.' + P + '-sewn')) { if (card.hidden) openCard(); else closeCard(); }
+    else if (ev.target.closest('.' + P + '-close')) closeCard();
+    else if (ev.target.closest('.' + P + '-fold')) putAway();
   });
-  root.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && at != null) { ev.preventDefault(); ev.stopPropagation(); show(null); } });
-  // wider than the reading column: up to 960, centred on the pane
-  function widen() {
-    var view = root.closest('.markdown-preview-view'), col = root.parentElement;
-    if (!view || !col || !col.clientWidth) return;
-    var w = Math.floor(Math.max(col.clientWidth, Math.min(960, view.clientWidth - 24)));
-    root.style.width = w + 'px'; root.style.maxWidth = 'none';
-    root.style.marginLeft = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left) + 'px';
+  root.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape' || at == null) return;
+    ev.preventDefault(); ev.stopPropagation();
+    if (!card.hidden) closeCard(); else putAway();
+  });
+  quilt.addEventListener('pointerenter', function () { d.blocks.forEach(function (b, i) { image(i); }); }, { once: true });
+  if (window.ResizeObserver) {
+    var was = 0, seen = false;
+    new ResizeObserver(function () {
+      var w = bed.clientWidth; if (!w) return;
+      if (was && Math.abs(w - was) > 1 && at != null && face) { stop(); measure(); face = makeFace(at); settle(); }
+      was = w; place();
+      var view = root.closest('.markdown-preview-view'); if (view && !seen) { seen = true; new ResizeObserver(place).observe(view); }
+    }).observe(root);
   }
-  var watched = false;
-  function fit() { widen(); var view = root.closest('.markdown-preview-view'); if (view && !watched && window.ResizeObserver) { watched = true; new ResizeObserver(fit).observe(view); } }
-  if (window.ResizeObserver) new ResizeObserver(fit).observe(root);
-  fit();
-  if (d.show != null) show(d.show, true);
+  if (d.show != null) {
+    lay(d.show, true);
+    if (d.card) image(d.show).ready.then(function () { setTimeout(function () { openCard(true); }, 50); });
+  }
 };
 
 /* field-ethics: a fitted case of standards. The twelve subjects are twelve turned weights in a velvet tray.
@@ -1743,7 +2147,9 @@ KPiece.kinds['field-religion'] = function (root, d, t) {
 };
 
 /* field-society: an old radio. The subjects of the field are the stations on its glass dial. The needle, the knob,
-   the arrow keys and the names all tune it; between stations the neighbours' words are heard over one another. */
+   the arrow keys and the names all tune it; between stations the neighbours' words are heard over one another.
+   The left knob switches the set on: each station then plays one old recording (linked, not copied; see songs.md),
+   with static and a heterodyne whistle between them. Silent until that knob is pressed. */
 KPiece.kinds['field-society'] = function (root, d, t) {
   var P = 'fso', e = t.esc, S = d.stations, N = S.length, pos = d.show == null ? 0 : d.show, raf = 0;
   function link(page, text) { return '<a class="internal-link" data-href="' + e(page) + '" href="' + e(page) + '">' + e(text || page) + '</a>'; }
@@ -1761,18 +2167,44 @@ KPiece.kinds['field-society'] = function (root, d, t) {
     }
     root.style.setProperty('--walnut', 'url(' + c.toDataURL() + ')');
   }
+  // the weave of the grille cloth: warp and weft in turn, with a gold thread now and then
+  var w = document.createElement('canvas'); w.width = w.height = 96; var y_ = w.getContext('2d');
+  if (y_) {
+    y_.fillStyle = '#1c130b'; y_.fillRect(0, 0, 96, 96);
+    for (var a_ = 0; a_ < 24; a_++) for (var b_ = 0; b_ < 24; b_++) {
+      var over = (a_ + b_) % 2, gold = (over ? b_ : a_) % 8 === 3, lum = r() * 12;
+      y_.fillStyle = gold ? 'rgb(' + (112 + lum | 0) + ',' + (86 + lum | 0) + ',' + (44 + lum / 2 | 0) + ')' : 'rgb(' + (62 + lum + over * 9 | 0) + ',' + (45 + lum + over * 6 | 0) + ',' + (27 + lum / 2 | 0) + ')';
+      if (over) y_.fillRect(b_ * 4, a_ * 4 + 1, 4, 2.4); else y_.fillRect(b_ * 4 + 1, a_ * 4, 2.4, 4);
+    }
+    root.style.setProperty('--weave', 'url(' + w.toDataURL() + ')');
+  }
   function x_(i) { return 12.5 + i * 75 / (N - 1); }
+  // the fret over the speaker: a pointed window of three lights, cut from the same walnut
+  var arch = 'M40 150V92C62 44 190 8 300 6C410 8 538 44 560 92V150Z',
+    fret = '<svg class="' + P + '-fret" viewBox="0 0 600 160" aria-hidden="true"><defs><pattern id="fso-weave" patternUnits="userSpaceOnUse" width="34" height="34"><image width="34" height="34" href="' + (y_ ? w.toDataURL() : '') + '"/></pattern></defs>' +
+      '<path fill="url(#fso-weave)" d="' + arch + '"/>' +
+      '<g class="fso-bar"><path d="M205 150C205 96 182 62 146 45"/><path d="M205 150C205 92 246 40 300 6"/><path d="M395 150C395 96 418 62 454 45"/><path d="M395 150C395 92 354 40 300 6"/>' +
+      '<path d="M40 112C90 70 150 78 205 118"/><path d="M560 112C510 70 450 78 395 118"/><path d="M205 118C232 74 368 74 395 118"/><circle cx="300" cy="60" r="21"/><path d="M300 39V81M279 60H321M300 81V150"/></g>' +
+      '<path class="fso-rim" d="' + arch + '"/><circle class="fso-boss" cx="300" cy="60" r="6"/></svg>';
+  function knobFace(cls, attrs, tag) { return '<' + tag + ' class="' + P + '-knob ' + cls + '" ' + attrs + '><i></i></' + tag + '>'; }
   root.innerHTML = '<div class="' + P + '-top"><p>' + link(d.up) + '</p><div class="' + P + '-title" role="heading" aria-level="1">' + e(d.title) + '</div><p class="' + P + '-rule">' + e(d.rule) + '</p></div>' +
-    '<div class="' + P + '-case">' +
-      '<div class="' + P + '-bezel"><div class="' + P + '-glass"><div class="' + P + '-scale" aria-hidden="true"></div>' +
+    '<div class="' + P + '-case">' + fret +
+      '<div class="' + P + '-bezel"><div class="' + P + '-glass"><div class="' + P + '-lamp" aria-hidden="true"></div><div class="' + P + '-scale" aria-hidden="true"></div>' +
+        [55, 70, 90, 110, 130, 160].map(function (f, i) { return '<span class="' + P + '-kc" aria-hidden="true" style="left:' + (9 + i * 16.4).toFixed(1) + '%">' + f + '</span>'; }).join('') +
         S.map(function (st, i) { return '<button type="button" class="' + P + '-name" data-i="' + i + '" style="--x:' + x_(i).toFixed(2) + '%;--row:' + (i % 4) + '"><span>' + e(st.page) + '</span></button>'; }).join('') +
         '<div class="' + P + '-needle" aria-hidden="true"></div></div></div>' +
+      '<p class="' + P + '-now" aria-live="polite"></p>' +
+      '<div class="' + P + '-panel"><div class="' + P + '-ctl">' + knobFace(P + '-power', 'type="button" aria-pressed="false" aria-label="' + e(d.power) + '"', 'button') + '<span class="' + P + '-cap" aria-hidden="true">Off</span></div>' +
+        '<div class="' + P + '-mid"><div class="' + P + '-meter" aria-hidden="true"><i></i></div><p class="' + P + '-hint">' + e(d.powerHint) + ' ' + e(d.hint) + '</p></div>' +
+        '<div class="' + P + '-ctl">' + knobFace(P + '-tuner', 'tabindex="0" role="slider" aria-label="' + e(d.knob) + '" aria-valuemin="1" aria-valuemax="' + N + '"', 'div') + '<span class="' + P + '-cap" aria-hidden="true">' + e(d.knob) + '</span></div></div>' +
       '<div class="' + P + '-cloth"><div class="' + P + '-air">' + S.map(function (st) {
         return '<div class="' + P + '-st"><div class="' + P + '-head">' + link(st.page) + '</div>' + st.words.map(function (w) { return '<p>' + e(w) + '</p>'; }).join('') + '</div>'; }).join('') + '</div></div>' +
-      '<div class="' + P + '-panel"><p class="' + P + '-hint">' + e(d.hint) + '</p><div class="' + P + '-knob" tabindex="0" role="slider" aria-label="' + e(d.knob) + '" aria-valuemin="1" aria-valuemax="' + N + '"><i></i></div><span class="' + P + '-gap"></span></div>' +
+      '<div class="' + P + '-card"><div class="' + P + '-cardhead" role="heading" aria-level="2">' + e(d.card) + '</div><ol>' + S.map(function (st, i) {
+        return '<li><button type="button" data-i="' + i + '"><b>' + e(st.page) + '</b><span>' + e(st.song.title) + ', ' + e(st.song.by) + ', ' + e(st.song.year) + '</span></button></li>'; }).join('') + '</ol></div>' +
     '</div>';
-  var glass = root.querySelector('.' + P + '-glass'), needle = root.querySelector('.' + P + '-needle'), knob = root.querySelector('.' + P + '-knob'),
-    air = root.querySelectorAll('.' + P + '-st'), names = root.querySelectorAll('.' + P + '-name');
+  var glass = root.querySelector('.' + P + '-glass'), needle = root.querySelector('.' + P + '-needle'), knob = root.querySelector('.' + P + '-tuner'),
+    air = root.querySelectorAll('.' + P + '-st'), names = root.querySelectorAll('.' + P + '-name'),
+    powerKnob = root.querySelector('.' + P + '-power'), nowLine = root.querySelector('.' + P + '-now'), meter = root.querySelector('.' + P + '-meter i'), cards = root.querySelectorAll('.' + P + '-card button');
   function paint() {
     var near = Math.round(pos), g = Math.min(1, Math.abs(pos - near) * 2);   // 0 on the station, 1 halfway between two
     air.forEach(function (el, i) {
@@ -1787,18 +2219,153 @@ KPiece.kinds['field-society'] = function (root, d, t) {
     knob.firstChild.style.transform = 'rotate(' + (pos / (N - 1) * 300 - 150).toFixed(1) + 'deg)';
     knob.setAttribute('aria-valuenow', near + 1); knob.setAttribute('aria-valuetext', S[near].page);
     names.forEach(function (n, i) { n.classList.toggle(P + '-on', i === near && g < .5); n.setAttribute('aria-pressed', i === near); });
+    cards.forEach(function (n, i) { if (i === near && g < .5) n.setAttribute('aria-current', 'true'); else n.removeAttribute('aria-current'); });
+    hear();
   }
-  var goal = Math.round(pos);
-  function set(p) { cancelAnimationFrame(raf); pos = Math.max(0, Math.min(N - 1, p)); goal = Math.round(pos); paint(); }
+  /* ---------- the sound: nothing exists until the left knob is pressed ---------- */
+  var live = false, vol = .7, cur = -1, ac = null, master, sg, wg, wosc, songG, hp, lp, el = null, plain = null, usePlain = false,
+    at = [], failed = [], waiting = 0, blocked = false, playing = false, watch = 0, crackle = 0, home = null, lastMark = Math.round(pos);
+  function click(o) { if (window.KPiece && KPiece.sound) KPiece.sound.hit(o); }
+  function ramp(param, v, secs) { param.setTargetAtTime(v, ac.currentTime, secs || .06); }
+  function build() {
+    var A = window.AudioContext || window.webkitAudioContext; if (ac || !A) return;
+    ac = new A(); master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+    var buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), ch = buf.getChannelData(0), slow = 0;
+    for (var i = 0; i < ch.length; i++) { slow = slow * .96 + (Math.random() * 2 - 1) * .04; ch[i] = (Math.random() * 2 - 1) * .7 + slow * 3; }
+    var src = ac.createBufferSource(), band = ac.createBiquadFilter(); src.buffer = buf; src.loop = true;
+    band.type = 'bandpass'; band.frequency.value = 1700; band.Q.value = .5;
+    sg = ac.createGain(); sg.gain.value = 0; src.connect(band); band.connect(sg); sg.connect(master); src.start();
+    wosc = ac.createOscillator(); wg = ac.createGain(); wg.gain.value = 0; wosc.connect(wg); wg.connect(master); wosc.start();
+    hp = ac.createBiquadFilter(); hp.type = 'highpass'; lp = ac.createBiquadFilter(); lp.type = 'lowpass';
+    songG = ac.createGain(); songG.gain.value = 0; hp.connect(lp); lp.connect(songG); songG.connect(master);
+  }
+  // one element for the whole set; it goes through the filters when the other site allows it, and plays plainly when it does not
+  function player(cross) {
+    var a = new Audio(); a.loop = true; a.preload = 'auto';
+    if (cross) { a.crossOrigin = 'anonymous'; try { ac.createMediaElementSource(a).connect(hp); } catch (z) { a.removeAttribute('crossorigin'); } }
+    a.addEventListener('loadedmetadata', function () { if (a.dataset.i && at[+a.dataset.i]) a.currentTime = at[+a.dataset.i]; });
+    a.addEventListener('playing', function () { if (a === active()) { playing = true; paint(); } });
+    a.addEventListener('error', function () {
+      if (a !== active() || cur < 0 || !a.getAttribute('src')) return;
+      var i = cur;
+      if (a === el) { usePlain = true; a.removeAttribute('src'); cur = -1; cue(i); }        // try the same record without the filters
+      else { failed[i] = true; usePlain = false; playing = false; paint(); }
+    });
+    return a;
+  }
+  function active() { return usePlain ? plain : el; }
+  function cue(i) {
+    clearTimeout(waiting);
+    if (!live || i === cur) return;
+    var a = active(); if (a && cur >= 0 && a.currentTime) at[cur] = a.currentTime;
+    if (el) el.pause(); if (plain) plain.pause();
+    if (usePlain && a === plain && plain && plain.dataset.i !== String(i)) usePlain = false;   // each record gets the filtered path first
+    cur = i; playing = false; blocked = false;
+    if (failed[i]) return;
+    if (usePlain) a = plain || (plain = player(false)); else a = el || (el = player(true));
+    a.dataset.i = i; a.src = S[i].song.file; a.volume = 0;
+    var p = a.play(); if (p && p.catch) p.catch(function (x) { if (x && x.name === 'NotAllowedError') { blocked = true; paint(); } });
+  }
+  function line(i, state) {
+    var s = S[i].song, a = '<a class="external-link" href="' + e(s.page) + '" target="_blank" rel="noopener">' + e(s.title) + '</a>',
+      by = ' \u00b7 ' + e(s.by) + ', ' + e(s.year) + (s.label ? ', ' + e(s.label) : '') + (s.credit ? ' (' + e(s.credit) + ')' : '');
+    return state === 'off' ? 'The set is off. On this station: ' + a + by : state === 'between' ? 'Between stations: static' :
+      state === 'failed' ? 'This record would not load, soft static only: ' + a + by : state === 'blocked' ? 'Switch the set off and on again to hear ' + a + by :
+      (state === 'wait' ? 'Warming up: ' : 'Playing: ') + a + by;
+  }
+  var said = '';
+  function hear() {
+    if (!nowLine) return;
+    var near = Math.round(pos), off = Math.abs(pos - near);
+    var g = off <= .03 ? 1 : Math.pow(Math.max(0, 1 - (off - .03) / .42), 1.6);   // how much of the record comes through
+    if (live && near !== lastMark) { lastMark = near; click({ noise: 1, f: 3600, q: 2, gain: .09, decay: .012 }); }
+    if (live && cur !== goal) { clearTimeout(waiting); waiting = setTimeout(function () { cue(goal); paint(); }, 240); }   // goal: where the needle is bound
+    var have = live && cur >= 0 ? (function () { var f = Math.abs(pos - cur); return f <= .03 ? 1 : Math.pow(Math.max(0, 1 - (f - .03) / .42), 1.6); })() : 0;
+    var broken = live && cur >= 0 && failed[cur];
+    if (live && ac) {
+      ramp(sg.gain, broken && off < .2 ? .03 : .006 + .085 * (1 - g));
+      wosc.frequency.setTargetAtTime(90 + Math.min(.5, off) * 2600, ac.currentTime, .03);
+      ramp(wg.gain, .024 * Math.sin(Math.PI * Math.min(1, off / .5)), .05);
+      hp.frequency.value = off <= .03 ? 60 : 380; lp.frequency.value = off <= .03 ? 9000 : 2600;
+      ramp(songG.gain, usePlain ? 0 : have * .9, .08);
+    }
+    var a = active(); if (a) a.volume = usePlain ? have * vol : 1;
+    var state = !live ? 'off' : g < .12 ? 'between' : failed[near] ? 'failed' : blocked ? 'blocked' : (cur === near && playing) ? 'on' : 'wait';
+    var html = line(near, state); if (html !== said) { said = html; nowLine.innerHTML = html; }
+    meter.style.transform = 'rotate(' + (live ? -48 + (broken ? 0 : g) * 92 : -52).toFixed(1) + 'deg)';
+  }
+  function turned() {
+    powerKnob.firstChild.style.transform = 'rotate(' + (live ? -100 + vol * 240 : -150).toFixed(0) + 'deg)';
+    powerKnob.setAttribute('aria-pressed', live);
+    powerKnob.nextSibling.textContent = live ? 'Volume ' + Math.round(vol * 100) : 'Off';
+    root.classList.toggle(P + '-live', live);
+    if (live && ac) ramp(master.gain, vol, .04);
+  }
+  function power(want) {
+    if (want === live) return;
+    if (want) {
+      if (KPiece.radioOff) KPiece.radioOff();
+      live = true; KPiece.radioOff = function () { power(false); };
+      click({ noise: 1, f: 2200, q: 2, gain: .55, decay: .022 }); click({ f: 170, to: 80, gain: .4, decay: .07 });
+      build(); if (ac && ac.state === 'suspended') ac.resume();
+      cur = -1; turned(); cue(Math.round(pos)); lastMark = Math.round(pos); paint();
+      home = whereAmI(); watch = setInterval(function () { if (gone()) power(false); }, 500);
+      crackle = setInterval(function () {
+        var far = Math.abs(pos - Math.round(pos));
+        if (Math.random() < .04 + far * .9) click({ noise: 1, f: 900 + Math.random() * 4000, q: 1.5, gain: (.015 + far * .09) * vol, decay: .008 + Math.random() * .02 });
+      }, 130);
+    } else {
+      live = false; clearTimeout(waiting); clearInterval(watch); clearInterval(crackle);
+      var a = active(); if (a && cur >= 0 && a.currentTime) at[cur] = a.currentTime;
+      if (el) el.pause(); if (plain) plain.pause(); cur = -1; playing = false; usePlain = false;
+      if (window.KPiece && KPiece.sound) KPiece.sound.stop();
+      click({ noise: 1, f: 1500, q: 2, gain: .45, decay: .022 });
+      if (ac) { master.gain.cancelScheduledValues(ac.currentTime); master.gain.value = 0; sg.gain.value = 0; wg.gain.value = 0; songG.gain.value = 0; ac.suspend(); }
+      turned(); paint();
+    }
+  }
+  // leaving the page stops the set. Obsidian takes far parts of a long note out while scrolling, so there the file is watched instead
+  function whereAmI() {
+    var found = null, w = window.app && window.app.workspace;
+    if (w && w.iterateAllLeaves) w.iterateAllLeaves(function (l) { if (!found && l.view && l.view.containerEl && l.view.containerEl.contains(root)) found = { leaf: l, file: l.view.file && l.view.file.path }; });
+    return found;
+  }
+  function gone() {
+    if (!home) return !root.isConnected;
+    var v = home.leaf.view, box = v && v.containerEl;
+    return !box || !box.isConnected || !box.getClientRects().length || (v.file && v.file.path) !== home.file;
+  }
+  window.addEventListener('pagehide', function () { power(false); });
+  // the left knob: press for on and off, turn or draw up and down for loudness
+  var grip = null, dragged = false;
+  powerKnob.addEventListener('pointerdown', function (ev) { grip = { y: ev.clientY, x: ev.clientX, v: vol }; dragged = false; try { powerKnob.setPointerCapture(ev.pointerId); } catch (z) {} });
+  powerKnob.addEventListener('pointermove', function (ev) {
+    if (!grip || !live) return;
+    var by = (grip.y - ev.clientY) + (ev.clientX - grip.x); if (!dragged && Math.abs(by) < 5) return;
+    dragged = true; vol = Math.max(.05, Math.min(1, grip.v + by / 160)); turned(); hear();
+  });
+  ['pointerup', 'pointercancel'].forEach(function (k) { powerKnob.addEventListener(k, function () { grip = null; }); });
+  powerKnob.addEventListener('click', function (ev) { ev.stopPropagation(); if (dragged) { dragged = false; return; } power(!live); });
+  powerKnob.addEventListener('keydown', function (ev) {
+    var up = ev.key === 'ArrowUp' || ev.key === 'ArrowRight', down = ev.key === 'ArrowDown' || ev.key === 'ArrowLeft';
+    if ((!up && !down) || !live) return;
+    ev.preventDefault(); ev.stopPropagation(); vol = Math.max(.05, Math.min(1, vol + (up ? .1 : -.1))); turned(); hear();
+  });
+
+  var goal = Math.round(pos), late = 0;
+  function set(p) { clearTimeout(late); cancelAnimationFrame(raf); pos = Math.max(0, Math.min(N - 1, p)); goal = Math.round(pos); paint(); }
   function tune(i) {
     i = Math.max(0, Math.min(N - 1, i)); cancelAnimationFrame(raf); goal = i;
-    if (t.calm) { pos = i; paint(); return; }
+    if (t.calm) { pos = i; cue(i); paint(); return; }
+    cue(i);
     var from = pos, ms = 420 + Math.min(5, Math.abs(i - from)) * 170, t0 = null;
     raf = requestAnimationFrame(function step(now) {
       if (t0 === null) t0 = now;
       var k = Math.min(1, (now - t0) / ms), q = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       pos = from + (i - from) * q; paint(); if (k < 1) raf = requestAnimationFrame(step);
     });
+    // should the browser stop drawing frames, the needle still arrives
+    clearTimeout(late); late = setTimeout(function () { if (goal === i && pos !== i) { cancelAnimationFrame(raf); pos = i; paint(); } }, ms + 250);
   }
   // the needle: drag anywhere on the glass
   var drag = null;
@@ -1820,7 +2387,7 @@ KPiece.kinds['field-society'] = function (root, d, t) {
   });
   ['pointerup', 'pointercancel'].forEach(function (k) { knob.addEventListener(k, function () { if (turn !== null) { turn = null; tune(Math.round(pos)); } }); });
   root.addEventListener('keydown', function (ev) {
-    if (ev.target.closest('a')) return;
+    if (ev.target.closest('a') || ev.target === powerKnob) return;
     var k = ev.key, n = k === 'ArrowRight' || k === 'ArrowUp' ? goal + 1 : k === 'ArrowLeft' || k === 'ArrowDown' ? goal - 1 : k === 'Home' ? 0 : k === 'End' ? N - 1 : null;
     if (n != null) { ev.preventDefault(); ev.stopPropagation(); tune(n); }
   });
@@ -1829,7 +2396,7 @@ KPiece.kinds['field-society'] = function (root, d, t) {
     if (a && window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute('data-href'), '', ev.ctrlKey || ev.metaKey); }
     else if (b) {   // a name already in tune opens its page
       var i = +b.getAttribute('data-i');
-      if (i === goal && Math.abs(pos - i) < .01) air[i].querySelector('a').click(); else tune(i);
+      if (b.classList.contains(P + '-name') && i === goal && Math.abs(pos - i) < .01) air[i].querySelector('a').click(); else tune(i);
     }
   });
   // wider than the reading column: up to 1060, centred on the pane
@@ -1841,9 +2408,9 @@ KPiece.kinds['field-society'] = function (root, d, t) {
     root.style.marginLeft = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left) + 'px';
   }
   var watched = false;
-  function fit() { widen(); var view = root.closest('.markdown-preview-view'); if (view && !watched && window.ResizeObserver) { watched = true; new ResizeObserver(fit).observe(view); } }
-  if (window.ResizeObserver) new ResizeObserver(fit).observe(root);
-  paint(); fit();
+  function fit() { widen(); var view = root.closest('.markdown-preview-view'); if (view && !watched && window.ResizeObserver) { watched = true; new ResizeObserver(function () { requestAnimationFrame(fit); }).observe(view); } }
+  if (window.ResizeObserver) new ResizeObserver(function () { requestAnimationFrame(fit); }).observe(root);
+  turned(); paint(); fit();
 };
 
 /* a deck of eighty-column punched cards, one for each main subject. Titles are punched in the IBM 029 character set;
@@ -2022,57 +2589,335 @@ KPiece.kinds["field-war"] = function (root, d, t) {
   level(); mark();
 };
 
-/* field-work: a double-entry account book. An index of accounts, then one opening per account: what is received
-   on the left, what it costs and who bears it on the right, and a line of what is still owed carried forward. */
+/* field-work: a brass cash register. Each subject is a key on a stem. A key pressed goes down, its flag jumps up
+   behind the glass, the drawer runs out and the account prints on a paper receipt. */
 KPiece.kinds["field-work"] = function (root, d, t) {
   var e = t.esc, A = d.accounts, N = A.length, at = 0;
   function link(page, words) { return '<a class="internal-link" href="' + e(page) + '" data-href="' + e(page) + '">' + e(words || page) + "</a>"; }
-  // the party stands in the last column in the page's own words, and is marked where it stands in the entry
-  function entry(x, side, n) {
-    var cr = side === "cr";
-    return '<div class="wk-cell wk-' + side + '" style="grid-row:' + (n + 1) + '"><span class="wk-no">' + n + '</span><p><span class="wk-side">' + (cr ? "Cost" : "Received") + ". </span>" + e(x.t) +
-      '</p><p class="wk-who"><span class="wk-side">' + (cr ? "Borne by " : "To ") + "</span>" + e(x.who) + "</p></div>";
-  }
-  function heads(side, b) { return '<div class="wk-heads wk-' + side + '"><span>No.</span><span>' + (side === "dr" ? "What is received" : "What it costs") + "</span><span>" + b + "</span></div>"; }
-  function turn(i, words, cls) { return '<button type="button" class="wk-turn ' + cls + '" data-go="' + i + '">' + words + "</button>"; }
-  root.className = "kpc kpc-field-work";
-  root.innerHTML = '<div class="wk-book"><div class="wk-index"><div class="wk-front"><p class="wk-up">' + link(d.up) + '</p><p class="wk-title" role="heading" aria-level="1">' + e(d.title) + "</p><p>" + e(d.line) + "</p><p>" + e(d.more) + '</p></div><nav class="wk-list" aria-label="Index of accounts"><p class="wk-cap"><span>Index of accounts</span><span>Folio</span></p><ol>' +
-    A.map(function (a, i) { return "<li>" + link(a.page) + '<button type="button" class="wk-open" data-go="' + i + '" aria-label="Open the account: ' + e(a.page) + '">' + (i + 2) + "</button></li>"; }).join("") + "</ol></nav></div>" +
-    '<div class="wk-accounts">' + A.map(function (a, i) {
-      return '<section class="wk-acc" data-i="' + i + '"><div class="wk-top"><span class="wk-fol">' + (i + 2) + '</span><span class="wk-dc">Dr.</span><p role="heading" aria-level="2">' + link(a.page) + '</p><span class="wk-dc">Cr.</span><span class="wk-fol">' + (i + 2) + "</span></div>" +
-        '<div class="wk-rows" style="grid-template-rows:max-content repeat(' + a.rows.length + ',auto)">' + heads("dr", "To") + heads("cr", "Borne by") + a.rows.map(function (r, k) { return entry(r.dr, "dr", k + 1) + entry(r.cr, "cr", k + 1); }).join("") + "</div>" +
-        '<div class="wk-owed"><p class="wk-carry">Still owed, carried forward</p><ul>' + A.slice(0, i + 1).map(function (b, k) { return "<li" + (k === i ? ' class="wk-new"' : "") + "><span>" + e(b.owed) + '</span><button type="button" data-go="' + k + '" aria-label="Back to the account: ' + e(b.page) + '">fol. ' + (k + 2) + "</button></li>"; }).join("") + "</ul></div>" +
-        '<div class="wk-turns">' + (i ? turn(i - 1, "← " + e(A[i - 1].page), "wk-back") : "<span></span>") + (i < N - 1 ? turn(i + 1, e(A[i + 1].page) + " →", "wk-on") : "<span></span>") + "</div></section>";
-    }).join("") + "</div></div>";
 
-  var accs = root.querySelectorAll(".wk-acc"), box = root.querySelector(".wk-accounts");
-  function show(i) {
-    at = i;
-    accs.forEach(function (s, k) { s.classList.toggle("wk-cur", k === i); });
-    root.querySelectorAll(".wk-open").forEach(function (b, k) { b.parentNode.classList.toggle("wk-here", k === i); if (k === i) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  // ---- materials: every relief is a height map, drawn once and lit from the upper left ----
+  var seed = 41; function r() { return (seed = seed * 16807 % 2147483647) / 2147483647; }
+  function cv(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+  function noise(x, y, px, py) {
+    function h(a, b) { if (px) a = (a % px + px) % px; if (py) b = (b % py + py) % py; var n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); }
+    var i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+    return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
   }
-  function go(i) {
-    if (i === at || i < 0 || i >= N) return;
-    var on = i > at;
-    show(i);
-    // the leaf goes over: the new opening is uncovered from the side the hand turns it
-    if (!t.calm && accs[i].animate) accs[i].animate([{ clipPath: on ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", filter: "brightness(.86)" }, { clipPath: "inset(0 0 0 0)", filter: "brightness(1)" }], { duration: 520, easing: "cubic-bezier(.4,0,.2,1)" });
+  function heights(w, h, src, blur, wrap) {   // the red channel of src, softened; a tile is softened across its own seam
+    var c = cv(w, h), x = c.getContext("2d");
+    if (blur) x.filter = "blur(" + blur + "px)";
+    for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) if (wrap || (!i && !j)) x.drawImage(src, i * w, j * h);
+    var p = x.getImageData(0, 0, w, h).data, o = new Float32Array(w * h);
+    for (var k = 0; k < o.length; k++) o[k] = p[k * 4] / 255;
+    return o;
+  }
+  // draw: white is high, black is low. cut: what is filled there is pierced right through
+  function relief(w, h, draw, o) {
+    o = o || {};
+    var m = cv(w, h), g = m.getContext("2d"); if (!g) return "none";
+    g.fillStyle = "#333"; g.fillRect(0, 0, w, h); draw(g);
+    var near = heights(w, h, m, 1.1, o.wrap), round = heights(w, h, m, 3.5, o.wrap), wide = heights(w, h, m, 9, o.wrap), cut = null;
+    if (o.cut) { var q = cv(w, h), z = q.getContext("2d"); z.fillStyle = "#000"; z.fillRect(0, 0, w, h); z.fillStyle = z.strokeStyle = "#fff"; o.cut(z); cut = heights(w, h, q, .7, o.wrap); }
+    var H = new Float32Array(w * h), k;
+    for (k = 0; k < H.length; k++) H[k] = near[k] * .55 + round[k] * .45;
+    var out = cv(w, h), x = out.getContext("2d"), im = x.createImageData(w, h), p = im.data, base = o.col || [176, 136, 70], dark = o.dark || 1;
+    function at_(i, j) { if (o.wrap) { i = (i + w) % w; j = (j + h) % h; } else { i = i < 0 ? 0 : i >= w ? w - 1 : i; j = j < 0 ? 0 : j >= h ? h - 1 : j; } return H[j * w + i]; }
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
+      k = j * w + i;
+      var nx = (at_(i - 1, j) - at_(i + 1, j)) * 4.2, ny = (at_(i, j - 1) - at_(i, j + 1)) * 4.2, l = Math.sqrt(nx * nx + ny * ny + 1);
+      nx /= l; ny /= l; var nz = 1 / l;
+      var lam = Math.max(0, -nx * -.52 + -ny * -.64 + nz * .57); lam = Math.max(0, nx * -.52 + ny * -.64 + nz * .57);
+      var spec = Math.pow(Math.max(0, nx * -.29 + ny * -.36 + nz * .886), 22);
+      var hollow = Math.max(0, Math.min(1, (wide[k] - H[k]) * 4.5 + (.34 - H[k]) * 1.2));
+      var pat = noise(i / 37, j / 37, o.wrap ? Math.round(w / 37) : 0, o.wrap ? Math.round(h / 37) : 0), grain = noise(i / 2.3, j / 2.3);
+      var tone = (.3 + .86 * lam + (grain - .5) * .13 - (pat - .5) * .22) * dark;
+      var a = cut ? 255 * (1 - cut[k]) : 255;
+      var edge = cut ? Math.max(0, Math.min(1, cut[k] * 2)) : 0;
+      var R = base[0] * tone + spec * 96, G = base[1] * tone + spec * 82, B = base[2] * tone + spec * 52;
+      // the hollows keep their brown tarnish: brass is only bright where hands and cloth reach
+      var tar = hollow * .82 + Math.max(0, pat - .62) * .7 + edge * .5;
+      p[k * 4] = R * (1 - tar) + 34 * tar; p[k * 4 + 1] = G * (1 - tar) + 27 * tar; p[k * 4 + 2] = B * (1 - tar) + 15 * tar; p[k * 4 + 3] = a;
+    }
+    x.putImageData(im, 0, 0); return "url(" + out.toDataURL() + ")";
+  }
+  function grey(v) { return "rgb(" + v + "," + v + "," + v + ")"; }
+  function dome(g, x, y, rx, ry, top, foot, turn) {
+    g.save(); g.translate(x, y); g.rotate(turn || 0); g.scale(rx, ry);
+    var f = g.createRadialGradient(0, 0, 0, 0, 0, 1); f.addColorStop(0, grey(top)); f.addColorStop(.7, grey(Math.round(top * .8 + foot * .2))); f.addColorStop(1, grey(foot));
+    g.fillStyle = f; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore();
+  }
+  function beads(g, x0, x1, y, rad) { for (var x = x0 + rad; x < x1; x += rad * 2 + 1) dome(g, x, y, rad, rad, 255, 70); }
+  function rosette(g, x, y, R, n) {
+    for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2; dome(g, x + Math.cos(a) * R * .56, y + Math.sin(a) * R * .56, R * .46, R * .24, 215, 60, a); }
+    dome(g, x, y, R * .34, R * .34, 255, 110); dome(g, x, y, R * .12, R * .12, 90, 200);
+  }
+  // an acanthus scroll: a tapering spiral with leaves breaking from its back
+  function scroll(g, x, y, R, dir, flip) {
+    var pts = [], i;
+    for (i = 0; i <= 60; i++) { var u = i / 60, a = Math.PI * .5 + u * Math.PI * 3.1, rr = R * (1 - u * .82); pts.push([x + dir * Math.cos(a) * rr, y + flip * Math.sin(a) * rr, (1 - u) * R * .2 + 2, a]); }
+    for (i = 4; i < 34; i += 6) { var p = pts[i], an = Math.atan2(p[1] - y, p[0] - x); dome(g, p[0] + Math.cos(an) * p[2], p[1] + Math.sin(an) * p[2], p[2] * 1.5, p[2] * .62, 205, 55, an + dir * flip * .75); }
+    pts.forEach(function (p) { dome(g, p[0], p[1], p[2] * .72, p[2] * .72, 232, 96); });
+    var q = pts[60]; dome(g, q[0], q[1], R * .14, R * .14, 255, 90);
+  }
+  function rail(g, y, w, th, x0) { var f = g.createLinearGradient(0, y, 0, y + th); f.addColorStop(0, grey(60)); f.addColorStop(.45, grey(245)); f.addColorStop(1, grey(50)); g.fillStyle = f; g.fillRect(x0 || 0, y, w, th); }
+
+  var M = {
+    crest: relief(740, 150, function (g) {
+      // the arched pediment: a moulded rim, a pair of scrolls on each shoulder, a plate in the middle
+      g.strokeStyle = grey(235); g.lineWidth = 9; g.beginPath(); g.moveTo(8, 150); g.lineTo(8, 96); g.bezierCurveTo(90, 92, 120, 30, 220, 30); g.bezierCurveTo(290, 30, 300, 6, 370, 6); g.bezierCurveTo(440, 6, 450, 30, 520, 30); g.bezierCurveTo(620, 30, 650, 92, 732, 96); g.lineTo(732, 150); g.stroke();
+      [[1, 86], [-1, 654]].forEach(function (s) { scroll(g, s[1], 108, 34, s[0], 1); scroll(g, s[1] + s[0] * 62, 84, 25, -s[0], 1); scroll(g, s[1] + s[0] * 58, 124, 17, s[0], -1); });
+      rosette(g, 370, 25, 17, 10);
+      g.fillStyle = grey(210); g.fillRect(176, 46, 388, 92); g.fillStyle = grey(20); g.fillRect(186, 55, 368, 74);
+      beads(g, 178, 562, 50, 3.4); beads(g, 178, 562, 134, 3.4);
+      rail(g, 141, 740, 9);
+    }, { cut: function (z) {
+      z.beginPath(); z.moveTo(0, 0); z.lineTo(740, 0); z.lineTo(740, 91); z.bezierCurveTo(650, 87, 620, 24, 520, 24); z.bezierCurveTo(450, 24, 440, 0, 370, 0); z.bezierCurveTo(300, 0, 290, 24, 220, 24); z.bezierCurveTo(120, 24, 90, 87, 0, 91); z.fill();
+    } }),
+    frieze: relief(148, 40, function (g) {
+      rail(g, 0, 148, 7); rail(g, 33, 148, 7); beads(g, 0, 148, 10.5, 2.6); beads(g, 0, 148, 29.5, 2.6);
+      rosette(g, 37, 20, 9, 8); scroll(g, 92, 20, 9, 1, 1); scroll(g, 130, 20, 9, -1, -1);
+    }, { wrap: true }),
+    pilaster: relief(34, 120, function (g) {
+      for (var i = 0; i < 3; i++) { var x = 7 + i * 7.5, f = g.createLinearGradient(x, 0, x + 6, 0); f.addColorStop(0, grey(30)); f.addColorStop(.55, grey(210)); f.addColorStop(1, grey(40)); g.fillStyle = f; g.fillRect(x, 24, 6, 96); }
+      rosette(g, 17, 12, 11, 8); g.fillStyle = grey(230); g.fillRect(0, 0, 3, 120); g.fillRect(31, 0, 3, 120);
+    }, { wrap: true }),
+    chased: relief(120, 120, function (g) {   // low chasing behind the keys, a diaper of small flowers
+      g.strokeStyle = grey(112); g.lineWidth = 3;
+      for (var i = -1; i <= 2; i++) { g.beginPath(); g.moveTo(i * 60, 0); g.lineTo(i * 60 + 120, 120); g.moveTo(i * 60 + 120, 0); g.lineTo(i * 60, 120); g.stroke(); }
+      [[0, 30], [120, 30], [60, 30], [30, 0], [30, 60], [30, 120], [90, 0], [90, 60], [90, 120], [0, 90], [60, 90], [120, 90]].forEach(function (p, i) { if (i % 2) dome(g, p[0], p[1], 5, 5, 150, 60); });
+      [[30, 30], [90, 90], [90, 30], [30, 90]].forEach(function (p) { rosette(g, p[0], p[1], 11, 6); });
+    }, { wrap: true, dark: .62 }),
+    grille: relief(64, 64, function (g) {
+      g.fillStyle = grey(190); g.fillRect(0, 0, 64, 64);
+      [[0, 0], [64, 0], [0, 64], [64, 64], [32, 32]].forEach(function (p) { rosette(g, p[0], p[1], 9, 4); });
+    }, { wrap: true, cut: function (z) {
+      [[32, 0], [32, 64], [0, 32], [64, 32]].forEach(function (p) { for (var i = 0; i < 4; i++) { var a = i * Math.PI / 2; z.beginPath(); z.arc(p[0] + Math.cos(a) * 6.5, p[1] + Math.sin(a) * 6.5, 6.6, 0, 7); z.fill(); } });
+    } }),
+    ring: relief(150, 150, function (g) {
+      g.fillStyle = grey(0); g.fillRect(0, 0, 150, 150);
+      dome(g, 75, 75, 73, 73, 140, 40);
+      g.strokeStyle = grey(235); g.lineWidth = 9; g.beginPath(); g.arc(75, 75, 66, 0, 7); g.stroke();
+      for (var i = 0; i < 40; i++) { var a = i / 40 * Math.PI * 2; dome(g, 75 + Math.cos(a) * 66, 75 + Math.sin(a) * 66, 3, 3, 255, 120); }
+      g.fillStyle = grey(30); g.beginPath(); g.arc(75, 75, 60, 0, 7); g.fill();
+    }, { cut: function (z) { z.beginPath(); z.rect(0, 0, 150, 150); z.arc(75, 75, 73, 0, 7, true); z.fill(); } }),
+    coin: relief(46, 46, function (g) {
+      g.fillStyle = grey(0); g.fillRect(0, 0, 46, 46); dome(g, 23, 23, 22, 22, 150, 90);
+      g.strokeStyle = grey(235); g.lineWidth = 3; g.beginPath(); g.arc(23, 23, 19.5, 0, 7); g.stroke(); rosette(g, 23, 23, 11, 8);
+    }, { col: [196, 150, 82], cut: function (z) { z.beginPath(); z.rect(0, 0, 46, 46); z.arc(23, 23, 22, 0, 7, true); z.fill(); } }),
+    plate: relief(300, 58, function (g) {   // the pull plate on the drawer front
+      g.fillStyle = grey(170); g.fillRect(40, 8, 220, 42); beads(g, 42, 258, 12, 2.6); beads(g, 42, 258, 46, 2.6);
+      g.fillStyle = grey(45); g.fillRect(100, 18, 100, 22);
+      scroll(g, 45, 30, 19, 1, 1); scroll(g, 255, 30, 19, -1, 1); rosette(g, 82, 29, 11, 8); rosette(g, 218, 29, 11, 8);
+    }, { cut: function (z) { z.fillRect(0, 0, 18, 58); z.fillRect(282, 0, 18, 58); } })
+  };
+  function paint(w, h, fn) {
+    var c = cv(w, h), x = c.getContext("2d"); if (!x) return "none";
+    var im = x.createImageData(w, h), p = im.data;
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) { var o = fn(i, j), k = (j * w + i) * 4; p[k] = o[0]; p[k + 1] = o[1]; p[k + 2] = o[2]; p[k + 3] = 255; }
+    x.putImageData(im, 0, 0); return "url(" + c.toDataURL() + ")";
+  }
+  M.wood = paint(640, 200, function (i, j) {
+    var warp = noise(i / 160, j / 50, 4, 4) * 24 + noise(i / 40, j / 20, 16, 10) * 5, y = j + warp;
+    var g = noise(i / 320, y / 3.2, 2, 0), h = noise(i / 80, y / 11, 8, 0), f = noise(i / 3.2, j / 1.6, 200, 125);
+    var v = .52 + g * .62 + h * .34 + (f - .5) * .16;
+    return [96 * v, 52 * v, 27 * v];
+  });
+  M.marble = paint(760, 90, function (i, j) {
+    var t1 = noise(i / 60, j / 30) * 1.6 + noise(i / 17, j / 9) * .5, v = Math.abs(Math.sin((i + j * 2.4) / 90 + t1 * 3.2));
+    var vein = Math.pow(1 - v, 9), cloud = noise(i / 110, j / 60), f = noise(i / 2, j / 2) - .5;
+    var b = 30 + cloud * 30 + f * 9;
+    return [b + vein * 140, b + 4 + vein * 134, b + 2 + vein * 118];
+  });
+  for (var key in M) root.style.setProperty("--wt-" + key, M[key]);
+
+  // ---- the machine ----
+  function tape(a, i) {
+    function line(x, side) {
+      if (!x) return "";
+      var cr = side === "cr";
+      return '<div class="wt-entry"><p class="wt-side">' + (cr ? "Cost" : "Received") + "</p><p>" + e(x.t) + '</p><p class="wt-who"><span>' + (cr ? "Borne by" : "To") + "</span><b>" + e(x.who) + "</b></p></div>";
+    }
+    return '<div class="wt-tape" data-i="' + i + '"><p class="wt-name" role="heading" aria-level="2">' + link(a.page) + "</p>" +
+      a.rows.map(function (w) { return line(w.dr, "dr") + line(w.cr, "cr"); }).join("") +
+      '<div class="wt-owed"><p class="wt-side">Still owed</p><p>' + e(a.owed) + "</p></div></div>";
+  }
+  function tray(a, i) {
+    var art = a.art || [];
+    return '<div class="wt-comps" data-i="' + i + '" style="--n:' + art.length + '">' + art.map(function (x) {
+      return '<figure class="wt-comp wt-' + (x.cls || "note") + '"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(x.file) + '?width=' + (x.width || 500) + '" alt="' + e(x.alt) + '" loading="lazy">' +
+        '<figcaption><a class="external-link" href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(x.file.replace(/ /g, "_")) + '" target="_blank" rel="noopener">' + e(x.cap) + "</a><span>" + e(x.credit) + "</span></figcaption></figure>";
+    }).join("") + "</div>";
+  }
+  root.className = "kpc kpc-field-work";
+  root.innerHTML = '<div class="wt-head"><p class="wt-up">' + link(d.up) + '</p></div><div class="wt-machine">' +
+    '<div class="wt-crest"><p class="wt-title" role="heading" aria-level="1">' + e(d.title) + "</p></div>" +
+    '<div class="wt-cab">' +
+      '<div class="wt-window"><div class="wt-glass">' + A.map(function (a, i) { return '<p class="wt-flag" data-i="' + i + '">' + link(a.page) + "</p>"; }).join("") + "</div></div>" +
+      '<div class="wt-frieze"></div>' +
+      '<div class="wt-bank" role="group" aria-label="' + e(d.title) + '">' + A.map(function (a, i) {
+        return '<button type="button" class="wt-key" data-i="' + i + '" aria-pressed="false"><span class="wt-stem"></span><span class="wt-cap"><span class="wt-face">' + e(a.page) + "</span></span></button>";
+      }).join("") + "</div>" +
+      '<div class="wt-grille"></div><div class="wt-frieze"></div>' +
+      '<button type="button" class="wt-crank" aria-label="Pull the crank: ring the sale and open the page"><span class="wt-hub"></span><span class="wt-arm"><span class="wt-knob"></span></span></button>' +
+    "</div>" +
+    '<div class="wt-side-col"><div class="wt-slot"></div><div class="wt-roll">' + A.map(tape).join("") + "</div></div>" +
+    '<div class="wt-base"><div class="wt-shelf"></div><div class="wt-well"><div class="wt-drawer"><div class="wt-tray">' + A.map(tray).join("") + '</div><div class="wt-front"><span class="wt-pull"></span></div></div></div><div class="wt-foot"></div></div>' +
+    '</div><p class="wt-lead">' + e(d.line) + " " + e(d.more) + "</p>";
+
+  var keys = root.querySelectorAll(".wt-key"), flags = root.querySelectorAll(".wt-flag"), tapes = root.querySelectorAll(".wt-tape"),
+      comps = root.querySelectorAll(".wt-comps"), drawer = root.querySelector(".wt-drawer"), trayBox = root.querySelector(".wt-tray"), crank = root.querySelector(".wt-arm"), turns = 0, timer;
+  function set(list, i) { list.forEach(function (x, k) { x.classList.toggle("wt-on", k === i); }); }
+  // ---- sound: each movement is heard when it happens (seconds from the press), and only after a press ----
+  var S = KPiece.sound;
+  function hit(at, o) { if (!S) return; o.at = at; S.hit(o); }
+  function ring() {
+    // a small struck bell: partials that do not fit a harmonic series, each dying at its own rate, the lowest two beating
+    [[1, .075, 1.9], [1.004, .045, 1.6], [2.32, .042, 1.15], [2.74, .03, .9], [4.18, .022, .55], [5.43, .016, .38], [8.9, .009, .2]].forEach(function (p) { hit(.37, { f: 1318 * p[0], gain: p[1], decay: p[2], attack: .002 }); });
+    hit(.37, { noise: 1, f: 6500, q: 1, gain: .07, decay: .014 });
+  }
+  function clatter() {
+    hit(0, { noise: 1, f: 2900, q: 2, gain: .2, decay: .024 });                 // the key leaves its catch
+    hit(.075, { noise: 1, f: 900, q: 3, gain: .22, decay: .045 }); hit(.075, { f: 165, to: 85, gain: .2, decay: .07 });   // and bottoms on its stem
+    hit(.02, { noise: 1, f: 520, to: 300, q: 1.4, gain: .09, decay: .17, attack: .03 });   // drawer home
+    hit(.17, { f: 110, to: 70, gain: .12, decay: .07 });
+    hit(.29, { noise: 1, f: 4300, q: 3, gain: .15, decay: .018 }); hit(.29, { f: 760, to: 420, type: "triangle", gain: .07, decay: .04 });   // the flag
+    ring();
+    hit(.27, { noise: 1, f: 330, to: 700, q: 1.1, gain: .12, decay: .34, attack: .09 });   // drawer running out
+    hit(.605, { f: 98, to: 55, gain: .27, decay: .14 }); hit(.605, { noise: 1, f: 1300, q: 1.5, gain: .14, decay: .05 });   // against its catch
+    [[.615, 4150], [.64, 5820], [.665, 4730], [.705, 6600], [.75, 5200]].forEach(function (c, n) { hit(c[0], { f: c[1], gain: .045 - n * .006, decay: .09 }); hit(c[0], { f: c[1] * 1.47, gain: .018, decay: .06 }); });   // the coins settle
+    for (var n = 0; n < 22; n++) hit(.16 + n * .9 / 22, { noise: 1, f: n % 2 ? 3600 : 5200, q: 2.5, gain: .055, decay: .012 });   // paper feed
+  }
+  function show(i) {
+    var was = at; at = i; var move = !t.calm && was !== i && drawer.animate;
+    set(keys, i); set(flags, i); set(tapes, i);
+    keys.forEach(function (k, n) { k.setAttribute("aria-pressed", n === i); });
+    clearTimeout(timer);
+    if (!move) { set(comps, i); return; }
+    var h = trayBox.offsetHeight;
+    // the drawer runs home, then out again with its own weight, and stops against its catch
+    drawer.animate([{ transform: "translateY(0)", easing: "cubic-bezier(.5,0,.9,.6)" }, { transform: "translateY(" + -h + "px)", offset: .24 }, { transform: "translateY(" + -h + "px)", offset: .36, easing: "cubic-bezier(.3,.1,.3,1)" },
+      { transform: "translateY(5px)", offset: .84 }, { transform: "translateY(-3px)", offset: .92 }, { transform: "translateY(0)" }], { duration: 720 });
+    timer = setTimeout(function () { set(comps, at); }, 200);
+    flags[i].animate([{ transform: "translateY(105%)" }, { transform: "translateY(105%)", offset: .3 }, { transform: "translateY(-9%)", offset: .7 }, { transform: "translateY(3%)", offset: .86 }, { transform: "translateY(0)" }], { duration: 420, easing: "ease-out" });
+    flags[was].animate([{ transform: "translateY(0)", visibility: "visible" }, { transform: "translateY(105%)", visibility: "visible" }], { duration: 110, easing: "ease-in" });
+    tapes[i].animate([{ clipPath: "inset(0 0 100% 0)", transform: "translateY(-26px)" }, { clipPath: "inset(0 0 0 0)", transform: "translateY(0)" }], { duration: 900, delay: 160, fill: "backwards", easing: "steps(22,end)" });
   }
   show(0);
+  function press(i) { if (i === at) return; if (S) { S.stop(); clatter(); } show(i); }
+  if (S && S.toggle) S.toggle(root.querySelector(".wt-up"));
+  // ---- the sale: the crank rings it up and the slip comes out to open its subject's page ----
+  var run = null, END = 3.9, OPEN = 4.4;
+  function span(x, a, b) { return Math.max(0, Math.min(1, (x - a) / (b - a))); }
+  function ease(u) { return u * u * (3 - 2 * u); }
+  function back(u) { u -= 1; return 1 + u * u * (2.4 * u + 1.4); }
+  function saleSounds() {
+    for (var n = 0; n < 11; n++) hit(n * .075, { noise: 1, f: 1900, q: 4, gain: .085, decay: .016 });
+    for (n = 0; n < N; n++) { hit(.03 + n * .028, { noise: 1, f: 850 + n * 60, q: 3, gain: .15, decay: .035 }); hit(.03 + n * .028, { f: 160, to: 90, gain: .1, decay: .05 }); }
+    for (n = 0; n < 9; n++) hit(.16 + n * .095, { noise: 1, f: 4300, q: 3, gain: .09, decay: .014 });
+    hit(.38, { noise: 1, f: 520, to: 300, q: 1.4, gain: .1, decay: .17, attack: .03 }); hit(.55, { f: 110, to: 70, gain: .14, decay: .07 });
+    [1.05, 1.23].forEach(function (at0, k) { [[1, .08, 2], [1.004, .05, 1.7], [2.32, .042, 1.2], [2.74, .03, .9], [4.18, .022, .55], [5.43, .016, .38]].forEach(function (p) { hit(at0, { f: 1318 * p[0], gain: p[1] * (k ? 1 : .7), decay: p[2] }); }); hit(at0, { noise: 1, f: 6500, q: 1, gain: .07, decay: .014 }); });
+    hit(1.08, { noise: 1, f: 330, to: 780, q: 1.1, gain: .15, decay: .3, attack: .06 }); hit(1.4, { f: 98, to: 55, gain: .3, decay: .15 });
+    for (n = 0; n < 24; n++) { var at1 = 1.45 + n * .045 + (n % 3) * .012; hit(at1, { f: 3900 + (n * 977) % 2900, gain: .035, decay: .08 }); hit(at1, { noise: 1, f: 5200, q: 5, gain: .03, decay: .012 }); }
+    for (n = 0; n < 26; n++) hit(1.3 + n * 1.15 / 26, { noise: 1, f: n % 2 ? 3600 : 5200, q: 2.5, gain: .06, decay: .012 });
+    hit(2.62, { noise: 1, f: 2400, to: 6200, q: .8, gain: .17, decay: .14, attack: .02 });
+    hit(2.8, { noise: 1, f: 700, to: 1800, q: .7, gain: .06, decay: .8, attack: .3 });
+  }
+  function prepare() {   // measured before the press is finished, so the first stroke comes at once
+    if (run) return;
+    var r = { drop: trayBox.offsetHeight, wide: trayBox.offsetWidth, i: at, coins: [], opened: false, raf: 0, timers: [] };
+    var tp = tapes[at], col = root.querySelector(".wt-roll"), view = root.closest(".markdown-preview-view"), B = root.getBoundingClientRect(), R = tp.getBoundingClientRect();
+    var V = view ? view.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+    var x0 = Math.max(0, V.left), x1 = Math.min(innerWidth, V.right), y0 = Math.max(0, V.top), y1 = Math.min(innerHeight, V.bottom);
+    r.from = { x: R.left - B.left, y: R.top - B.top, w: R.width };
+    r.k = Math.min(1.9, (y1 - y0) * .94 / R.height, (x1 - x0) * .94 / R.width);
+    r.to = { x: (x0 + x1) / 2 - B.left - R.width * r.k / 2, y: (y0 + y1) / 2 - B.top - R.height * r.k / 2 };
+    return r;
+  }
+  function frame(x) {
+    var i = run.i, tp = tapes[i];
+    crank.style.transform = "rotate(" + 720 * ease(span(x, 0, .95)) + "deg)";
+    keys.forEach(function (k, n) {
+      var down = x >= .02 + n * .028 && x < 1.05;
+      k.classList.toggle("wt-on", down || (n === i && x >= 1.05) || (n === i && x < .02 + n * .028));
+    });
+    // the flags run round behind the glass and stop on the one rung up
+    var f = x < .16 || x >= 1.05 ? i : (i + 1 + Math.floor((x - .16) / .095)) % N;
+    set(flags, f); flags[f].style.transform = "translateY(" + (x >= 1.05 ? (1 - back(span(x, 1.05, 1.3))) * 105 : x >= .16 ? ((x - .16) / .095 % 1) * -8 : 0) + "%)";
+    var out = x < 1.05 ? 1 - ease(span(x, .32, .55)) : back(span(x, 1.08, 1.42));
+    drawer.style.transform = "translateY(" + -run.drop * (1 - out) + "px)";
+    run.coins.forEach(function (c, n) {
+      var u = span(x, 1.45 + n * .045, 1.95 + n * .045), fall = u < .65 ? Math.pow(u / .65, 2) : 1 - Math.sin((u - .65) / .35 * Math.PI) * .09;
+      c.el.style.opacity = u ? 1 : 0;
+      c.el.style.transform = "translate(" + c.x + "px," + (-50 + (c.y + 50) * fall) + "px) rotate(" + c.a * u + "deg)";
+    });
+    // the slip: the old one draws back, the new one is printed fast, tears, and comes forward
+    var printed = x < .3 ? 1 - span(x, .05, .3) : Math.floor(span(x, 1.3, 2.5) * 30) / 30, torn = ease(span(x, 2.6, 2.75)), come = ease(span(x, 2.8, END));
+    tp.style.clipPath = x >= 2.5 ? "" : "inset(0 0 " + (100 - printed * 100) + "% 0)";
+    tp.style.visibility = come ? "hidden" : "";
+    tp.style.transform = torn && !come ? "translate(0," + 16 * torn + "px) rotate(" + 1.6 * torn + "deg)" : "";
+    var fl = run.flyer; fl.style.display = come ? "block" : "none";
+    if (come) fl.style.transform = "translate(" + (run.from.x + (run.to.x - run.from.x) * come) + "px," + (run.from.y + 16 + (run.to.y - run.from.y - 16) * come) + "px) scale(" + (1 + (run.k - 1) * come) + ") rotate(" + 1.6 * (1 - come) + "deg)";
+  }
+  function reset() {
+    var r = run; if (!r) return; run = null;
+    cancelAnimationFrame(r.raf); r.timers.forEach(clearTimeout); if (S && !r.opened) S.stop();
+    document.removeEventListener("keydown", esc, true);
+    r.coins.forEach(function (c) { c.el.remove(); }); r.flyer.remove();
+    crank.style.transform = drawer.style.transform = "";
+    flags.forEach(function (f) { f.style.transform = ""; }); tapes.forEach(function (x) { x.style.cssText = ""; });
+    root.classList.remove("wt-sale"); at = r.i; show(r.i);
+  }
+  function esc(ev) { if (ev.key === "Escape" && run) { ev.preventDefault(); ev.stopPropagation(); reset(); } }
+  function open() {   // the same road as any link on the page, so going back leads home again
+    var r = run; if (!r || r.opened) return;
+    if (!root.isConnected || !root.offsetWidth) { reset(); return; }
+    r.opened = true; tapes[r.i].querySelector(".wt-name a").click(); r.timers.push(setTimeout(reset, 450));
+  }
+  function begin(ready) {
+    var r = ready || prepare(), still = t.calm || matchMedia("(prefers-reduced-motion:reduce)").matches;
+    run = r; root.classList.add("wt-sale"); document.addEventListener("keydown", esc, true);
+    keys.forEach(function (k, n) { k.setAttribute("aria-pressed", n === r.i); });
+    set(comps, r.i);
+    var fl = tapes[r.i].cloneNode(true); fl.className = "wt-tape wt-on wt-flyer"; fl.setAttribute("aria-hidden", "true"); fl.style.width = r.from.w + "px"; fl.style.display = "none"; root.appendChild(fl); r.flyer = fl;
+    var floor = [].reduce.call(comps[r.i].querySelectorAll("figcaption"), function (m, f) { return Math.min(m, f.getBoundingClientRect().top - trayBox.getBoundingClientRect().top); }, r.drop - 14);
+    for (var n = 0; n < 24; n++) {
+      var c = document.createElement("span"); c.className = "wt-drop"; trayBox.appendChild(c);
+      var col = (n * 7) % 24; r.coins.push({ el: c, x: 14 + col / 23 * (r.wide - 74), y: floor - 40 - (n % 3) * 7, a: (n * 53) % 90 - 45 });
+    }
+    return still;
+  }
+  function start(ready) {
+    if (run) { open(); return; }   // a second pull opens at once
+    var still = begin(ready);
+    if (still) { frame(2.55); if (S) { ring(); } r0(); return; }
+    var mine = run, t0 = performance.now() - 16; if (S) { S.stop(); saleSounds(); } frame(.016);
+    (function tick() {
+      if (run !== mine) return;
+      if (!root.isConnected) { reset(); return; }
+      var x = (performance.now() - t0) / 1000; frame(Math.min(x, END));
+      if (x < END) mine.raf = requestAnimationFrame(tick);
+    })();
+    run.timers.push(setTimeout(function () { if (run === mine) { frame(END); open(); } }, OPEN * 1000));
+  }
+  function r0() { run.timers.push(setTimeout(open, 1400)); }
+  root.wtShow = function (x) { reset(); begin(); frame(x); };   // one instant of the sale, for pictures
+
+  var crankButton = root.querySelector(".wt-crank"), ready = null, pressed = 0;
+  crankButton.addEventListener("pointerenter", function () { ready = prepare(); });
+  crankButton.addEventListener("pointerdown", function (ev) { if (ev.button || ev.pointerType !== "mouse") return; pressed = Date.now(); ready = null; start(); });
   root.addEventListener("click", function (ev) {
     var a = ev.target.closest("a.internal-link");
     if (a && window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute("data-href"), "", ev.ctrlKey || ev.metaKey); return; }
-    var b = ev.target.closest("[data-go]"); if (!b) return;
-    var i = +b.dataset.go, inPage = !!b.closest(".wk-acc"), far = b.classList.contains("wk-turn") || root.clientWidth < 700;
-    go(i);
-    if (inPage) root.querySelector('.wk-open[data-go="' + i + '"]').focus({ preventScroll: true });
-    if (far) { var r = box.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .5) box.scrollIntoView({ block: "start", behavior: t.calm ? "auto" : "smooth" }); }
+    var b = ev.target.closest(".wt-key");
+    if (b) { if (run) reset(); press(+b.dataset.i); return; }
+    if (ev.target.closest(".wt-crank") && !(ev.detail && Date.now() - pressed < 1500)) start();
   });
   root.addEventListener("keydown", function (ev) {
-    var to = ev.key === "ArrowRight" ? at + 1 : ev.key === "ArrowLeft" ? at - 1 : -1;
-    if (to < 0 || to >= N) return;
-    ev.preventDefault(); var inPage = !!ev.target.closest(".wk-acc"); go(to); if (inPage) root.querySelector('.wk-open[data-go="' + to + '"]').focus({ preventScroll: true });
+    var step = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? 1 : ev.key === "ArrowLeft" || ev.key === "ArrowUp" ? -1 : 0;
+    if (!step || run || !ev.target.closest(".wt-key,.wt-crank")) return;
+    ev.preventDefault(); var i = (at + step + N) % N; press(i); keys[i].focus({ preventScroll: true });
   });
+  window.addEventListener("pagehide", reset); window.addEventListener("pageshow", reset);
   function widen() {
     var view = root.closest(".markdown-preview-view"), col = root.parentElement;
     if (!view || !col || !col.clientWidth) return;
@@ -2143,4 +2988,4 @@ KPiece.kinds.twocounts = function (root, d, t) {
   show(0);
 };
 
-for(const s of document.querySelectorAll('script.kpc-data')){const r=s.previousElementSibling,D=JSON.parse(s.textContent);KPiece(r,D);for(const a of r.querySelectorAll('a[data-href]')){const u=(D.ways||{})[a.dataset.href];if(u!=null){a.setAttribute('href',u||'./');a.removeAttribute('data-href')}}}
+for(const s of document.querySelectorAll('script.kpc-data')){const r=s.previousElementSibling,D=JSON.parse(s.textContent);KPiece(r,D);const way=()=>{for(const a of r.querySelectorAll('a[data-href]')){const u=(D.ways||{})[a.dataset.href];if(u!=null){a.setAttribute('href',u||'./');a.removeAttribute('data-href')}}};way();r.addEventListener('click',way,true);new MutationObserver(way).observe(r,{childList:true,subtree:true,attributes:true,attributeFilter:['data-href']})}
