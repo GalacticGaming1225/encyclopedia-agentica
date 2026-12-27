@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("pt",{"ptolemyworldmap":[663,1321],"ptolemy":[663,1321,3359],"ptrqs":[3108,4317],"ptsd":[3206,1,4612,94,264],"pts":[7675]});
+window.SEARCH_SHARD("pt",{"ptolemy":[663,1321,3359],"ptolemyworldmap":[663,1321],"ptrqs":[3108,4317],"ptsd":[3206,1,4612,94,264],"pts":[7675]});

@@ -39,7 +39,7 @@ function KPlate(root, data, opt) {
   var box = 'viewBox="0 0 ' + W + " " + H + '" xmlns="' + NS + '"';
   var back = regions.filter(function (r) { return r.behind; }), front = regions.filter(function (r) { return !r.behind; });
 
-  root.className = "kp";
+  root.className = "kp" + (data.image.tint || data.image.pale ? " kp-pale" : "");
   root.innerHTML =
     '<div class="kp-top">' + (data.seal ? '<img class="kp-seal" src="' + esc(data.seal.src) + '" alt="' + esc(data.seal.alt) + '">' : "") + '<div class="kp-head' + (data.seal ? " has-seal" : "") + '"><h1>' + esc(data.title) + "</h1><p>" + esc(data.line || "") + "</p></div>" +
     '<div class="kp-stage"><div class="kp-cam">' +
@@ -82,6 +82,8 @@ function KPlate(root, data, opt) {
   function camera() {
     var w = root.clientWidth, narrow = w < 700;
     root.classList.toggle("kp-narrow", narrow);
+    // a tall picture has its words beside it, following the reader down, so pointing never changes words out of sight
+    root.classList.toggle("kp-side", w >= 900 && H / W > 1);
     w = stage.clientWidth;
     var h = Math.round(w * H / W);
     stage.style.height = h + "px";
@@ -103,7 +105,7 @@ function KPlate(root, data, opt) {
   function room() {
     var t = document.createElement("div"), most = 0; t.className = "kp-rail"; t.style.cssText = "position:absolute;visibility:hidden;left:0;right:0;min-height:0"; root.appendChild(t);
     regions.forEach(function (r) { t.innerHTML = say(r); most = Math.max(most, t.offsetHeight); }); t.innerHTML = rest(); most = Math.max(most, t.offsetHeight); root.removeChild(t);
-    rail.style.minHeight = root.classList.contains("kp-narrow") ? "" : most + "px";
+    rail.style.minHeight = /kp-narrow|kp-side/.test(root.className) ? "" : most + "px";
   }
   function paint() {
     var n = lit || chosen, r = byN[n];
@@ -255,5 +257,34 @@ function KPiece(root, d) {
 }
 KPiece.kinds = {};
 
+/* results weighed between two accounts: what each account expected stands on its own side, and the verdict between them */
+KPiece.kinds.balance = function (root, d, t) {
+  function side(yes) { return '<span class="side ' + (yes ? "yes" : "no") + '">' + (yes ? "expects it" : "does not") + "</span>"; }
+  root.innerHTML = '<div class="kpc-h"><h3>' + t.esc(d.title) + "</h3><p>" + t.esc(d.line) + "</p></div>" + d.cases.map(function (c) {
+    return '<section><div class="head"><b class="a">' + t.esc(c.a) + "</b><i>" + t.esc(c.name) + '</i><b class="b">' + t.esc(c.b) + "</b></div>" + c.rows.map(function (r) {
+      var tilt = r.a === r.b ? 0 : r.a ? -1 : 1;
+      return '<div class="row' + (tilt ? "" : " level") + '">' + side(r.a) + '<div class="mid"><p class="seen">' + t.esc(r.seen) + "</p>" + '<p class="verdict">' + t.esc(r.verdict) + "</p></div>" + side(r.b) + "</div>"; }).join("") + "</section>";
+  }).join("") + '<p class="foot">' + t.esc(d.foot) + "</p>";
+};
+
+/* borne: a public loan priced two ways; the interest saved, less any fee, is the public claim. */
+KPiece.kinds.borne = function (root, d, t) {
+  var v = { private: d.private, public: d.public, fee: d.fee };
+  var R = [["private", "A private lender would charge", 3, 15], ["public", "The public loan charges", 0, 10], ["fee", "Guarantee fee paid", 0, 6]];
+  function money(x) { return "$" + x.toFixed(1) + " million"; }
+  root.innerHTML = '<div class="kpc-h"><h3>' + t.esc(d.title) + "</h3><p>" + t.esc(d.line) + '</p></div><div class="kpc-borne-b"><div class="kpc-borne-in">' +
+    R.map(function (r) { return "<label><span>" + r[1] + '</span><b data-k="' + r[0] + '"></b><input type="range" data-k="' + r[0] + '" min="' + r[2] + '" max="' + r[3] + '" step="0.5" value="' + v[r[0]] + '"></label>'; }).join("") +
+    '</div><div class="kpc-borne-out" aria-live="polite"><p class="kpc-borne-big"></p><p class="kpc-borne-sum"></p><div class="kpc-borne-bar"><i class="paid"></i><i class="fee"></i><i class="claim"></i></div>' +
+    '<ul><li class="paid">Paid as interest</li><li class="fee">Paid as fee</li><li class="claim">Saved: the public claim</li></ul></div></div><div class="kpc-borne-f"><p>' + t.esc(d.note) + "</p></div>";
+  function show() {
+    var saved = Math.max(0, v.private - v.public - v.fee), all = Math.max(v.private, v.public + v.fee);
+    R.forEach(function (r) { root.querySelector("b[data-k=" + r[0] + "]").textContent = v[r[0]] + "%"; });
+    root.querySelector(".kpc-borne-big").innerHTML = "<b>" + money(d.sum * saved / 100) + "</b> a year";
+    root.querySelector(".kpc-borne-sum").textContent = saved ? saved + " points on $" + d.sum + " million" : "No saving, so no claim on this measure";
+    [["paid", v.public], ["fee", v.fee], ["claim", saved]].forEach(function (p) { root.querySelector(".kpc-borne-bar ." + p[0]).style.width = (all ? p[1] / all * 100 : 0) + "%"; });
+  }
+  root.querySelectorAll("input").forEach(function (i) { i.addEventListener("input", function () { t.stop(); v[i.dataset.k] = +i.value; show(); }); });
+  show();
+};
 
 for(const s of document.querySelectorAll('script.kpc-data'))KPiece(s.previousElementSibling,JSON.parse(s.textContent));
