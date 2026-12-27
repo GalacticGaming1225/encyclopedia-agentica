@@ -311,6 +311,66 @@ KPiece.kinds.declared = function (root, d, t) {
     '<div class="kpc-declared-foot"><p>' + t.esc(d.note) + "</p></div>";
 };
 
+/* field-religion: a glossed page. One text in the middle, the subjects of the field as glosses around it.
+   A marked word and its gloss light each other on hover, focus or touch. Everything can be read without touching it. */
+KPiece.kinds['field-religion'] = function (root, d, t) {
+  var P = 'kpc-field-religion', e = t.esc;
+  function link(page, text) { return '<a class="internal-link" data-href="' + e(page) + '" href="' + e(page) + '">' + e(text || page) + '</a>'; }
+  // "{c|God}" in the text becomes the word with its reference letter before it
+  function marked(s) { return e(s).replace(/\{(\w)\|([^}]+)\}/g, function (x, k, w) {
+    var i = w.indexOf(' '), first = i < 0 ? w : w.slice(0, i), rest = i < 0 ? '' : w.slice(i);
+    return '<span class="' + P + '-lem" tabindex="0" role="button" data-k="' + k + '" aria-describedby="' + P + '-g' + k + '"><span class="' + P + '-nb"><sup aria-hidden="true">' + k + '</sup>' + first + '</span>' + rest + '</span>'; }); }
+  function gloss(g) { return '<div class="' + P + '-gl" id="' + P + '-g' + g.k + '" data-k="' + g.k + '"><p><span class="' + P + '-mk" aria-hidden="true">' + g.k + '</span><span class="' + P + '-rub">' + e(g.rub) + '.</span> ' + e(g.words) + ' <span class="' + P + '-to">' + link(g.page) + '</span></p></div>'; }
+  function col(name, keys) { return '<div class="' + P + '-' + name + '">' + keys.split('').map(function (k) { return gloss(d.glosses.filter(function (g) { return g.k === k; })[0]); }).join('') + '</div>'; }
+  root.className = 'kpc ' + P + (d.ground === 'vellum' ? ' ' + P + '-vellum' : '');
+  root.setAttribute('lang', 'en');
+  root.innerHTML = '<div class="' + P + '-run"><span>' + link(d.up) + '</span><span class="' + P + '-name" role="heading" aria-level="1">' + e(d.title) + '</span><span class="' + P + '-fol">' + e(d.folio) + '</span></div>' +
+    '<div class="' + P + '-sheet"><div class="' + P + '-text">' +
+      '<figure class="' + P + '-init"><img src="' + e(d.initial.src) + '" alt="' + e(d.initial.alt) + '"></figure>' +
+      '<p class="' + P + '-open"><span class="' + P + '-sr">R</span><span class="' + P + '-inc">' + e(d.incipit) + '</span> ' + marked(d.open) + '</p>' +
+      '<p class="' + P + '-lead">' + e(d.lead) + '</p><p class="' + P + '-thesis">' + marked(d.thesis) + '</p>' +
+      d.after.map(function (s) { return '<p class="' + P + '-after"><span class="' + P + '-pil" aria-hidden="true">¶</span>' + marked(s) + '</p>'; }).join('') +
+    '</div>' + col('left', d.left) + col('right', d.right) + col('foot', d.foot) + '</div>' +
+    '<div class="' + P + '-end"><p><span class="' + P + '-rub">' + e(d.below) + '</span> ' + d.sections.map(function (s) { return link(d.title + '#' + s, s); }).join('<span class="' + P + '-dot" aria-hidden="true"> · </span>') + '</p>' +
+    '<p class="' + P + '-credit">' + e(d.initial.credit) + ' <a class="external-link" href="' + e(d.initial.page) + '" target="_blank" rel="noopener">Source</a></p></div>';
+
+  var held = null, over = null, sheet = root.querySelector('.' + P + '-sheet');
+  function paint() {
+    var k = over || held;
+    root.classList.toggle(P + '-on', !!k);
+    root.querySelectorAll('[data-k]').forEach(function (x) { x.classList.toggle(P + '-lit', x.getAttribute('data-k') === k); });
+  }
+  root.querySelectorAll('[data-k]').forEach(function (x) {
+    var k = x.getAttribute('data-k'), lem = x.classList.contains(P + '-lem');
+    x.addEventListener('pointerenter', function (ev) { if (ev.pointerType !== 'touch') { over = k; paint(); } });
+    x.addEventListener('pointerleave', function () { over = null; paint(); });
+    x.addEventListener('focusin', function () { held = k; over = null; paint(); });
+    x.addEventListener('focusout', function (ev) { if (!x.contains(ev.relatedTarget)) { held = null; paint(); } });
+    if (!lem) return;
+    // Enter, Space or a touch on the word goes to its gloss
+    function go() { held = k; paint(); var g = root.querySelector('#' + P + '-g' + k); g.scrollIntoView({ block: 'nearest', behavior: t.calm ? 'auto' : 'smooth' }); return g; }
+    x.addEventListener('click', go);
+    x.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go().querySelector('a').focus({ preventScroll: true }); } });
+  });
+  root.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { held = over = null; paint(); if (document.activeElement) document.activeElement.blur(); } });
+  if (d.show) { held = d.show; paint(); }
+};
+
+/* premise: one fact held still while the value premise added to it is changed; the conclusion follows the premise. */
+KPiece.kinds.premise = function (root, d, t) {
+  root.innerHTML = '<div class="kpc-h"><h3>' + t.esc(d.title) + "</h3><p>" + t.esc(d.line) + '</p></div><div class="kpc-premise-tabs">' +
+    d.cases.map(function (c, i) { return '<button type="button" data-c="' + i + '">' + t.esc(c.tab) + "</button>"; }).join("") + "</div>" +
+    d.cases.map(function (c, i) { return '<div class="kpc-premise-case" data-c="' + i + '"><p class="fact"><i>Fact, which stays the same</i>' + t.esc(c.fact) + "</p>" +
+      c.rows.map(function (r, j) { return '<button type="button" class="row" data-r="' + j + '"><span><i>' + (j ? "Premise added" : "Nothing added") + "</i>" + t.esc(r[0]) + '</span><span class="then"><i>Conclusion</i>' + t.esc(r[1]) + "</span></button>"; }).join("") + "</div>"; }).join("") +
+    '<p class="kpc-premise-note">' + t.esc(d.note) + "</p>";
+  var tabs = [].slice.call(root.querySelectorAll(".kpc-premise-tabs button")), cs = [].slice.call(root.querySelectorAll(".kpc-premise-case"));
+  function show(n) { cs.forEach(function (c, i) { c.hidden = i !== n; }); tabs.forEach(function (b, i) { b.classList.toggle("on", i === n); b.setAttribute("aria-pressed", i === n); }); }
+  function pick(c, n) { [].forEach.call(c.querySelectorAll(".row"), function (b, i) { b.classList.toggle("on", i === n); b.setAttribute("aria-pressed", i === n); }); c.classList.add("picked"); }
+  tabs.forEach(function (b, i) { b.addEventListener("click", function () { t.stop(); show(i); }); });
+  cs.forEach(function (c) { [].forEach.call(c.querySelectorAll(".row"), function (b, i) { b.addEventListener("click", function () { t.stop(); pick(c, i); }); }); });
+  show(0);
+};
+
 /* four things a landlord might do; choosing one shows which of the four legal relations it touches */
 KPiece.kinds["tenancy-acts"] = function (root, d, t) {
   root.innerHTML = '<div class="kpc-h"><h3>' + t.esc(d.title) + "</h3><p>" + t.esc(d.line) + '</p></div><div class="two"><div class="acts">' + d.acts.map(function (a, i) {

@@ -315,6 +315,18 @@
 .kpc-declared .kpc-declared-foot{border-top:1px solid var(--k-rule);padding:12px 24px;font-size:15.5px;font-style:italic;color:var(--k-soft);line-height:1.5}
 @media (max-width:620px){.kpc-declared .kpc-declared-row{grid-template-columns:1fr;gap:4px}.kpc-declared .kpc-declared-later{padding:18px 24px}}
 
+.kpc-premise .kpc-premise-tabs{display:flex;flex-wrap:wrap;gap:22px;padding:0 24px;border-bottom:1px solid var(--k-rule)}
+.kpc-premise .kpc-premise-tabs button{background:none!important;border:0!important;border-bottom:2px solid transparent!important;color:var(--k-soft)!important;font-size:16px!important;padding:10px 0 9px!important;margin:0 0 -1px!important}
+.kpc-premise .kpc-premise-tabs button.on{color:var(--k-ink)!important;border-bottom-color:var(--k-brass)!important}
+.kpc-premise i{display:block;font-size:14px;color:#a89e8c;margin-bottom:3px}
+.kpc-premise .fact{padding:16px 24px;font-size:19px;line-height:1.45;border-bottom:1px solid var(--k-rule);background:#17110b}
+.kpc.kpc-premise button.row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 26px;width:100%!important;text-align:left!important;margin:0!important;padding:13px 24px 14px 21px!important;background:none!important;border:0!important;border-bottom:1px solid var(--k-rule)!important;border-left:3px solid transparent!important;color:var(--k-ink)!important;font-size:17px!important;line-height:1.45!important;transition:opacity .4s,background .4s}
+.kpc-premise .row .then{color:var(--k-brass)}
+.kpc-premise .picked .row{opacity:.34}
+.kpc.kpc-premise .picked .row.on{opacity:1;border-left-color:var(--k-brass)!important;background:#17110b!important}
+.kpc-premise .kpc-premise-note{padding:12px 24px;font-size:15.5px;font-style:italic;color:var(--k-soft);line-height:1.5}
+@media (max-width:600px){.kpc.kpc-premise button.row{grid-template-columns:minmax(0,1fr);gap:8px 0}}
+
 .kpc-tenancy-acts .two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 .kpc-tenancy-acts .acts{border-right:1px solid var(--k-rule);display:grid;grid-auto-rows:1fr}
 .kpc.kpc-tenancy-acts .acts button{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;width:100%;margin:0;padding:12px 20px;background:transparent!important;border:0!important;border-left:3px solid transparent!important;color:var(--k-ink)!important;text-align:left}

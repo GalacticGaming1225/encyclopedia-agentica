@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("ok",{"okishio":[1738,114,4940,248],"okapi":[1819],"oke":[5164],"oklahoma":[5650],"okulary":[6173],"oklahoma2":[8715]});
+window.SEARCH_SHARD("ok",{"okishio":[1738,114,4940,248],"okapi":[1819],"oke":[5164],"oklahoma":[5650],"okulary":[6173],"oklahoma2":[8713]});
