@@ -311,6 +311,65 @@ KPiece.kinds.declared = function (root, d, t) {
     '<div class="kpc-declared-foot"><p>' + t.esc(d.note) + "</p></div>";
 };
 
+/* field-body: a quilt of nine blocks, one for each subject, cut from photographs of nine historic quilts.
+   Turning a block shows its back: muslin, the subject's sentences, and the seams that join it to its neighbours. */
+KPiece.kinds['field-body'] = function (root, d, t) {
+  var P = 'fbq', e = t.esc;
+  function link(page, text, cls) { return '<a class="internal-link ' + (cls || '') + '" data-href="' + e(page) + '" href="' + e(page) + '">' + e(text || page) + '</a>'; }
+  function cut(b) { var c = b.cloth; return "background-image:url('" + e(c.src) + "');background-size:" + c.zoom + '%;background-position:' + c.x + '% ' + c.y + '%'; }
+  var tilt = [-1.2, .8, -.5, .9, -.6, 1.1, .6, -1, .7];
+  root.className = 'kpc kpc-field-body';
+  root.innerHTML = '<div class="' + P + '-top"><p>' + link(d.up) + '</p><div class="' + P + '-title" role="heading" aria-level="1">' + e(d.title) + '</div><p class="' + P + '-rule">' + e(d.rule) + '</p><p class="' + P + '-hint">' + e(d.hint) + '</p></div>' +
+    '<div class="' + P + '-bed"><div class="' + P + '-quilt">' + d.blocks.map(function (b, i) {
+      return '<div class="' + P + '-block" style="--tilt:' + tilt[i] + 'deg"><button type="button" class="' + P + '-cloth" data-turn="' + i + '" style="' + cut(b) + '" aria-label="' + e(d.turn + ': ' + b.page) + '"></button>' + link(b.page, b.page, P + '-label') + '</div>';
+    }).join('') + '</div><div class="' + P + '-back" hidden></div></div>' +
+    '<div class="' + P + '-credits"><p>' + e(d.credit) + '</p><ul>' + d.blocks.map(function (b) { return '<li><a class="external-link" href="' + e(b.cloth.page) + '" target="_blank" rel="noopener">' + e(b.cloth.credit) + '</a></li>'; }).join('') + '</ul></div>';
+  var quilt = root.querySelector('.' + P + '-quilt'), back = root.querySelector('.' + P + '-back'), at = null;
+  function side(a, b) { return b === a - 3 ? 'top' : b === a + 3 ? 'bottom' : b === a - 1 ? 'left' : 'right'; }
+  function show(i, quiet) {
+    var from = at; at = i;
+    if (i == null) {
+      back.hidden = true; quilt.hidden = false;
+      if (!quiet && from != null) quilt.querySelector('[data-turn="' + from + '"]').focus({ preventScroll: true });
+      return;
+    }
+    var b = d.blocks[i], seams = {};
+    // the neighbours that are really there, joined with words where the pages give them
+    [i - 3, i - 1, i + 1, i + 3].forEach(function (n) {
+      if (n < 0 || n > 8 || (Math.abs(n - i) === 1 && Math.floor(n / 3) !== Math.floor(i / 3))) return;
+      var s = d.seams.filter(function (x) { return (x.a === i && x.b === n) || (x.b === i && x.a === n); })[0], o = d.blocks[n];
+      seams[side(i, n)] = '<div class="' + P + '-seam ' + P + '-s' + side(i, n) + '"><button type="button" class="' + P + '-swatch" data-turn="' + n + '" style="background-image:url(\'' + e(o.cloth.src) + '\');background-position:' + o.cloth.x + '% ' + o.cloth.y + '%" aria-label="' + e(d.turn + ': ' + o.page) + '"></button><div><p class="' + P + '-to">' + link(o.page) + '</p>' + (s ? '<p>' + e(s.words) + '</p>' : '') + '</div></div>';
+    });
+    back.innerHTML = '<div class="' + P + '-muslin">' + (seams.top || '') + (seams.left || '') +
+      '<div class="' + P + '-mid"><div class="' + P + '-name" role="heading" aria-level="2">' + link(b.page) + '</div>' + b.words.map(function (w) { return '<p>' + e(w) + '</p>'; }).join('') + '<button type="button" class="' + P + '-turn">' + e(d.back) + '</button></div>' +
+      (seams.right || '') + (seams.bottom || '') + '</div>';
+    back.className = P + '-back' + (seams.left ? ' ' + P + '-hl' : '') + (seams.right ? ' ' + P + '-hr' : '');
+    quilt.hidden = true; back.hidden = false;
+    if (!t.calm && !quiet) { back.classList.add(P + '-turning'); }
+    if (!quiet) back.querySelector('.' + P + '-turn').focus({ preventScroll: true });
+  }
+  root.addEventListener('click', function (ev) {
+    var a = ev.target.closest('a.internal-link'), b = ev.target.closest('[data-turn]');
+    if (a) { if (window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute('data-href'), '', ev.ctrlKey || ev.metaKey); } }
+    else if (b) show(+b.getAttribute('data-turn'));
+    else if (ev.target.closest('.' + P + '-turn')) show(null);
+  });
+  root.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && at != null) { ev.preventDefault(); ev.stopPropagation(); show(null); } });
+  // wider than the reading column: up to 960, centred on the pane
+  function widen() {
+    var view = root.closest('.markdown-preview-view'), col = root.parentElement;
+    if (!view || !col || !col.clientWidth) return;
+    var w = Math.floor(Math.max(col.clientWidth, Math.min(960, view.clientWidth - 24)));
+    root.style.width = w + 'px'; root.style.maxWidth = 'none';
+    root.style.marginLeft = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left) + 'px';
+  }
+  var watched = false;
+  function fit() { widen(); var view = root.closest('.markdown-preview-view'); if (view && !watched && window.ResizeObserver) { watched = true; new ResizeObserver(fit).observe(view); } }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(root);
+  fit();
+  if (d.show != null) show(d.show, true);
+};
+
 /* the chain of why: one bare demand, and under each "Why?" the ground beneath it, down through the twelve subjects
    to what is taken as given. Every step stays standing, so the finished chain reads as one argument. */
 KPiece.kinds["field-ethics"] = function (root, d, t) {
@@ -584,6 +643,92 @@ KPiece.kinds["field-knowledge"] = function (root, d, t) {
   show(false);
 };
 
+/* field-law: a bound volume lying open, a leather thumb tab for each title. A tab turns to its two facing pages.
+   Every page is in the book from the start, so each side is as tall as its longest page and nothing jumps. */
+KPiece.kinds["field-law"] = function (root, d, t) {
+  var P = "lw", e = t.esc, T = d.titles, N = T.length, at = 0, leaf = null, settle = null;
+  var ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+  function link(page, words) { return '<a class="internal-link" href="' + e(page) + '" data-href="' + e(page) + '">' + e(words || page) + "</a>"; }
+  var sec = 0, first = [];
+  function run(a, b, c) { return '<div class="lw-run"><span>' + a + "</span><span>" + b + "</span><span>" + c + "</span></div>"; }
+  function turn(to, words, cls) { return '<button type="button" class="lw-turn ' + cls + '" data-go="' + to + '">' + words + "</button>"; }
+  // one page of a title: its sections, then the authorities they cite at the foot
+  function page(i, side) {
+    var x = T[i - 1], list = side ? x.right : x.left, before = side ? x.left.reduce(function (n, s) { return n + s.n.length; }, 0) : 0, mark = before, notes = [];
+    var body = list.map(function (s) {
+      var sups = s.n.map(function (k) { notes.push(x.notes[k]); return "<sup>" + (++mark) + "</sup>"; }).join("<sup>,</sup>");
+      return '<div class="lw-sec"><p class="lw-catch">' + e(s.c) + '</p><p class="lw-t"><b>§ ' + (++sec) + ".</b> " + e(s.t) + sups + "</p></div>";
+    }).join("");
+    var no = i * 2 + side, head = side ? run("", "Title " + ROMAN[i - 1] + " · " + e(x.page), no) : run(no, e(d.title), "");
+    var top = side ? "" : '<div class="lw-head"><span>Title ' + ROMAN[i - 1] + '</span><p role="heading" aria-level="2">' + link(x.page) + "</p></div>";
+    var foot = notes.length ? '<ol class="lw-notes">' + notes.map(function (n, k) { return '<li><sup>' + (before + k + 1) + "</sup> " + link(n.page) + (n.page.indexOf(n.words) < 0 ? ", " + e(n.words) : "") + ".</li>"; }).join("") + "</ol>" : "";
+    return top + body + '<div class="lw-foot">' + foot + "</div>" + (side ? (i < N ? turn(i + 1, "Title " + ROMAN[i] + " →", "lw-on") : turn(0, "The titles →", "lw-on")) : turn(i - 1, i > 1 ? "← Title " + ROMAN[i - 2] : "← The titles", "lw-back")) + head;
+  }
+  var left = [], right = [];
+  left[0] = '<div class="lw-title"><p class="lw-small">' + link(d.up) + '</p><p class="lw-name" role="heading" aria-level="1">' + e(d.title) + '</p><i></i>' +
+    d.lead.map(function (s) { return "<p>" + e(s) + "</p>"; }).join("") + "</div>";
+  right[0] = run("", "Table of titles", "") + '<ol class="lw-toc">' + T.map(function (x, i) {
+    return "<li><span>" + ROMAN[i] + "</span>" + link(x.page) + '<button type="button" data-go="' + (i + 1) + '" aria-label="Turn to ' + e(x.page) + '">' + (i * 2 + 2) + "</button></li>"; }).join("") + "</ol>" +
+    turn(1, "Title I →", "lw-on");
+  for (var i = 1; i <= N; i++) { first[i] = sec + 1; left[i] = page(i, 0); right[i] = page(i, 1); }
+  function side(list, cls) { return '<div class="lw-side ' + cls + '">' + list.map(function (h, i) { return '<div class="lw-pg" data-s="' + i + '">' + h + "</div>"; }).join("") + "</div>"; }
+  root.className = "kpc kpc-field-law";
+  root.setAttribute("lang", "en");
+  root.innerHTML = '<div class="lw-wrap"><div class="lw-board"><div class="lw-edge lw-el" aria-hidden="true"></div><div class="lw-spread">' + side(left, "lw-v") + side(right, "lw-r") +
+    '</div><div class="lw-edge lw-er" aria-hidden="true"></div></div><nav class="lw-index" aria-label="Titles">' + T.map(function (x, i) {
+      return '<button type="button" class="lw-tab" data-go="' + (i + 1) + '"><i>' + ROMAN[i] + "</i><span>" + e(x.page) + "</span></button>"; }).join("") +
+    '<button type="button" class="lw-all" data-go="0">Table of titles</button></nav></div>';
+
+  var board = root.querySelector(".lw-board"), spread = root.querySelector(".lw-spread"), V = root.querySelectorAll(".lw-v>.lw-pg"), Rr = root.querySelectorAll(".lw-r>.lw-pg");
+  function show(list, i) { list.forEach(function (p, k) { p.classList.toggle("lw-cur", k === i); }); }
+  function mark(i) {
+    // the leaves already turned lie to the left, those still to come to the right
+    board.style.setProperty("--l", (4 + i * 2) + "px"); board.style.setProperty("--r", (4 + (N - i) * 2) + "px");
+    root.querySelectorAll(".lw-tab,.lw-all").forEach(function (b) { var on = +b.dataset.go === i; b.classList.toggle("lw-cur", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  }
+  function land() { if (leaf) { leaf.remove(); leaf = null; } if (settle) { var f = settle; settle = null; f(); } }
+  function go(i) {
+    if (i === at || i < 0 || i > N) return;
+    land();
+    var from = at, on = i > from; at = i; mark(i);
+    if (t.calm || !spread.animate || spread.clientWidth < 700) { show(V, i); show(Rr, i); return; }
+    // one leaf lifts from one side and comes down on the other: its face is the page left behind, its back the page arrived at
+    function face(node, cls) { var c = node.cloneNode(true); c.className = "lw-pg lw-cur"; var f = document.createElement("div"); f.className = "lw-face " + cls; f.appendChild(c); return f; }
+    leaf = document.createElement("div"); leaf.className = "lw-leaf " + (on ? "lw-fwd" : "lw-bwd"); leaf.setAttribute("aria-hidden", "true"); leaf.setAttribute("inert", "");
+    var a = face((on ? Rr : V)[from], on ? "lw-r" : "lw-v"), b = face((on ? V : Rr)[i], (on ? "lw-v" : "lw-r") + " lw-under");
+    leaf.appendChild(a); leaf.appendChild(b); spread.appendChild(leaf);
+    if (on) show(Rr, i); else show(V, i);
+    settle = function () { show(V, i); show(Rr, i); };
+    var deg = on ? -180 : 180, me = leaf;
+    leaf.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(" + deg * .12 + "deg)", offset: .24 }, { transform: "rotateY(" + deg * .72 + "deg)", offset: .64 }, { transform: "rotateY(" + deg + "deg)" }],
+      { duration: 1050, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" }).onfinish = function () { if (leaf === me) land(); };
+  }
+  show(V, 0); show(Rr, 0); mark(0);
+  root.addEventListener("click", function (ev) {
+    var a = ev.target.closest("a.internal-link");
+    if (a && window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute("data-href"), "", ev.ctrlKey || ev.metaKey); return; }
+    var b = ev.target.closest("[data-go]"); if (!b) return;
+    var i = +b.dataset.go, inPage = !!b.closest(".lw-pg");
+    go(i);
+    // a button on a page goes with the page: keep the keyboard on the matching tab, and on a narrow screen bring the page up
+    if (inPage) root.querySelector('.lw-index [data-go="' + i + '"]').focus({ preventScroll: true });
+    if (spread.clientWidth < 700) board.scrollIntoView({ block: "start", behavior: t.calm ? "auto" : "smooth" });
+  });
+  root.addEventListener("keydown", function (ev) {
+    var to = ev.key === "ArrowRight" || ev.key === "PageDown" ? at + 1 : ev.key === "ArrowLeft" || ev.key === "PageUp" ? at - 1 : null;
+    if (to === null || to < 0 || to > N) return;
+    ev.preventDefault(); var inPage = !!ev.target.closest(".lw-pg"); go(to); if (inPage) root.querySelector('.lw-index [data-go="' + to + '"]').focus({ preventScroll: true });
+  });
+  // the open book is wider than a narrow reading column: take the width of the pane, up to 1140
+  function widen() {
+    var view = root.closest(".markdown-preview-view"), col = root.parentElement;
+    if (!view || !col || !col.clientWidth) return;
+    var w = Math.floor(Math.max(col.clientWidth, Math.min(1140, view.clientWidth - 24)));
+    root.style.width = w + "px"; root.style.maxWidth = "none"; root.style.marginLeft = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left) + "px";
+  }
+  if (window.ResizeObserver) { var watched = false, fit = function () { widen(); var v = root.closest(".markdown-preview-view"); if (v && !watched) { watched = true; new ResizeObserver(fit).observe(v); } }; new ResizeObserver(fit).observe(root); fit(); }
+};
+
 /* attention: one subject stands near and sharp with its sentences; the other nine ring it at different depths, smaller,
    paler and narrower the farther they are. When attention moves, the whole field rearranges. */
 KPiece.kinds["field-mind"] = function (root, d, t) {
@@ -744,6 +889,93 @@ KPiece.kinds["field-own"] = function (root, d, t) {
   }
   if (window.ResizeObserver) new ResizeObserver(widen).observe(root.parentElement);
   widen();
+};
+
+/* field-person: one statement about a person that grows with a life. A long wooden rule runs from birth to death;
+   the cursor on it decides which sentences stand in the statement above it. All words and stages come from the data. */
+KPiece.kinds['field-person'] = function (root, d, t) {
+  var P = 'fpn', e = t.esc, N = d.stages.length, now = d.show == null ? d.start : d.show;
+  function link(page, text) { return '<a class="internal-link" data-href="' + e(page) + '" href="' + e(page) + '">' + e(text || page) + '</a>'; }
+  root.className = 'kpc kpc-field-person';
+  // the pebble of the leather the statement is pressed into
+  var h = document.createElement('canvas'); h.width = h.height = 300;
+  var y_ = h.getContext('2d'), q = 7; function rr() { return (q = q * 16807 % 2147483647) / 2147483647; }
+  if (y_) {
+    for (var m = 0; m < 2600; m++) { var px = rr() * 300, py = rr() * 300, pr = 1 + rr() * 3.4; y_.fillStyle = 'rgba(0,0,0,' + (.1 + rr() * .24) + ')'; y_.beginPath(); y_.ellipse(px, py, pr, pr * .7, rr() * 3, 0, 7); y_.fill(); y_.fillStyle = 'rgba(255,200,150,' + (.02 + rr() * .05) + ')'; y_.beginPath(); y_.ellipse(px - .8, py - .9, pr * .7, pr * .45, rr() * 3, 0, 7); y_.fill(); }
+    root.style.setProperty('--hide', 'url(' + h.toDataURL() + ')');
+  }
+  function words(s) { return e(s).split(' ').map(function (w, i) { return '<b style="--n:' + i + '">' + w + '</b>'; }).join(' '); }
+  // the grain of the rule, drawn once, the same every time
+  var c = document.createElement('canvas'); c.width = 900; c.height = 150;
+  var x = c.getContext('2d'), s = 11; function r() { return (s = s * 16807 % 2147483647) / 2147483647; }
+  if (x) {
+    for (var i = 0; i < 230; i++) { var y = r() * 150, a = r() * 900, l = 120 + r() * 600; x.strokeStyle = r() < .7 ? 'rgba(38,18,6,' + (.1 + r() * .35) + ')' : 'rgba(255,214,160,' + (.04 + r() * .1) + ')'; x.lineWidth = .4 + r() * 1.6; x.beginPath(); a -= l / 2; x.moveTo(a, y); x.bezierCurveTo(a + l * .33, y + r() * 8 - 4, a + l * .66, y + r() * 8 - 4, a + l, y + r() * 5 - 2.5); x.stroke(); }
+    for (var j = 0; j < 90; j++) { x.strokeStyle = 'rgba(20,10,4,' + r() * .5 + ')'; x.lineWidth = .7; var u = r() * 900, v = r() * 150; x.beginPath(); x.moveTo(u, v); x.lineTo(u + r() * 16 - 8, v + r() * 6 - 3); x.stroke(); }
+    root.style.setProperty('--grain', 'url(' + c.toDataURL() + ')');
+  }
+  root.innerHTML = '<div class="' + P + '-top"><span>' + link(d.up) + '</span><span class="' + P + '-title" role="heading" aria-level="1">' + e(d.title) + '</span></div>' +
+    '<div class="' + P + '-say" aria-live="polite"><p>' + d.lines.map(function (l, i) { return '<span data-i="' + i + '">' + words(l.words) + ' </span>'; }).join('') + '</p></div>' +
+    '<div class="' + P + '-foot"><p class="' + P + '-at"></p>' +
+    '<div class="' + P + '-rule" tabindex="0" role="slider" aria-label="' + e(d.rule) + '" aria-valuemin="1" aria-valuemax="' + N + '">' +
+      '<div class="' + P + '-wood"><i class="' + P + '-ticks"></i><div class="' + P + '-burn" aria-hidden="true">' + d.stages.map(function (n) { return '<span>' + e(n) + '</span>'; }).join('') + '</div></div>' +
+      '<div class="' + P + '-cursor" aria-hidden="true"><i></i></div></div></div>' +
+    '<div class="' + P + '-names">' + d.stages.map(function (n, i) {
+      return '<div data-s="' + i + '"><button type="button">' + e(n) + '</button>' + d.enter[i].map(function (p) { return link(p); }).join('') + '</div>'; }).join('') + '</div>' +
+    '<div class="' + P + '-band"><div class="' + P + '-strap"><span>' + e(d.band) + '</span></div><div class="' + P + '-holds">' + d.hold.map(function (p) { return link(p); }).join('') + '</div>' +
+    '<p class="' + P + '-held">' + d.held.map(function (l) { return '<span>' + e(l.words) + ' </span>'; }).join('') + '</p></div>';
+  var rule = root.querySelector('.' + P + '-rule'), say = root.querySelector('.' + P + '-say'), spans = say.querySelectorAll('span'), held_ = root.querySelectorAll('.fpn-held span'), cur = root.querySelector('.' + P + '-cursor'), at = root.querySelector('.' + P + '-at');
+  function set(n, moving) {
+    root.classList.toggle(P + '-end', n === N - 1);
+    d.lines.forEach(function (l, i) {
+      var on = l.at <= n && !(l.until != null && n >= l.until), el = spans[i];
+      el.className = !on ? P + '-off' : l.at === n ? P + '-new' : '';
+      if (on && moving && l.at === n && !t.calm) { void el.offsetWidth; el.classList.add(P + '-in'); }
+    });
+    d.held.forEach(function (l, i) { held_[i].className = l.lost != null && n >= l.lost ? P + '-pale' : ''; });
+  }
+  function go(n, moving) {
+    now = Math.max(0, Math.min(N - 1, n)); set(now, moving);
+    cur.style.left = (now + .5) / N * 100 + '%'; at.textContent = d.stages[now];
+    rule.setAttribute('aria-valuenow', now + 1); rule.setAttribute('aria-valuetext', d.stages[now]);
+    root.querySelectorAll('[data-s]').forEach(function (g) { var i = +g.getAttribute('data-s'); g.className = i === now ? P + '-now' : i < now ? '' : P + '-later'; });
+  }
+  function move(n) { if (n !== now && n >= 0 && n < N) go(n, true); }
+  function from(ev) { var b = rule.getBoundingClientRect(); move(Math.max(0, Math.min(N - 1, Math.floor((ev.clientX - b.left) / b.width * N)))); }
+  var held = false;
+  rule.addEventListener('pointerdown', function (ev) { held = true; try { rule.setPointerCapture(ev.pointerId); } catch (z) {} from(ev); });
+  rule.addEventListener('pointermove', function (ev) { if (held) from(ev); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (k) { rule.addEventListener(k, function () { held = false; }); });
+  rule.addEventListener('keydown', function (ev) {
+    var k = ev.key, n = k === 'ArrowRight' || k === 'ArrowUp' ? now + 1 : k === 'ArrowLeft' || k === 'ArrowDown' ? now - 1 : k === 'Home' ? 0 : k === 'End' ? N - 1 : null;
+    if (n != null) { ev.preventDefault(); ev.stopPropagation(); move(n); }
+  });
+  root.addEventListener('click', function (ev) {
+    var a = ev.target.closest('a.internal-link'), b = ev.target.closest('button');
+    if (a && window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute('data-href'), '', ev.ctrlKey || ev.metaKey); }
+    else if (b) move(+b.parentNode.getAttribute('data-s'));
+  });
+  // the statement keeps the height of its longest state, so the rule never moves under the hand
+  function measure() {
+    say.style.minHeight = ''; var h = 0;
+    for (var i = 0; i < N; i++) { set(i); h = Math.max(h, say.offsetHeight); }
+    set(now); if (h) say.style.minHeight = h + 'px';
+  }
+  // wider than the reading column: it takes the width of the pane, up to 1100, and stays centred
+  function widen() {
+    var view = root.closest('.markdown-preview-view'), col = root.parentElement;
+    if (!view || !col || !col.clientWidth) return;
+    var w = Math.floor(Math.max(col.clientWidth, Math.min(1100, view.clientWidth - 24)));
+    root.style.width = w + 'px'; root.style.maxWidth = 'none';
+    root.style.marginLeft = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left) + 'px';
+  }
+  var seen = 0, watched = false;
+  function fit() {
+    widen(); var w = Math.round(root.clientWidth); if (w && w !== seen) { seen = w; measure(); }
+    var view = root.closest('.markdown-preview-view');
+    if (view && !watched && window.ResizeObserver) { watched = true; new ResizeObserver(fit).observe(view); }
+  }
+  go(now); if (window.ResizeObserver) new ResizeObserver(fit).observe(root); fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { seen = 0; fit(); });
 };
 
 /* the posted bills: a wall of letterpress notices, one for each main subject of the field, set the way a job printer set them.
@@ -922,6 +1154,110 @@ KPiece.kinds['field-religion'] = function (root, d, t) {
   if (d.show) { held = d.show; paint(); }
 };
 
+/* field-society: an old radio. The subjects of the field are the stations on its glass dial. The needle, the knob,
+   the arrow keys and the names all tune it; between stations the neighbours' words are heard over one another. */
+KPiece.kinds['field-society'] = function (root, d, t) {
+  var P = 'fso', e = t.esc, S = d.stations, N = S.length, pos = d.show == null ? 0 : d.show, raf = 0;
+  function link(page, text) { return '<a class="internal-link" data-href="' + e(page) + '" href="' + e(page) + '">' + e(text || page) + '</a>'; }
+  root.className = 'kpc kpc-field-society';
+  // the figure of the walnut, drawn once, the same every time
+  var c = document.createElement('canvas'); c.width = 1000; c.height = 700;
+  var x = c.getContext('2d'), s = 23; function r() { return (s = s * 16807 % 2147483647) / 2147483647; }
+  if (x) {
+    for (var i = 0; i < 520; i++) {
+      var y = r() * 760 - 30, a = 10 + r() * 26, f = .004 + r() * .004, ph = r() * .8;
+      x.strokeStyle = r() < .68 ? 'rgba(14,6,2,' + (.08 + r() * .3) + ')' : 'rgba(198,128,72,' + (.03 + r() * .1) + ')'; x.lineWidth = .5 + r() * (r() < .1 ? 9 : 2);
+      x.beginPath(); var from = r() * 500 - 100, len = 300 + r() * 900;
+      for (var u = from; u < from + len; u += 16) x.lineTo(u, y + Math.sin(u * f + ph + y * .012) * a * .7 + Math.sin(u * .019 + y * .05) * 3);
+      x.stroke();
+    }
+    root.style.setProperty('--walnut', 'url(' + c.toDataURL() + ')');
+  }
+  function x_(i) { return 12.5 + i * 75 / (N - 1); }
+  root.innerHTML = '<div class="' + P + '-top"><p>' + link(d.up) + '</p><div class="' + P + '-title" role="heading" aria-level="1">' + e(d.title) + '</div><p class="' + P + '-rule">' + e(d.rule) + '</p></div>' +
+    '<div class="' + P + '-case">' +
+      '<div class="' + P + '-bezel"><div class="' + P + '-glass"><div class="' + P + '-scale" aria-hidden="true"></div>' +
+        S.map(function (st, i) { return '<button type="button" class="' + P + '-name" data-i="' + i + '" style="--x:' + x_(i).toFixed(2) + '%;--row:' + (i % 4) + '"><span>' + e(st.page) + '</span></button>'; }).join('') +
+        '<div class="' + P + '-needle" aria-hidden="true"></div></div></div>' +
+      '<div class="' + P + '-cloth"><div class="' + P + '-air">' + S.map(function (st) {
+        return '<div class="' + P + '-st"><div class="' + P + '-head">' + link(st.page) + '</div>' + st.words.map(function (w) { return '<p>' + e(w) + '</p>'; }).join('') + '</div>'; }).join('') + '</div></div>' +
+      '<div class="' + P + '-panel"><p class="' + P + '-hint">' + e(d.hint) + '</p><div class="' + P + '-knob" tabindex="0" role="slider" aria-label="' + e(d.knob) + '" aria-valuemin="1" aria-valuemax="' + N + '"><i></i></div><span class="' + P + '-gap"></span></div>' +
+    '</div>';
+  var glass = root.querySelector('.' + P + '-glass'), needle = root.querySelector('.' + P + '-needle'), knob = root.querySelector('.' + P + '-knob'),
+    air = root.querySelectorAll('.' + P + '-st'), names = root.querySelectorAll('.' + P + '-name');
+  function paint() {
+    var near = Math.round(pos), g = Math.min(1, Math.abs(pos - near) * 2);   // 0 on the station, 1 halfway between two
+    air.forEach(function (el, i) {
+      var w = Math.max(0, 1 - Math.abs(pos - i) / 1.5), me = i === near;
+      var o = me ? 1 - .62 * g : w * g * .6;
+      el.style.opacity = o.toFixed(3); el.style.visibility = o > .01 ? 'visible' : 'hidden';
+      el.style.filter = g > .02 ? 'blur(' + (g * (me ? 1.1 : 2)).toFixed(2) + 'px)' : 'none';
+      el.style.transform = g > .02 ? 'translate(' + ((i - pos) * 70).toFixed(1) + 'px,' + ((i % 2 ? -1 : 1) * 16 * g).toFixed(1) + 'px)' : 'none';
+      el.style.pointerEvents = me && g < .5 ? '' : 'none';
+    });
+    needle.style.left = x_(pos) + '%';
+    knob.firstChild.style.transform = 'rotate(' + (pos / (N - 1) * 300 - 150).toFixed(1) + 'deg)';
+    knob.setAttribute('aria-valuenow', near + 1); knob.setAttribute('aria-valuetext', S[near].page);
+    names.forEach(function (n, i) { n.classList.toggle(P + '-on', i === near && g < .5); n.setAttribute('aria-pressed', i === near); });
+  }
+  var goal = Math.round(pos);
+  function set(p) { cancelAnimationFrame(raf); pos = Math.max(0, Math.min(N - 1, p)); goal = Math.round(pos); paint(); }
+  function tune(i) {
+    i = Math.max(0, Math.min(N - 1, i)); cancelAnimationFrame(raf); goal = i;
+    if (t.calm) { pos = i; paint(); return; }
+    var from = pos, ms = 420 + Math.min(5, Math.abs(i - from)) * 170, t0 = null;
+    raf = requestAnimationFrame(function step(now) {
+      if (t0 === null) t0 = now;
+      var k = Math.min(1, (now - t0) / ms), q = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      pos = from + (i - from) * q; paint(); if (k < 1) raf = requestAnimationFrame(step);
+    });
+  }
+  // the needle: drag anywhere on the glass
+  var drag = null;
+  function atX(ev) { var b = glass.getBoundingClientRect(); return ((ev.clientX - b.left) / b.width * 100 - 12.5) / 75 * (N - 1); }
+  glass.addEventListener('pointerdown', function (ev) { drag = { x: ev.clientX, moved: false }; });
+  glass.addEventListener('pointermove', function (ev) {
+    if (!drag || !ev.buttons) return;
+    if (!drag.moved && Math.abs(ev.clientX - drag.x) < 5) return;
+    drag.moved = true; try { glass.setPointerCapture(ev.pointerId); } catch (z) {} set(atX(ev));
+  });
+  function drop(ev) { if (!drag) return; var m = drag.moved; drag = null; if (m) tune(Math.round(pos)); else if (ev.type === 'pointerup' && !ev.target.closest('button')) tune(Math.round(atX(ev))); }
+  glass.addEventListener('pointerup', drop); glass.addEventListener('pointercancel', drop);
+  // the knob: turn it about its own centre
+  var turn = null;
+  function angle(ev) { var b = knob.getBoundingClientRect(); return Math.atan2(ev.clientY - b.top - b.height / 2, ev.clientX - b.left - b.width / 2) * 180 / Math.PI; }
+  knob.addEventListener('pointerdown', function (ev) { ev.preventDefault(); knob.focus({ preventScroll: true }); cancelAnimationFrame(raf); turn = angle(ev); try { knob.setPointerCapture(ev.pointerId); } catch (z) {} });
+  knob.addEventListener('pointermove', function (ev) {
+    if (turn === null) return; var a = angle(ev), by = ((a - turn + 540) % 360) - 180; turn = a; set(pos + by / 300 * (N - 1));
+  });
+  ['pointerup', 'pointercancel'].forEach(function (k) { knob.addEventListener(k, function () { if (turn !== null) { turn = null; tune(Math.round(pos)); } }); });
+  root.addEventListener('keydown', function (ev) {
+    if (ev.target.closest('a')) return;
+    var k = ev.key, n = k === 'ArrowRight' || k === 'ArrowUp' ? goal + 1 : k === 'ArrowLeft' || k === 'ArrowDown' ? goal - 1 : k === 'Home' ? 0 : k === 'End' ? N - 1 : null;
+    if (n != null) { ev.preventDefault(); ev.stopPropagation(); tune(n); }
+  });
+  root.addEventListener('click', function (ev) {
+    var a = ev.target.closest('a.internal-link'), b = ev.target.closest('[data-i]');
+    if (a && window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute('data-href'), '', ev.ctrlKey || ev.metaKey); }
+    else if (b) {   // a name already in tune opens its page
+      var i = +b.getAttribute('data-i');
+      if (i === goal && Math.abs(pos - i) < .01) air[i].querySelector('a').click(); else tune(i);
+    }
+  });
+  // wider than the reading column: up to 1060, centred on the pane
+  function widen() {
+    var view = root.closest('.markdown-preview-view'), col = root.parentElement;
+    if (!view || !col || !col.clientWidth) return;
+    var w = Math.floor(Math.max(col.clientWidth, Math.min(1060, view.clientWidth - 24)));
+    root.style.width = w + 'px'; root.style.maxWidth = 'none';
+    root.style.marginLeft = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left) + 'px';
+  }
+  var watched = false;
+  function fit() { widen(); var view = root.closest('.markdown-preview-view'); if (view && !watched && window.ResizeObserver) { watched = true; new ResizeObserver(fit).observe(view); } }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(root);
+  paint(); fit();
+};
+
 /* a deck of eighty-column punched cards, one for each main subject. Titles are punched in the IBM 029 character set;
    feeding a card runs it under the reader column by column and prints its sentences on fanfold paper. */
 KPiece.kinds["field-technology"] = function (root, d, t) {
@@ -1014,6 +1350,148 @@ KPiece.kinds["field-technology"] = function (root, d, t) {
   }
   if (window.ResizeObserver) new ResizeObserver(widen).observe(root.parentElement);
   widen(); feed(cur, true);
+};
+
+/* field-war: a long wall of dark polished stone, walked along sideways. One slab for each subject; the names
+   of all ten run along the foot, with a mark for where the reader stands. */
+KPiece.kinds["field-war"] = function (root, d, t) {
+  var e = t.esc;
+  function link(page, words) { return '<a class="internal-link" href="' + e(page) + '" data-href="' + e(page) + '">' + e(words || page) + "</a>"; }
+  root.className = "kpc kpc-field-war";
+  root.innerHTML = '<div class="ww-walk" tabindex="0" role="region" aria-label="' + e(d.title) + ', the wall. Left and right arrows walk along it."><div class="ww-wall">' +
+    '<div class="ww-slab ww-first"><p class="ww-up">' + link(d.up) + '</p><p class="ww-title" role="heading" aria-level="1">' + e(d.title) + "</p><p>" + e(d.line) + "</p><p>" + e(d.more) + '</p><p class="ww-how" aria-hidden="true">Drag along the wall, or use ← →</p></div>' +
+    d.slabs.map(function (s) {
+      // dated events stand in two rows, so a long record makes a wider slab and never a taller wall
+      return '<div class="ww-slab" style="--c:' + Math.max(2, Math.ceil(s.events.length / 2)) + '"><p class="ww-head" role="heading" aria-level="2">' + link(s.page) + '</p><div class="ww-say">' + s.say.map(function (x) { return "<p>" + e(x) + "</p>"; }).join("") + '</div><ol class="ww-events">' +
+        s.events.map(function (v) { return '<li><b>' + e(v.year) + "</b><p>" + e(v.words) + "</p>" + (v.page ? '<p class="ww-to">' + link(v.page) + "</p>" : "") + "</li>"; }).join("") + "</ol></div>";
+    }).join("") +
+    '</div></div><div class="ww-ground" aria-hidden="true"></div><nav class="ww-foot" aria-label="Along the wall"><div class="ww-line" aria-hidden="true"><i></i></div>' +
+    d.slabs.map(function (s, i) { return '<button type="button" class="ww-name" data-i="' + (i + 1) + '">' + e(s.page).replace("itarianism", "itarian\u00adism") + "</button>"; }).join("") + "</nav>";
+
+  var walk = root.querySelector(".ww-walk"), slabs = root.querySelectorAll(".ww-slab"), names = root.querySelectorAll(".ww-name"), thumb = root.querySelector(".ww-line i");
+  // a long record takes more width until it stands no higher than the rest, so no slab leaves the others blank below
+  function level() {
+    if (root.clientWidth <= 620) return;
+    for (var i = 1; i < slabs.length; i++) {
+      var s = slabs[i], last = s.lastElementChild, n = last.children.length, c = Math.max(2, Math.ceil(n / 2));
+      for (s.style.setProperty("--c", c); c < n && last.offsetTop + last.offsetHeight > 800; ) s.style.setProperty("--c", ++c);
+    }
+  }
+  function start(i) { return slabs[i].offsetLeft - slabs[0].offsetLeft; }
+  // where the reader stands, counted in slabs, so the mark runs under the matching name
+  function place(x) {
+    for (var i = slabs.length - 1; i > 0 && start(i) > x + 1; i--);
+    return i + (x - start(i)) / slabs[i].offsetWidth;
+  }
+  function mark() {
+    var x = walk.scrollLeft, a = place(x), b = place(x + walk.clientWidth), n = names.length;
+    var from = Math.max(0, a - 1), to = Math.min(n, Math.max(0, b - 1));
+    // where one slab fills the view, the wall is as tall as that slab
+    var cur = slabs[Math.round(Math.min(slabs.length - 1, a))];
+    walk.style.height = root.clientWidth <= 620 ? cur.offsetHeight + 4 + "px" : "";
+    // the light on the polish stays with the reader, so it travels across the stone as one walks
+    if (!t.calm) walk.style.setProperty("--lx", Math.round(46 + 34 * Math.sin(x / 620)) + "%");
+    thumb.style.left = from / n * 100 + "%"; thumb.style.width = (to - from) / n * 100 + "%";
+    names.forEach(function (el, i) { var seen = Math.min(to, i + 1) - Math.max(from, i); el.classList.toggle("ww-here", seen > .55); });
+  }
+  function to(x, now) { walk.scrollTo({ left: x, behavior: now || t.calm ? "auto" : "smooth" }); if (now || t.calm) mark(); }
+  // to the next slab's edge; inside a slab wider than the view, most of a view at a time
+  function step(by) {
+    var x = walk.scrollLeft, i = 0, far = walk.clientWidth * .8;
+    if (by > 0) { while (i < slabs.length - 1 && start(i) <= x + 8) i++; } else { i = slabs.length - 1; while (i > 0 && start(i) >= x - 8) i--; }
+    var at = start(i);
+    if (by > 0 ? at <= x + 8 || at - x > far * 1.3 : x - at > far * 1.3) at = x + by * far;
+    to(at);
+  }
+  walk.addEventListener("scroll", mark, { passive: true });
+  walk.addEventListener("keydown", function (ev) {
+    if (ev.key === "ArrowRight") step(1); else if (ev.key === "ArrowLeft") step(-1); else if (ev.key === "Home") to(0); else if (ev.key === "End") to(walk.scrollWidth); else return;
+    ev.preventDefault();
+  });
+  var held = null, dragged = false;
+  walk.addEventListener("pointerdown", function (ev) { dragged = false; if (ev.pointerType === "mouse" && !ev.button) held = { x: ev.clientX, s: walk.scrollLeft }; });
+  addEventListener("pointermove", function (ev) {
+    if (!held) return;
+    if (!ev.buttons) { held = null; walk.classList.remove("ww-drag"); return; }
+    var dx = ev.clientX - held.x; if (Math.abs(dx) > 5) { dragged = true; walk.classList.add("ww-drag"); walk.focus({ preventScroll: true }); }
+    if (dragged) walk.scrollLeft = held.s - dx;
+  });
+  addEventListener("pointerup", function () { held = null; walk.classList.remove("ww-drag"); });
+  walk.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
+  root.addEventListener("click", function (ev) {
+    if (dragged) { dragged = false; ev.preventDefault(); ev.stopPropagation(); return; }
+    var a = ev.target.closest("a.internal-link");
+    if (a && window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute("data-href"), "", ev.ctrlKey || ev.metaKey); return; }
+    var b = ev.target.closest(".ww-name"); if (b) to(start(+b.dataset.i));
+  });
+  function widen() {
+    var view = root.closest(".markdown-preview-view"), col = root.parentElement;
+    if (!view || !col || !col.clientWidth) return;
+    var w = Math.floor(Math.max(col.clientWidth, Math.min(1140, view.clientWidth - 24)));
+    root.style.width = w + "px"; root.style.maxWidth = "none"; root.style.marginLeft = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left) + "px";
+  }
+  if (window.ResizeObserver) { var watched = false, fit = function () { widen(); level(); mark(); var v = root.closest(".markdown-preview-view"); if (v && !watched) { watched = true; new ResizeObserver(fit).observe(v); } }; new ResizeObserver(fit).observe(root); fit(); }
+  level(); mark();
+};
+
+/* field-work: a double-entry account book. An index of accounts, then one opening per account: what is received
+   on the left, what it costs and who bears it on the right, and a line of what is still owed carried forward. */
+KPiece.kinds["field-work"] = function (root, d, t) {
+  var e = t.esc, A = d.accounts, N = A.length, at = 0;
+  function link(page, words) { return '<a class="internal-link" href="' + e(page) + '" data-href="' + e(page) + '">' + e(words || page) + "</a>"; }
+  // the party stands in the last column in the page's own words, and is marked where it stands in the entry
+  function entry(x, side, n) {
+    var cr = side === "cr";
+    return '<div class="wk-cell wk-' + side + '" style="grid-row:' + (n + 1) + '"><span class="wk-no">' + n + '</span><p><span class="wk-side">' + (cr ? "Cost" : "Received") + ". </span>" + e(x.t) +
+      '</p><p class="wk-who"><span class="wk-side">' + (cr ? "Borne by " : "To ") + "</span>" + e(x.who) + "</p></div>";
+  }
+  function heads(side, b) { return '<div class="wk-heads wk-' + side + '"><span>No.</span><span>' + (side === "dr" ? "What is received" : "What it costs") + "</span><span>" + b + "</span></div>"; }
+  function turn(i, words, cls) { return '<button type="button" class="wk-turn ' + cls + '" data-go="' + i + '">' + words + "</button>"; }
+  root.className = "kpc kpc-field-work";
+  root.innerHTML = '<div class="wk-book"><div class="wk-index"><div class="wk-front"><p class="wk-up">' + link(d.up) + '</p><p class="wk-title" role="heading" aria-level="1">' + e(d.title) + "</p><p>" + e(d.line) + "</p><p>" + e(d.more) + '</p></div><nav class="wk-list" aria-label="Index of accounts"><p class="wk-cap"><span>Index of accounts</span><span>Folio</span></p><ol>' +
+    A.map(function (a, i) { return "<li>" + link(a.page) + '<button type="button" class="wk-open" data-go="' + i + '" aria-label="Open the account: ' + e(a.page) + '">' + (i + 2) + "</button></li>"; }).join("") + "</ol></nav></div>" +
+    '<div class="wk-accounts">' + A.map(function (a, i) {
+      return '<section class="wk-acc" data-i="' + i + '"><div class="wk-top"><span class="wk-fol">' + (i + 2) + '</span><span class="wk-dc">Dr.</span><p role="heading" aria-level="2">' + link(a.page) + '</p><span class="wk-dc">Cr.</span><span class="wk-fol">' + (i + 2) + "</span></div>" +
+        '<div class="wk-rows" style="grid-template-rows:max-content repeat(' + a.rows.length + ',auto)">' + heads("dr", "To") + heads("cr", "Borne by") + a.rows.map(function (r, k) { return entry(r.dr, "dr", k + 1) + entry(r.cr, "cr", k + 1); }).join("") + "</div>" +
+        '<div class="wk-owed"><p class="wk-carry">Still owed, carried forward</p><ul>' + A.slice(0, i + 1).map(function (b, k) { return "<li" + (k === i ? ' class="wk-new"' : "") + "><span>" + e(b.owed) + '</span><button type="button" data-go="' + k + '" aria-label="Back to the account: ' + e(b.page) + '">fol. ' + (k + 2) + "</button></li>"; }).join("") + "</ul></div>" +
+        '<div class="wk-turns">' + (i ? turn(i - 1, "← " + e(A[i - 1].page), "wk-back") : "<span></span>") + (i < N - 1 ? turn(i + 1, e(A[i + 1].page) + " →", "wk-on") : "<span></span>") + "</div></section>";
+    }).join("") + "</div></div>";
+
+  var accs = root.querySelectorAll(".wk-acc"), box = root.querySelector(".wk-accounts");
+  function show(i) {
+    at = i;
+    accs.forEach(function (s, k) { s.classList.toggle("wk-cur", k === i); });
+    root.querySelectorAll(".wk-open").forEach(function (b, k) { b.parentNode.classList.toggle("wk-here", k === i); if (k === i) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  }
+  function go(i) {
+    if (i === at || i < 0 || i >= N) return;
+    var on = i > at;
+    show(i);
+    // the leaf goes over: the new opening is uncovered from the side the hand turns it
+    if (!t.calm && accs[i].animate) accs[i].animate([{ clipPath: on ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)", filter: "brightness(.86)" }, { clipPath: "inset(0 0 0 0)", filter: "brightness(1)" }], { duration: 520, easing: "cubic-bezier(.4,0,.2,1)" });
+  }
+  show(0);
+  root.addEventListener("click", function (ev) {
+    var a = ev.target.closest("a.internal-link");
+    if (a && window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute("data-href"), "", ev.ctrlKey || ev.metaKey); return; }
+    var b = ev.target.closest("[data-go]"); if (!b) return;
+    var i = +b.dataset.go, inPage = !!b.closest(".wk-acc"), far = b.classList.contains("wk-turn") || root.clientWidth < 700;
+    go(i);
+    if (inPage) root.querySelector('.wk-open[data-go="' + i + '"]').focus({ preventScroll: true });
+    if (far) { var r = box.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .5) box.scrollIntoView({ block: "start", behavior: t.calm ? "auto" : "smooth" }); }
+  });
+  root.addEventListener("keydown", function (ev) {
+    var to = ev.key === "ArrowRight" ? at + 1 : ev.key === "ArrowLeft" ? at - 1 : -1;
+    if (to < 0 || to >= N) return;
+    ev.preventDefault(); var inPage = !!ev.target.closest(".wk-acc"); go(to); if (inPage) root.querySelector('.wk-open[data-go="' + to + '"]').focus({ preventScroll: true });
+  });
+  function widen() {
+    var view = root.closest(".markdown-preview-view"), col = root.parentElement;
+    if (!view || !col || !col.clientWidth) return;
+    var w = Math.floor(Math.max(col.clientWidth, Math.min(1140, view.clientWidth - 24)));
+    root.style.width = w + "px"; root.style.maxWidth = "none"; root.style.marginLeft = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left) + "px";
+  }
+  if (window.ResizeObserver) { var watched = false, fit = function () { widen(); var v = root.closest(".markdown-preview-view"); if (v && !watched) { watched = true; new ResizeObserver(fit).observe(v); } }; new ResizeObserver(fit).observe(root); fit(); }
 };
 
 /* premise: one fact held still while the value premise added to it is changed; the conclusion follows the premise. */
