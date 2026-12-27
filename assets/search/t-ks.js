@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("ks",{"ksc":[8712]});
+window.SEARCH_SHARD("ks",{"ksc":[8718]});

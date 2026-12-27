@@ -272,6 +272,7 @@ KPiece.sound = (function () {
   }
   var S = {
     get on() { return on(); },
+    warm: function () { ready(); },   // when the pointer comes near, so the first sound is not late
     hit: function (o) {
       if (!ready()) return;
       var t = c.currentTime + (o.at || 0) + .005, d = o.decay || .05, g = c.createGain(), s;
@@ -485,15 +486,16 @@ KPiece.kinds['field-ethics'] = function (root, d, t) {
   d.uid = Math.floor(Math.random() * 1e6);
 
   root.innerHTML = '<div class="fet-top"><p>' + link(d.up) + '</p><div class="fet-title" role="heading" aria-level="1">' + e(d.title) + '</div><p class="fet-lead">' + e(d.lead) + '</p></div>' +
-    '<div class="fet-case">' +
-      '<div class="fet-lid"><div class="fet-hide"><div class="fet-places"><div class="fet-place"></div><div class="fet-place"></div></div>' +
+    '<div class="fet-wrap"><div class="fet-clip"><div class="fet-case">' +
+      '<div class="fet-lid"><i class="fet-edge" aria-hidden="true"></i><i class="fet-outer" aria-hidden="true"></i><div class="fet-hide"><div class="fet-places"><div class="fet-place"></div><div class="fet-place"></div></div>' +
         '<div class="fet-slip" aria-live="polite"><p></p></div></div></div>' +
       '<div class="fet-hinges" aria-hidden="true"><i></i><i></i></div>' +
       '<div class="fet-base"><div class="fet-tray">' + W.map(function (w, i) {
           return '<div class="fet-hollow"><button type="button" class="fet-take" data-w="' + i + '" aria-label="' + e(w.page) + '">' + face(i) + '</button><span class="fet-left" aria-hidden="true">' + e(w.page) + '</span></div>'; }).join('') + '</div>' +
-        '<div class="fet-card">' + W.map(function (w) { return link(w.page); }).join('') + '</div>' +
-        '<i class="fet-lock" aria-hidden="true"></i></div>' +
-    '</div>';
+        '<div class="fet-card">' + W.map(function (w) { return link(w.page); }).join('') + '</div></div>' +
+    '</div>' +
+    '<div class="fet-stage" aria-hidden="true"><div class="fet-slab"><div class="fet-slabtop"></div><div class="fet-slabfront"></div></div><div class="fet-scale"></div></div></div>' +
+    '<button type="button" class="fet-clasp" aria-label="' + e(d.shut) + '"><i></i></button></div>';
   var lid = root.querySelector('.fet-lid'), places = root.querySelectorAll('.fet-place'), slip = root.querySelector('.fet-slip'),
     takes = root.querySelectorAll('.fet-take');
   function pair(a, b) { if (a == null || b == null) return ''; for (var i = 0; i < d.pairs.length; i++) { var p = d.pairs[i]; if ((p[0] === a && p[1] === b) || (p[0] === b && p[1] === a)) return p[2]; } return ''; }
@@ -572,6 +574,190 @@ KPiece.kinds['field-ethics'] = function (root, d, t) {
     var n = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + cols, ArrowUp: i - cols, Home: 0, End: N - 1 }[ev.key];
     if (n != null && takes[n]) { ev.preventDefault(); ev.stopPropagation(); takes[n].focus({ preventScroll: true }); }
   });
+
+  // ---- the clasp: the case shuts, is laid on its side, and becomes the foot of a balance ----
+  var wrap = root.querySelector('.fet-wrap'), box = root.querySelector('.fet-case'), base = root.querySelector('.fet-base'), stage = root.querySelector('.fet-stage'),
+    slab = root.querySelector('.fet-slab'), sTop = root.querySelector('.fet-slabtop'), sFront = root.querySelector('.fet-slabfront'), scale = root.querySelector('.fet-scale'),
+    clasp = root.querySelector('.fet-clasp'), run = null, snd = KPiece.sound;
+  if (snd) snd.toggle(root.querySelector('.fet-top'));
+  function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function span(t, a, b) { return clamp((t - a) / (b - a)); }
+  function ease(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function out(x) { return 1 - Math.pow(1 - x, 3); }
+  // made on the spot and timed with the movement: brass, padded wood, chain, bronze
+  function sounds(still) {
+    if (!snd) return;
+    function rub(at, f, q, gain, decay, type, to, attack) { at = at > LEAD ? at - LEAD : at; snd.hit({ noise: 1, at: at, f: f, q: q, gain: gain, decay: decay, type: type, to: to, attack: attack }); }
+    function ring(at, f, gain, decay, to) { at = at > LEAD ? at - LEAD : at; snd.hit({ at: at, f: f, gain: gain, decay: decay, to: to }); }
+    function clasped(at) { rub(at, 3400, 3, .16, .022); ring(at + .004, 1850, .05, .035); rub(at + .045, 2500, 4, .09, .018); }
+    function clink(at, f) { rub(at, 4200, 2, .07, .012); ring(at, f, .085, .24); ring(at, f * 2.71, .04, .15); ring(at, f * 4.2, .018, .08); ring(at, f * .31, .07, .07); }
+    function seat(at) { ring(at, 150, .2, .15, 90); rub(at, 1800, 1.4, .09, .04); ring(at + .006, 1460, .045, .3); ring(at + .006, 3320, .018, .18); }
+    if (still) { seat(0); clink(.18, 820); clink(.36, 740); return; }
+    clasped(0);
+    rub(.02, 260, 1.2, .035, .7, 'bandpass', 420, .35);                                 // the hinges taking the weight
+    ring(1.04, 118, .34, .2, 66); rub(1.04, 520, .8, .2, .11, 'lowpass');               // the lid meets the case
+    clasped(1.2);
+    rub(1.26, 420, .9, .075, .62, 'bandpass', 250, .18); rub(1.34, 900, 2, .022, .5, 'bandpass', 600, .2); ring(2.0, 170, .2, .13, 105); rub(2.0, 700, 1, .09, .06, 'lowpass');
+    seat(2.54);
+    [2.6, 2.63, 2.67, 2.72, 2.79, 2.81, 2.86, 2.93, 3.02, 3.05, 3.12, 3.22].forEach(function (at, k) { rub(at, 5200 + (k * 977 % 2300), 7, .06 - k * .0035, .014); });
+    clink(2.76, 820); if (run.g.pair[1] != null) clink(2.98, 740);
+    [.41, .82, 1.23].forEach(function (x, k) { rub(2.74 + x, 6200, 9, .03 - k * .009, .008); });   // the pointer passes the middle
+  }
+  function chosen() { var s = slot.filter(function (i) { return i != null; }); return s.length === 2 ? s : s.length ? [s[0], null] : d.scale.slice(); }
+  function leads(p) {   // two weights open the page where they meet; one opens its own; an untouched case opens the page on deciding
+    if (p[1] == null) return W[p[0]].page;
+    if (slot[0] == null && slot[1] == null) return d.opens;
+    return d.meets[Math.min(p[0], p[1]) + '-' + Math.max(p[0], p[1])] || d.opens;
+  }
+  var ready = null;
+  function prepare() {   // the balance is built while the pointer is on its way, so the lid can fall the moment the clasp is pressed
+    if (run) return; var k = chosen().join() + ':' + box.offsetWidth + ':' + box.offsetHeight;
+    if (!ready || ready.k !== k) { ready = { k: k, g: setup() }; if (snd && snd.warm) snd.warm(); }
+    return ready.g;
+  }
+  function setup() {   // measure the open case and make the instrument to fit it
+    var Wd = box.offsetWidth, H = box.offsetHeight, narrow = Wd < 620;
+    var g = { pair: chosen(), W: Wd, H: H, T: narrow ? 78 : 108, lidH: lid.offsetHeight, baseH: base.offsetHeight, baseY: base.offsetTop, gap: base.offsetTop - lid.offsetHeight };
+    g.edge = H - g.T - (narrow ? 40 : 46);                  // where the front edge of the lying case comes to rest
+    g.strip = Math.min(130, g.baseH * .17);                 // how much of its top is then seen
+    g.foot = g.edge - g.strip * .5;
+    g.cx = Wd / 2;
+    g.B = Math.min(300, Wd * (narrow ? .25 : .262)); g.Rp = Math.min(132, Wd * (narrow ? .215 : .228)); g.Dw = g.Rp * 1.46;
+    g.L = narrow ? 215 : 268; g.P = g.L + (narrow ? 86 : 118);
+    g.pivot = g.foot - g.P;
+    sTop.style.height = g.baseH + 'px'; sFront.style.height = g.T + 'px';
+    slab.style.cssText = 'top:' + g.baseY + 'px;width:' + Wd + 'px;height:' + g.baseH + 'px';
+    stage.style.perspectiveOrigin = '50% ' + (g.edge - 260) + 'px';
+    box.style.perspectiveOrigin = '50% ' + g.lidH + 'px';
+    g.lift = g.edge + g.T * .5 - (clasp.offsetTop + clasp.offsetHeight / 2);     // the clasp rides to the seam of the lying case
+    draw(g, narrow);
+    return g;
+  }
+  function draw(g, narrow) {
+    var id = 'fets' + d.uid, o = [], cx = g.cx, py = g.pivot, Rp = g.Rp, ry = Rp * .3, r = g.Dw / 2;
+    function grad(n, x2, y2, stops) { return '<linearGradient id="' + id + n + '" x1="0" y1="0" x2="' + x2 + '" y2="' + y2 + '">' + stops.map(function (c, k) { return '<stop offset="' + k / (stops.length - 1) + '" stop-color="' + c + '"/>'; }).join('') + '</linearGradient>'; }
+    function u(n) { return 'url(#' + id + n + ')'; }
+    function turned(y, w, h) { return '<rect x="' + (cx - w / 2) + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + h / 2.6 + '" fill="' + u('c') + '" stroke="#241806" stroke-width=".8"/>' +
+      '<path d="M' + (cx - w / 2 + 3) + ' ' + (y + 1.4) + 'h' + (w - 6) + '" stroke="rgba(255,240,200,.5)" stroke-width="1" fill="none"/>'; }
+    function chain(x1, y1, x2, y2) { var p = 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2;
+      return '<path class="fet-ch0" d="' + p + '"/><path class="fet-ch1" d="' + p + '"/><path class="fet-ch2" d="' + p + '"/>'; }
+    function disc(dy, rx, rh, fill, line) { return '<ellipse cx="' + cx + '" cy="' + (g.foot - dy) + '" rx="' + rx + '" ry="' + rh + '" fill="' + fill + '" stroke="' + (line || '#2a1c08') + '"/>'; }
+    o.push('<svg width="' + g.W + '" height="' + g.H + '" viewBox="0 0 ' + g.W + ' ' + g.H + '"><defs>' +
+      grad('c', 1, 0, ['#3a2a10', '#8a6b35', '#f0d99e', '#b39252', '#6b5027', '#a8884c', '#2e200a']) +
+      grad('v', 0, 1, ['#f1dca4', '#bd9c5a', '#7a5d2d', '#b0904f', '#3d2c10']) +
+      grad('p', 1, 1, ['#f3e0aa', '#a98a4c', '#d9bd7c', '#6f542a', '#ab8d52']) +
+      grad('s', 1, 0, ['#2b1c0a', '#8c6a38', '#c9a562', '#77592b', '#241705']) +
+      '<radialGradient id="' + id + 'sh"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>' +
+      '<ellipse class="fet-shade" cx="' + (cx + 14) + '" cy="' + (g.foot + 6) + '" rx="' + (narrow ? 110 : 170) + '" ry="' + (narrow ? 20 : 28) + '" fill="url(#' + id + 'sh)"/><g class="fet-inst">');
+    // foot and pillar
+    var f = narrow ? .72 : 1;
+    o.push(disc(0, 92 * f, 17 * f, u('s')) + disc(8 * f, 92 * f, 17 * f, u('p')) + disc(9 * f, 74 * f, 12 * f, 'none', 'rgba(50,34,8,.65)') + disc(18 * f, 48 * f, 10 * f, u('s')) + disc(23 * f, 48 * f, 10 * f, u('p')));
+    var top = py + 16, bot = g.foot - 24 * f;
+    o.push('<path d="M' + (cx - 7) + ' ' + top + 'L' + (cx + 7) + ' ' + top + 'L' + (cx + 13 * f) + ' ' + bot + 'L' + (cx - 13 * f) + ' ' + bot + 'Z" fill="' + u('c') + '" stroke="#241806" stroke-width=".8"/>' +
+      turned(bot - 14, 44 * f, 14) + turned(bot - 24, 30 * f, 9) + turned(py + g.P * .42, 27, 8) + turned(py + g.P * .42 + 10, 20, 5) + turned(top + 18, 24, 9) + turned(top + 6, 18, 6));
+    // the small arc the pointer reads against
+    var R = narrow ? 78 : 104, ticks = '';
+    function at(rad, deg) { var a = (deg - 90) * Math.PI / 180; return (cx + rad * Math.cos(a)) + ' ' + (py + rad * Math.sin(a)); }
+    for (var k = -10; k <= 10; k++) ticks += 'M' + at(R - 3, k * 2.2) + 'L' + at(R - 3 - (k % 5 ? 5 : 10), k * 2.2);
+    o.push('<path d="M' + (cx - 5) + ' ' + py + 'L' + at(R - 14, -22) + 'M' + (cx + 5) + ' ' + py + 'L' + at(R - 14, 22) + '" stroke="#80622f" stroke-width="2.4"/>' +
+      '<path d="M' + at(R + 6, -26) + 'A' + (R + 6) + ' ' + (R + 6) + ' 0 0 1 ' + at(R + 6, 26) + 'L' + at(R - 17, 26) + 'A' + (R - 17) + ' ' + (R - 17) + ' 0 0 0 ' + at(R - 17, -26) + 'Z" fill="' + u('p') + '" stroke="#2a1c08" stroke-width="1.2"/><path d="' + ticks + '" stroke="#24180a" stroke-width="1.3"/>');
+    // beam with its pointer, turning on the knife edge
+    var B = g.B;
+    function half(s) { return 'M' + cx + ' ' + (py - 12) + 'C' + (cx + s * B * .3) + ' ' + (py - 11) + ' ' + (cx + s * B * .6) + ' ' + (py - 4) + ' ' + (cx + s * (B - 8)) + ' ' + (py - 4) + 'L' + (cx + s * (B - 8)) + ' ' + (py + 4) + 'C' + (cx + s * B * .6) + ' ' + (py + 5) + ' ' + (cx + s * B * .3) + ' ' + (py + 12) + ' ' + cx + ' ' + (py + 12) + 'Z'; }
+    var beam = '<g class="fet-beam"><path d="M' + (cx - 2.8) + ' ' + py + 'L' + (cx - .8) + ' ' + (py - R + 9) + 'L' + (cx + .8) + ' ' + (py - R + 9) + 'L' + (cx + 2.8) + ' ' + py + 'Z" fill="#161009" stroke="#8a6b35" stroke-width=".5"/>' +
+      '<path d="' + half(-1) + half(1) + '" fill="' + u('v') + '" stroke="#2a1c08" stroke-width=".9"/><path d="M' + (cx - B + 16) + ' ' + py + 'H' + (cx + B - 16) + '" stroke="rgba(58,40,10,.6)" stroke-width="1.4"/>';
+    [-1, 1].forEach(function (s) { beam += '<circle cx="' + (cx + s * B) + '" cy="' + py + '" r="9" fill="' + u('p') + '" stroke="#2a1c08"/><circle cx="' + (cx + s * B) + '" cy="' + py + '" r="3" fill="#2a1c08"/>'; });
+    o.push(beam + '</g><circle cx="' + cx + '" cy="' + py + '" r="15" fill="' + u('p') + '" stroke="#2a1c08"/><circle cx="' + cx + '" cy="' + py + '" r="10" fill="none" stroke="rgba(50,34,8,.6)"/>' +
+      '<path d="M' + (cx - 6) + ' ' + (py - 4) + 'h12L' + cx + ' ' + (py + 6) + 'Z" fill="#8e9094" stroke="#23252a"/>' + turned(py + 15, 30, 8));
+    // the pans, hung from a ring at each end
+    g.pair.forEach(function (wi, n) {
+      var L = g.L, th = g.Dw * .17, k = g.Dw / 132, sq = .68, h = r * sq, cyw = L + ry * .28 - th - h * .5, uid = id + 'w' + n, a = wi == null ? null : W[wi].arc;
+      var p = '<g class="fet-pan"><circle cx="0" cy="12" r="6" fill="none" stroke="#b79a5e" stroke-width="2.6"/>' + chain(0, 18, 0, L - ry) + chain(0, 18, -Rp + 4, L) + chain(0, 18, Rp - 4, L) +
+        '<path d="M' + -Rp + ' ' + L + 'C' + -Rp * .82 + ' ' + (L + Rp * .5) + ' ' + Rp * .82 + ' ' + (L + Rp * .5) + ' ' + Rp + ' ' + L + 'Z" fill="' + u('s') + '" stroke="#1c1205"/>' +
+        '<ellipse cx="0" cy="' + L + '" rx="' + Rp + '" ry="' + ry + '" fill="' + u('p') + '" stroke="#3a2a10" stroke-width="1.4"/>' +
+        '<ellipse cx="0" cy="' + (L + 2) + '" rx="' + (Rp - 9) + '" ry="' + (ry - 4) + '" fill="rgba(52,36,10,.38)" stroke="rgba(255,236,190,.45)"/>';
+      if (wi == null) { o.push(p + '<g class="fet-load"></g></g>'); return; }
+      // the weight: a squat cylinder, its engraved head tipped a little toward the reader
+      function arcp(i2, rad, sweep) { return '<path id="' + uid + i2 + '" d="M' + (66 - rad) + ' 66A' + rad + ' ' + rad + ' 0 0 ' + sweep + ' ' + (66 + rad) + ' 66" fill="none"/>'; }
+      function txt(i2, str) { return '<text class="fet-hi" transform="translate(.7 1)"><textPath href="#' + uid + i2 + '" startOffset="50%">' + e(str) + '</textPath></text><text class="fet-cut"><textPath href="#' + uid + i2 + '" startOffset="50%">' + e(str) + '</textPath></text>'; }
+      var metal = (wi + Math.floor(wi / 6)) % 2 ? ['#2c1a0c', '#8a6036', '#b88a55', '#5d3d20', '#1f1206'] : ['#2e210d', '#8e7240', '#c4a466', '#5f4a22', '#1f1505'];
+      o.push(p + '<g class="fet-load"><defs>' + grad('m' + n, 1, 0, metal) + arcp('t', 40, 1) + arcp('b', 52, 0) + '</defs>' +
+        '<ellipse cx="8" cy="' + (cyw + th + 5) + '" rx="' + r * 1.04 + '" ry="' + h * .9 + '" fill="url(#' + id + 'sh)"/>' +
+        '<path d="M' + -r + ' ' + cyw + 'v' + th + 'A' + r + ' ' + h + ' 0 0 0 ' + r + ' ' + (cyw + th) + 'v' + -th + 'Z" fill="' + u('m' + n) + '" stroke="#170d03"/>' +
+        '<g transform="translate(0 ' + cyw + ') scale(' + k + ' ' + k * sq + ') translate(-66 -66)"><image width="132" height="132" href="' + tex[wi].slice(4, -1) + '"/>' + txt('t', a[0]) + txt('b', a[1] || '') + '</g></g></g>');
+    });
+    o.push('</g></svg>');
+    scale.innerHTML = o.join('');
+  }
+  var REST = 4.3, OPEN = 4.75, LEAD = .25;   // everything after the lid comes LEAD seconds sooner than its own mark
+  function frame(t) {
+    var g = run.g, shut = Math.pow(span(t, 0, .8), 1.5); t += LEAD; var turn = ease(span(t, 1.22, 2.02)), down = out(span(t, 1.85, 2.55));
+    // the lid comes over on its hinges and lands
+    lid.style.transform = 'translateY(' + g.gap * shut + 'px) rotateX(' + -180 * shut + 'deg) scaleY(' + (1 + (g.baseH / g.lidH - 1) * shut) + ')';
+    wrap.classList.toggle('fet-shut', t >= 1.2);
+    // the shut case is laid back until its long side faces the room
+    slab.style.transform = 'translateY(' + (g.edge - g.H) * turn + 'px) rotateX(' + 80 * turn + 'deg) scaleX(' + (1 - .05 * turn) + ')';
+    var drop = span(t, 1.02, 1.22), lifted = t < .12 ? -7 * span(t, 0, .12) : t < 1.02 ? -7 : -7 * (1 - drop * drop);
+    clasp.style.transform = 'translate(-50%,' + (g.lift * turn + lifted) + 'px)';
+    // the balance is let down on to it
+    var seat = t > 2.55 && t < 2.72 ? -5 * Math.sin((t - 2.55) / .17 * Math.PI) : 0;
+    scale.style.visibility = t >= 1.85 ? 'visible' : 'hidden';
+    scale.querySelector('.fet-inst').setAttribute('transform', 'translate(0 ' + (-(g.foot + 20) * (1 - down) + seat) + ')');
+    scale.querySelector('.fet-shade').style.opacity = down * down;
+    // two weights are set in the pans; the beam swings, and each swing is smaller than the last
+    function swing(x) { return x <= 0 ? 0 : Math.exp(-x / .55) * Math.sin(x * 2 * Math.PI / .82) * (1 - span(x, 1.3, 1.75)); }
+    var x = t - 2.74, one = g.pair[1] == null, th = one ? (x <= 0 ? 0 : -9 * (1 - Math.exp(-x / .38) * Math.cos(x * 2 * Math.PI / .82))) : -11.5 * swing(x), a = th * Math.PI / 180;
+    scale.querySelector('.fet-beam').setAttribute('transform', 'rotate(' + th + ' ' + g.cx + ' ' + g.pivot + ')');
+    [].forEach.call(scale.querySelectorAll('.fet-pan'), function (p, n) {
+      var side = n ? 1 : -1, hang = (g.W < 620 ? 3.5 : 6) * swing(x - .16) * (n ? .8 : 1);
+      p.setAttribute('transform', 'translate(' + (g.cx + side * g.B * Math.cos(a)) + ' ' + (g.pivot + side * g.B * Math.sin(a)) + ') rotate(' + hang + ')');
+      var set = span(t, n ? 2.72 : 2.5, n ? 2.98 : 2.76), load = p.querySelector('.fet-load');
+      load.setAttribute('transform', 'translate(0 ' + -150 * (1 - set * set) + ')'); load.style.opacity = clamp(set * 3);
+    });
+  }
+  function reset() {
+    var r = run; if (!r) return; run = null;
+    cancelAnimationFrame(r.raf); r.timers.forEach(clearTimeout); if (snd && !r.opened) snd.stop();
+    document.removeEventListener('keydown', esc, true);
+    wrap.classList.remove('fet-run', 'fet-shut'); lid.style.transform = ''; clasp.style.transform = ''; box.style.perspectiveOrigin = ''; scale.innerHTML = '';
+    clasp.setAttribute('aria-label', d.shut);
+  }
+  function esc(ev) { if (ev.key === 'Escape' && run) { ev.preventDefault(); ev.stopPropagation(); reset(); } }
+  function open() {   // the same road as any link on the page, so that going back leads home again
+    var r = run; if (!r || r.opened) return;
+    if (!root.isConnected || !root.offsetWidth) { reset(); return; }
+    r.opened = true;
+    var a = [].filter.call(root.querySelectorAll('.fet-card a'), function (x) { return x.textContent === r.to; })[0];
+    if (!a) { var h = document.createElement('span'); h.hidden = true; h.innerHTML = link(r.to); root.appendChild(h); a = h.querySelector('a'); r.timers.push(setTimeout(function () { h.remove(); }, 900)); }
+    a.click();
+    r.timers.push(setTimeout(reset, 450));
+  }
+  function start() {
+    if (run) { reset(); return; }
+    var still = t.calm || matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var prepared = prepare(); ready = null;
+    run = { timers: [], raf: 0, opened: false };
+    wrap.classList.add('fet-run'); run.g = prepared; run.to = leads(prepared.pair);
+    clasp.setAttribute('aria-label', d.again);
+    document.addEventListener('keydown', esc, true);
+    if (still) { sounds(true); frame(REST); run.timers.push(setTimeout(open, 1400)); return; }
+    var t0 = performance.now() - 16, mine = run; frame(.016);
+    requestAnimationFrame(function () { if (run === mine) sounds(false); });
+    (function tick() {
+      if (run !== mine) return;
+      if (!root.isConnected) { reset(); return; }
+      var x = (performance.now() - t0) / 1000;
+      frame(Math.min(x, REST));
+      if (x < REST) mine.raf = requestAnimationFrame(tick);
+    })();
+    run.timers.push(setTimeout(function () { if (run === mine) { frame(REST); open(); } }, OPEN * 1000));
+  }
+  // a mouse sets it going as it goes down; a finger or a key as it is let go
+  var pressed = 0;
+  clasp.addEventListener('pointerenter', prepare); clasp.addEventListener('focus', prepare);
+  clasp.addEventListener('pointerdown', function (ev) { if (ev.button || ev.pointerType !== 'mouse') return; pressed = Date.now(); start(); });
+  clasp.addEventListener('click', function (ev) { if (ev.detail && Date.now() - pressed < 1500) return; start(); });
+  window.addEventListener('pagehide', reset); window.addEventListener('pageshow', reset);
 
   // wider than the reading column: up to 1060, centred on the pane. Only the pane's width is watched, and nothing is
   // written unless the answer changes, so the case can never set itself off.
@@ -1215,8 +1401,8 @@ KPiece.kinds["field-own"] = function (root, d, t) {
   widen();
 };
 
-/* field-person: one statement about a person that grows with a life. A long wooden rule runs from birth to death;
-   the cursor on it decides which sentences stand in the statement above it. All words and stages come from the data. */
+/* field-person: one statement about a person that grows with a life. Under it a boxwood folding rule of six leaves,
+   one for each stage from birth to death; the leaf chosen decides which sentences stand in the statement above. All words and stages come from the data. */
 KPiece.kinds['field-person'] = function (root, d, t) {
   var P = 'fpn', e = t.esc, N = d.stages.length, now = d.show == null ? d.start : d.show;
   function link(page, text) { return '<a class="internal-link" data-href="' + e(page) + '" href="' + e(page) + '">' + e(text || page) + '</a>'; }
@@ -1229,25 +1415,69 @@ KPiece.kinds['field-person'] = function (root, d, t) {
     root.style.setProperty('--hide', 'url(' + h.toDataURL() + ')');
   }
   function words(s) { return e(s).split(' ').map(function (w, i) { return '<b style="--n:' + i + '">' + w + '</b>'; }).join(' '); }
-  // the grain of the rule, drawn once, the same every time
-  var c = document.createElement('canvas'); c.width = 900; c.height = 150;
-  var x = c.getContext('2d'), s = 11; function r() { return (s = s * 16807 % 2147483647) / 2147483647; }
-  if (x) {
-    for (var i = 0; i < 230; i++) { var y = r() * 150, a = r() * 900, l = 120 + r() * 600; x.strokeStyle = r() < .7 ? 'rgba(38,18,6,' + (.1 + r() * .35) + ')' : 'rgba(255,214,160,' + (.04 + r() * .1) + ')'; x.lineWidth = .4 + r() * 1.6; x.beginPath(); a -= l / 2; x.moveTo(a, y); x.bezierCurveTo(a + l * .33, y + r() * 8 - 4, a + l * .66, y + r() * 8 - 4, a + l, y + r() * 5 - 2.5); x.stroke(); }
-    for (var j = 0; j < 90; j++) { x.strokeStyle = 'rgba(20,10,4,' + r() * .5 + ')'; x.lineWidth = .7; var u = r() * 900, v = r() * 150; x.beginPath(); x.moveTo(u, v); x.lineTo(u + r() * 16 - 8, v + r() * 6 - 3); x.stroke(); }
-    root.style.setProperty('--grain', 'url(' + c.toDataURL() + ')');
+  // the six leaves, drawn once and the same every time. A life is read along them in the graduations and the wear:
+  // close and fine at birth, opening out through childhood, full at maturity, broken in illness, worn bare at the end.
+  function leaf(k, W, H) {
+    var c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2;
+    var x = c.getContext('2d'); if (!x) return 'none'; x.scale(2, 2);
+    var s = 101 + k * 37; function r() { return (s = s * 16807 % 2147483647) / 2147483647; }
+    function rgba(v, a) { return 'rgba(' + v + ',' + a + ')'; }
+    var base = [['#f3e0ab', '#e9d194'], ['#efd99d', '#e3c67f'], ['#e9cd8b', '#dbb76c'], ['#e6c57f', '#d3ab5f'], ['#dfc48a', '#cdac6e'], ['#e3d3ad', '#d2bf96']][k];
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, base[0]); g.addColorStop(1, base[1]); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    // boxwood: a very tight, quiet grain with the odd fleck
+    for (var i = 0; i < H * 1.3; i++) { var y = r() * H, len = 20 + r() * W; x.strokeStyle = r() < .65 ? rgba('150,108,40', .05 + r() * .13) : rgba('255,246,212', .08 + r() * .2); x.lineWidth = .3 + r() * .9; var u = r() * (W + len) - len; x.beginPath(); x.moveTo(u, y); x.quadraticCurveTo(u + len / 2, y + r() * 3 - 1.5, u + len, y + r() * 2 - 1); x.stroke(); }
+    for (var f = 0; f < W * H / 260; f++) { x.fillStyle = rgba('132,90,30', .08 + r() * .14); x.fillRect(r() * W, r() * H, .6 + r() * 2.2, .7); }
+    var long = W > H * 2, deep = long ? [6, 9, 13, 17] : [9, 14, 21, 28];
+    function tick(px, d, a) {   // one cut line at the top edge and its fellow at the foot
+      x.fillStyle = rgba('30,17,4', a); x.fillRect(px, 0, d > deep[1] ? 1.4 : .9, d); x.fillRect(px, H - d * .8, d > deep[1] ? 1.4 : .9, d * .8);
+      x.fillStyle = rgba('255,244,205', a * .5); x.fillRect(px + 1.2, 0, .7, d); x.fillRect(px + 1.2, H - d * .8, .7, d * .8);
+    }
+    function marks(from, to, step, grow, a, gap) {
+      for (var px = from, n = 0; px < to; px += step + grow * (px - from) / (to - from), n++) {
+        if (gap && r() < gap) continue;
+        tick(px, n % 10 === 0 ? deep[3] : n % 5 === 0 ? deep[2] : n % 2 === 0 ? deep[1] : deep[0], typeof a === 'function' ? a((px - from) / (to - from)) : a);
+      }
+    }
+    var m = long ? 1.4 : 1;
+    if (k === 0) marks(7, W - 5, 2.7 * m, 0, .82);
+    if (k === 1) marks(5, W - 5, 3.2 * m, 4.6 * m, .86);
+    if (k === 2) marks(6, W - 5, 6.4 * m, 3 * m, .9);
+    if (k === 3) marks(7, W - 5, 4.3 * m, 0, .93);
+    if (k === 4) marks(7, W - 5, 9 * m, 3 * m, function (q) { return .8 - q * .38 + r() * .12; }, .22);
+    if (k === 5) marks(8, W * .46, 11 * m, 8 * m, function (q) { return .4 * (1 - q) + .03; }, .2);
+    // the maker's lines, ruled the length of the leaf; they wear away with the rest
+    var lines = long ? [H * .27, H * .73] : [H * .205, H * .23, H * .80];
+    lines.forEach(function (y) { x.strokeStyle = rgba('40,24,6', k === 5 ? .2 : k === 4 ? .45 : .66); x.lineWidth = .8; x.beginPath(); x.moveTo(7, y); x.lineTo(k === 5 ? W * .6 : W - 7, y); x.stroke(); });
+    // a diagonal scale, the finest thing on a good rule: begun in youth, whole at maturity, fading after
+    if (k >= 2 && k <= 4) {
+      var top = long ? H * .76 : H * .815, bot = long ? H * .9 : H * .885, from = k === 2 ? W * .5 : 7, to = k === 4 ? W * .56 : W - 7;
+      x.lineWidth = .6; x.strokeStyle = rgba('36,20,5', k === 4 ? .34 : .72); x.beginPath();
+      for (var q = 0; q < 4; q++) { var yy = top + (bot - top) * q / 3; x.moveTo(from, yy); x.lineTo(to, yy); }
+      for (var px2 = from; px2 <= to - 9; px2 += 9) { x.moveTo(px2, bot); x.lineTo(px2 + 9, top); x.moveTo(px2, top); x.lineTo(px2, bot); }
+      x.stroke();
+    }
+    function patch(px, py, rx, ry, colour, a) { x.save(); x.translate(px, py); x.scale(rx, ry); var p = x.createRadialGradient(0, 0, 0, 0, 0, 1); p.addColorStop(0, rgba(colour, a)); p.addColorStop(1, rgba(colour, 0)); x.fillStyle = p; x.fillRect(-1, -1, 2, 2); x.restore(); }
+    // handling: the warm darkening where thumbs take hold, low on the middle leaves; the end is polished pale
+    if (k >= 1 && k <= 4) patch(W * (k % 2 ? .72 : .3), H * .97, W * .42, H * .26, '112,66,18', [0, .2, .32, .5, .46][k]);
+    if (k === 3) patch(W * .9, H * .04, W * .3, H * .18, '112,66,18', .3);
+    if (k === 4) {
+      for (var z = 0; z < 26; z++) { x.strokeStyle = rgba('76,46,14', .12 + r() * .3); x.lineWidth = .5; var qx = r() * W, qy = r() < .5 ? r() * H * .2 : H * (.8 + r() * .2); x.beginPath(); x.moveTo(qx, qy); x.lineTo(qx + r() * 26 - 13, qy + r() * 8 - 4); x.stroke(); }
+      x.strokeStyle = rgba('52,30,8', .62); x.lineWidth = .9; x.beginPath(); var cx = W, cy = H * .84; x.moveTo(cx, cy); while (cx > W * .55) { cx -= 4 + r() * 9; cy += r() * 4 - 2; x.lineTo(cx, cy); } x.stroke();
+      patch(W * .82, H * .1, W * .2, H * .12, '96,80,44', .35);
+    }
+    if (k === 5) { patch(W * .66, H * .5, W * .55, H * .62, '248,240,220', .6); patch(W * .74, H * .9, W * .4, H * .18, '150,130,96', .28); }
+    if (k === 0) patch(W * .3, H * .2, W * .7, H * .5, '255,250,222', .35);
+    return 'url(' + c.toDataURL() + ')';
   }
+  for (var k = 0; k < N; k++) { root.style.setProperty('--w' + k, leaf(k, 180, 200)); root.style.setProperty('--n' + k, leaf(k, 420, 92)); }
   root.innerHTML = '<div class="' + P + '-top"><span>' + link(d.up) + '</span><span class="' + P + '-title" role="heading" aria-level="1">' + e(d.title) + '</span></div>' +
     '<div class="' + P + '-say" aria-live="polite"><p>' + d.lines.map(function (l, i) { return '<span data-i="' + i + '">' + words(l.words) + ' </span>'; }).join('') + '</p></div>' +
-    '<div class="' + P + '-foot"><p class="' + P + '-at"></p>' +
-    '<div class="' + P + '-rule" tabindex="0" role="slider" aria-label="' + e(d.rule) + '" aria-valuemin="1" aria-valuemax="' + N + '">' +
-      '<div class="' + P + '-wood"><i class="' + P + '-ticks"></i><div class="' + P + '-burn" aria-hidden="true">' + d.stages.map(function (n) { return '<span>' + e(n) + '</span>'; }).join('') + '</div></div>' +
-      '<div class="' + P + '-cursor" aria-hidden="true"><i></i></div></div></div>' +
-    '<div class="' + P + '-names">' + d.stages.map(function (n, i) {
-      return '<div data-s="' + i + '"><button type="button">' + e(n) + '</button>' + d.enter[i].map(function (p) { return link(p); }).join('') + '</div>'; }).join('') + '</div>' +
+    '<div class="' + P + '-rule" role="group" aria-label="' + e(d.rule) + '">' + d.stages.map(function (n, i) {
+      return '<div class="' + P + '-col" data-s="' + i + '"><div class="' + P + '-leaf" style="--face:var(--w' + i + ');--long:var(--n' + i + ')">' + (i ? '<i class="' + P + '-hinge" aria-hidden="true"></i>' : '') + '<div class="' + P + '-stage">' + link(n) + '</div></div>' +
+        '<div class="' + P + '-under">' + d.enter[i].map(function (p) { return link(p); }).join('') + '</div></div>'; }).join('') + '</div>' +
     '<div class="' + P + '-band"><div class="' + P + '-strap"><span>' + e(d.band) + '</span></div><div class="' + P + '-holds">' + d.hold.map(function (p) { return link(p); }).join('') + '</div>' +
     '<p class="' + P + '-held">' + d.held.map(function (l) { return '<span>' + e(l.words) + ' </span>'; }).join('') + '</p></div>';
-  var rule = root.querySelector('.' + P + '-rule'), say = root.querySelector('.' + P + '-say'), spans = say.querySelectorAll('span'), held_ = root.querySelectorAll('.fpn-held span'), cur = root.querySelector('.' + P + '-cursor'), at = root.querySelector('.' + P + '-at');
+  var rule = root.querySelector('.' + P + '-rule'), say = root.querySelector('.' + P + '-say'), spans = say.querySelectorAll('span'), held_ = root.querySelectorAll('.fpn-held span'), cols = root.querySelectorAll('.' + P + '-col');
   function set(n, moving) {
     root.classList.toggle(P + '-end', n === N - 1);
     d.lines.forEach(function (l, i) {
@@ -1259,24 +1489,25 @@ KPiece.kinds['field-person'] = function (root, d, t) {
   }
   function go(n, moving) {
     now = Math.max(0, Math.min(N - 1, n)); set(now, moving);
-    cur.style.left = (now + .5) / N * 100 + '%'; at.textContent = d.stages[now];
-    rule.setAttribute('aria-valuenow', now + 1); rule.setAttribute('aria-valuetext', d.stages[now]);
-    root.querySelectorAll('[data-s]').forEach(function (g) { var i = +g.getAttribute('data-s'); g.className = i === now ? P + '-now' : i < now ? '' : P + '-later'; });
+    cols.forEach(function (c, i) { c.classList.toggle(P + '-now', i === now); var a = c.querySelector('.' + P + '-stage a'); if (i === now) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
   }
-  function move(n) { if (n !== now && n >= 0 && n < N) go(n, true); }
-  function from(ev) { var b = rule.getBoundingClientRect(); move(Math.max(0, Math.min(N - 1, Math.floor((ev.clientX - b.left) / b.width * N)))); }
+  // the rule lies a little folded until it is first taken up, then straightens
+  function move(n) { if (n < 0 || n >= N) return; rule.classList.add(P + '-open'); if (n !== now) go(n, true); }
+  function under(ev) { for (var i = 0; i < N; i++) { var b = cols[i].firstChild.getBoundingClientRect(); if (ev.clientX >= b.left && ev.clientX <= b.right && ev.clientY >= b.top - 12 && ev.clientY <= b.bottom + 12) return i; } return -1; }
   var held = false;
-  rule.addEventListener('pointerdown', function (ev) { held = true; try { rule.setPointerCapture(ev.pointerId); } catch (z) {} from(ev); });
-  rule.addEventListener('pointermove', function (ev) { if (held) from(ev); });
+  rule.addEventListener('pointerdown', function (ev) { if (ev.target.closest('a') || ev.button) return; var i = under(ev); if (i < 0) return; held = true; try { rule.setPointerCapture(ev.pointerId); } catch (z) {} move(i); });
+  rule.addEventListener('pointermove', function (ev) { if (!held) return; var i = under(ev); if (i >= 0) move(i); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (k) { rule.addEventListener(k, function () { held = false; }); });
+  rule.addEventListener('focusin', function (ev) { var c = ev.target.closest('.' + P + '-col'); if (c && ev.target.matches(':focus-visible')) move(+c.getAttribute('data-s')); });
   rule.addEventListener('keydown', function (ev) {
-    var k = ev.key, n = k === 'ArrowRight' || k === 'ArrowUp' ? now + 1 : k === 'ArrowLeft' || k === 'ArrowDown' ? now - 1 : k === 'Home' ? 0 : k === 'End' ? N - 1 : null;
-    if (n != null) { ev.preventDefault(); ev.stopPropagation(); move(n); }
+    var k = ev.key, c = ev.target.closest('.' + P + '-col'), at = c ? +c.getAttribute('data-s') : now;
+    var n = k === 'ArrowRight' || k === 'ArrowDown' ? at + 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? at - 1 : k === 'Home' ? 0 : k === 'End' ? N - 1 : null;
+    if (n == null || n < 0 || n >= N) return;
+    ev.preventDefault(); ev.stopPropagation(); cols[n].querySelector('.' + P + '-stage a').focus({ preventScroll: true }); move(n);
   });
   root.addEventListener('click', function (ev) {
-    var a = ev.target.closest('a.internal-link'), b = ev.target.closest('button');
+    var a = ev.target.closest('a.internal-link');
     if (a && window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute('data-href'), '', ev.ctrlKey || ev.metaKey); }
-    else if (b) move(+b.parentNode.getAttribute('data-s'));
   });
   // the statement keeps the height of its longest state, so the rule never moves under the hand
   function measure() {
@@ -1378,14 +1609,47 @@ KPiece.kinds["field-power"] = function (root, d, t) {
   if (window.ResizeObserver) new ResizeObserver(fit).observe(root);
   fit();
 
-  // touch: a tap brings a bill forward, a tap on the wall or elsewhere puts it back
-  root.addEventListener("click", function (e) {
-    var a = e.target.closest("a.internal-link");
-    if (a && window.app && window.app.workspace) { e.preventDefault(); e.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute("data-href"), "", e.ctrlKey || e.metaKey); return; }
-    var on = e.target.closest(".bill");
-    bills.forEach(function (x) { x.classList.toggle("up", x === on); });
+  // one bill is raised at a time: the one whose own place on the wall is under the pointer. A raised bill hides its neighbours' edges,
+  // so the question is always asked of the places they hang in and never of the raised sheet.
+  var wall = root.querySelector(".wall"), up = null, stacked = false;
+  function raise(el) {
+    if (el === up) return;
+    if (up) up.classList.remove("up"); up = el; if (up) up.classList.add("up"); wall.classList.toggle("lit", !!up);
+  }
+  function under(e) {
+    if (stacked) return e.target.closest(".bill");
+    var r = wall.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * d.height, best = -1;
+    d.bills.forEach(function (b, i) { if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h && (best < 0 || b.z > d.bills[best].z)) best = i; });
+    return best < 0 ? null : bills[best];
+  }
+  var last = null, due = 0;
+  wall.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse") return; last = e;
+    if (!due) due = requestAnimationFrame(function () { due = 0; if (last) raise(under(last)); });
   });
-  root.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.contains(document.activeElement)) { bills.forEach(function (x) { x.classList.remove("up"); }); document.activeElement.blur(); } });
+  wall.addEventListener("pointerleave", function () { last = null; raise(null); });
+  wall.addEventListener("pointerenter", function () { stacked = getComputedStyle(bills[0]).position !== "absolute"; });
+  window.addEventListener("blur", function () { last = null; raise(null); });
+  root.addEventListener("focusin", function (e) { var b = e.target.closest(".bill"); if (b && e.target.matches(":focus-visible")) raise(b); });
+  root.addEventListener("focusout", function (e) { if (!last && !root.contains(e.relatedTarget)) raise(null); });
+  function follow(a, e) {
+    raise(null); if (document.activeElement && root.contains(document.activeElement)) document.activeElement.blur();
+    if (window.app && window.app.workspace) window.app.workspace.openLinkText(a.getAttribute("data-href"), "", e.ctrlKey || e.metaKey);
+    else if (!e.fromLink) a.click();
+  }
+  // a click anywhere on a bill opens its page; under a finger the first tap raises it and the second opens it
+  var touch = false, was = null;
+  root.addEventListener("pointerdown", function (e) { touch = e.pointerType !== "mouse"; was = up; });
+  root.addEventListener("click", function (e) {
+    var a = e.target.closest("a");
+    if (a && !a.classList.contains("internal-link")) return;
+    if (a) { if (window.app && window.app.workspace) { e.preventDefault(); e.stopPropagation(); follow(a, e); } else raise(null); return; }
+    var b = e.target.closest(".bill"); if (!b) { raise(null); return; }
+    if (String(getSelection())) return;
+    if (touch && was !== b) { raise(b); return; }
+    a = b.querySelector("a.internal-link"); if (a) follow(a, e);
+  });
+  root.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.contains(document.activeElement)) { raise(null); document.activeElement.blur(); } });
 };
 
 /* field-reality: the descent. One fall through the scales of what exists, in photographs that melt

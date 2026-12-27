@@ -7956,6 +7956,7 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/a-child-s-
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/acting-back-on-institutions/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/adapted-wants/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/adolescence-and-adulthood/
+https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/adolescence-and-early-adulthood/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/after-the-answer/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/agency-and-authorship/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/altruism-and-reciprocity/
@@ -7971,6 +7972,7 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/baseline-a
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/belonging-and-identity/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/binary-or-graded-personhood/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/biology-of-living-systems/
+https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/birth/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/blame-and-culpability/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/blame-and-fitness-for-office/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/blame-within-systems/
@@ -7984,6 +7986,7 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/care-and-c
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/care-for-what-consumes-it/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/character-and-virtue/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/cheap-and-costly-action/
+https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/childhood/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/childhood-and-protection/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/choosing-close-company/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/claims-created-by-building/
@@ -8004,6 +8007,7 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/courage-in
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/critical-thinking-and-causation/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/critical-window-for-personhood/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/dead-authority/
+https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/death/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/death-and-dying/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/deception-and-gaslighting/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/delay-that-cannot-be-undone/
@@ -8081,6 +8085,7 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/humans-and
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/humans-persons-and-people/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/ideals-of-excellence-compared/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/ideals-of-the-person/
+https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/illness-and-old-age/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/image-of-god-as-office/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/imposed-meanings/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/inherited-corruption-reading/
@@ -8118,6 +8123,7 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/making-roo
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/marriage-and-partnership/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/marriage-as-household-arrangement/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/material-security-and-restoration/
+https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/maturity/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/meaning-as-built/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/meaning-from-commitment/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-person/meaning-in-life/
