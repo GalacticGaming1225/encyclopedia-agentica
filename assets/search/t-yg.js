@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("yg",{"yggdrasil":[6522]});
+window.SEARCH_SHARD("yg",{"yggdrasil":[6523]});

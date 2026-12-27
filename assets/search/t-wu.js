@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("wu",{"wusten":[470,5215],"wunc":[848,321,43,3503],"wunderlich":[7305]});
+window.SEARCH_SHARD("wu",{"wusten":[470,5215],"wunc":[848,320,43,3504],"wunderlich":[7306]});

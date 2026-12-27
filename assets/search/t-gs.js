@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("gs",{"gsm8k":[7305]});
+window.SEARCH_SHARD("gs",{"gsm8k":[7306]});

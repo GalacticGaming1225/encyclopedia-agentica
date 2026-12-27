@@ -320,7 +320,7 @@ body.ency-theme-coachbuilt :is(a, button, input, select, textarea, [tabindex]):f
 body.ency-theme-coachbuilt .emap { --map-bg:#0d0a09; --map-bar:#1d0c08; --map-surface:#171210; --map-button:#1a1210; --map-button-hover:#33190f; --map-button-on:#5a2414; --map-border:#4a3522; --map-border-strong:#b08d4c;
  --map-accent:#5a2414; --map-accent-border:#c9a45c; --map-text:#f0e7d3; --map-text-strong:#fff6e2; --map-text-soft:#dccdac; --map-muted:#bfae8c; --map-faint:#a08f70; --map-focus:#fff1cc; --map-link:#a88f62; --map-near:#ecd9ae;
  --map-name:#e6d9bd; --map-name-head:#fbf0d6; --map-name-dim:#a8997c; --map-name-row:#e6d9bd; --map-halo:rgba(13,10,9,.94); --map-tip:rgba(38,16,10,.98); --map-shadow:rgba(0,0,0,.65);
- --map-level-0:#fff3d6; --map-level-1:#d9954a; --map-level-2:#b184c4; --map-level-3:#6ba6cc; --map-level-4:#69ad83; --map-field-1:rgb(218,182,110); --map-field-2:rgb(116,190,170); --map-field-3:rgb(208,136,172); --map-field-4:rgb(130,176,210); --map-field-5:rgb(218,142,110); --map-field-6:rgb(170,146,212); --map-field-7:rgb(216,126,142); --map-field-8:rgb(222,164,98); --map-field-9:rgb(120,194,200); --map-field-10:rgb(166,192,118); --map-field-11:rgb(142,164,218); --map-field-12:rgb(222,118,104); --map-field-13:rgb(208,196,116); --map-field-14:rgb(132,188,212); --map-field-15:rgb(192,138,204);
+ --map-level-0:#fff3d6; --map-level-1:#d9954a; --map-level-2:#b184c4; --map-level-3:#6ba6cc; --map-level-4:#69ad83; --map-field-1:#e3bd62; --map-field-2:#6fb158; --map-field-3:#a98cf0; --map-field-4:#58aef2; --map-field-5:#3fbf95; --map-field-6:#e2a283; --map-field-7:#f58cb0; --map-field-8:#f0892e; --map-field-9:#35c3cf; --map-field-10:#bcc33e; --map-field-11:#8090f6; --map-field-12:#e0453d; --map-field-13:#a8895f; --map-field-14:#a9bccb; --map-field-15:#cc62c4;
  --map-font:"Palatino Linotype",Palatino,Georgia,serif; background:radial-gradient(ellipse at 50% 45%, #1c1310, #0d0a09 72%); color:var(--map-text); }
 body.ency-theme-coachbuilt .emap .emap-bar { background:var(--ency-sheen), linear-gradient(rgba(14,3,1,.42),rgba(14,3,1,.42)), var(--cb-plank) center / 720px 300px; border-bottom:1px solid #c9a45c; box-shadow:0 3px 12px rgba(0,0,0,.55); }
 body.ency-theme-coachbuilt .emap .emap-legend { background:linear-gradient(rgba(14,3,1,.5),rgba(14,3,1,.5)), var(--cb-plank) center / 720px 300px; border-top:1px solid #c9a45c; }
@@ -340,48 +340,48 @@ body.ency-theme-coachbuilt .desk-voice { color: var(--ency-ink); border: 1px sol
 body.ency-theme-coachbuilt .desk-voice mark { background: #d8b66c; color: #17100a; }
 
 
-body.ency-theme-coachbuilt .article.article.hue-1 { --f1: 218,182,110; --deep: hsl(40,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="My own ideas and systems"] { color: rgb(218,182,110); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(1) { --h: 40; }
-body.ency-theme-coachbuilt .article.article.hue-2 { --f1: 116,190,170; --deep: hsl(166,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="Reality and nature"] { color: rgb(116,190,170); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(2) { --h: 166; }
-body.ency-theme-coachbuilt .article.article.hue-3 { --f1: 208,136,172; --deep: hsl(326,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="Mind and experience"] { color: rgb(208,136,172); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(3) { --h: 326; }
-body.ency-theme-coachbuilt .article.article.hue-4 { --f1: 130,176,210; --deep: hsl(206,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="Knowledge and reasoning"] { color: rgb(130,176,210); }
+body.ency-theme-coachbuilt .article.article.hue-1 { --f1: 227,189,98; --deep: hsl(42,38%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="My own ideas and systems"] { color: rgb(227,189,98); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(1) { --h: 42; }
+body.ency-theme-coachbuilt .article.article.hue-2 { --f1: 111,177,88; --deep: hsl(104,36%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="Reality and nature"] { color: rgb(111,177,88); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(2) { --h: 104; }
+body.ency-theme-coachbuilt .article.article.hue-3 { --f1: 169,140,240; --deep: hsl(257,38%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="Mind and experience"] { color: rgb(169,140,240); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(3) { --h: 257; }
+body.ency-theme-coachbuilt .article.article.hue-4 { --f1: 88,174,242; --deep: hsl(206,38%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="Knowledge and reasoning"] { color: rgb(88,174,242); }
 body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(4) { --h: 206; }
-body.ency-theme-coachbuilt .article.article.hue-5 { --f1: 218,142,110; --deep: hsl(16,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="Ethics and value"] { color: rgb(218,142,110); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(5) { --h: 16; }
-body.ency-theme-coachbuilt .article.article.hue-6 { --f1: 170,146,212; --deep: hsl(262,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="The person"] { color: rgb(170,146,212); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(6) { --h: 262; }
-body.ency-theme-coachbuilt .article.article.hue-7 { --f1: 216,126,142; --deep: hsl(348,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="Relationships and the body"] { color: rgb(216,126,142); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(7) { --h: 348; }
-body.ency-theme-coachbuilt .article.article.hue-8 { --f1: 222,164,98; --deep: hsl(30,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="Power and freedom"] { color: rgb(222,164,98); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(8) { --h: 30; }
-body.ency-theme-coachbuilt .article.article.hue-9 { --f1: 120,194,200; --deep: hsl(184,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="Society and culture"] { color: rgb(120,194,200); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(9) { --h: 184; }
-body.ency-theme-coachbuilt .article.article.hue-10 { --f1: 166,192,118; --deep: hsl(82,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="Work, property and economy"] { color: rgb(166,192,118); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(10) { --h: 82; }
-body.ency-theme-coachbuilt .article.article.hue-11 { --f1: 142,164,218; --deep: hsl(224,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="Law and government"] { color: rgb(142,164,218); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(11) { --h: 224; }
-body.ency-theme-coachbuilt .article.article.hue-12 { --f1: 222,118,104; --deep: hsl(6,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="Force, war and political orders"] { color: rgb(222,118,104); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(12) { --h: 6; }
-body.ency-theme-coachbuilt .article.article.hue-13 { --f1: 208,196,116; --deep: hsl(52,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="History and change"] { color: rgb(208,196,116); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(13) { --h: 52; }
-body.ency-theme-coachbuilt .article.article.hue-14 { --f1: 132,188,212; --deep: hsl(198,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="Technology and artificial intelligence"] { color: rgb(132,188,212); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(14) { --h: 198; }
-body.ency-theme-coachbuilt .article.article.hue-15 { --f1: 192,138,204; --deep: hsl(290,38%,17%); }
-body.ency-theme-coachbuilt .nav-folder-title[data-path="Religion"] { color: rgb(192,138,204); }
-body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(15) { --h: 290; }
+body.ency-theme-coachbuilt .article.article.hue-5 { --f1: 63,191,149; --deep: hsl(160,38%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="Ethics and value"] { color: rgb(63,191,149); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(5) { --h: 160; }
+body.ency-theme-coachbuilt .article.article.hue-6 { --f1: 226,162,131; --deep: hsl(20,38%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="The person"] { color: rgb(226,162,131); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(6) { --h: 20; }
+body.ency-theme-coachbuilt .article.article.hue-7 { --f1: 245,140,176; --deep: hsl(339,38%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="Relationships and the body"] { color: rgb(245,140,176); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(7) { --h: 339; }
+body.ency-theme-coachbuilt .article.article.hue-8 { --f1: 240,137,46; --deep: hsl(28,38%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="Power and freedom"] { color: rgb(240,137,46); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(8) { --h: 28; }
+body.ency-theme-coachbuilt .article.article.hue-9 { --f1: 53,195,207; --deep: hsl(185,38%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="Society and culture"] { color: rgb(53,195,207); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(9) { --h: 185; }
+body.ency-theme-coachbuilt .article.article.hue-10 { --f1: 188,195,62; --deep: hsl(63,38%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="Work, property and economy"] { color: rgb(188,195,62); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(10) { --h: 63; }
+body.ency-theme-coachbuilt .article.article.hue-11 { --f1: 128,144,246; --deep: hsl(232,38%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="Law and government"] { color: rgb(128,144,246); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(11) { --h: 232; }
+body.ency-theme-coachbuilt .article.article.hue-12 { --f1: 224,69,61; --deep: hsl(3,38%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="Force, war and political orders"] { color: rgb(224,69,61); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(12) { --h: 3; }
+body.ency-theme-coachbuilt .article.article.hue-13 { --f1: 168,137,95; --deep: hsl(35,30%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="History and change"] { color: rgb(168,137,95); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(13) { --h: 35; }
+body.ency-theme-coachbuilt .article.article.hue-14 { --f1: 169,188,203; --deep: hsl(206,25%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="Technology and artificial intelligence"] { color: rgb(169,188,203); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(14) { --h: 206; }
+body.ency-theme-coachbuilt .article.article.hue-15 { --f1: 204,98,196; --deep: hsl(305,38%,17%); }
+body.ency-theme-coachbuilt .nav-folder-title[data-path="Religion"] { color: rgb(204,98,196); }
+body.ency-theme-coachbuilt .article.article.level-front .callout[data-callout="blocks"] .callout-content > ul > li:nth-child(15) { --h: 305; }

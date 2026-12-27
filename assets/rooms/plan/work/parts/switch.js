@@ -4,7 +4,7 @@
 const P=window.KMS_PARTS,V=document.querySelector('.kms');if(!P||!V)return;
 const base=document.currentScript.src.replace(/[^/]*$/,''),url=u=>new URL(u,base).href;
 const trail=(V.querySelector('.callout[data-callout="trail"] .callout-title-inner, nav.crumb')||{textContent:''}).textContent.split('›').map(s=>s.trim()).filter(Boolean);
-const path=trail.filter(s=>s!=='Front page'),page=path[path.length-1]||document.title,field=path[0];
+const path=trail.filter(s=>s!=='Home page'),page=path[path.length-1]||document.title,field=path[0];
 let live={};
 const pick=s=>live[s]||(P.byPage[page]||{})[s]||(P.byField[field]||{})[s]||P.defaults[s];
 const near=set=>{for(const n of[...path].reverse())if(P.rank[n]&&(P.rank[n][set]||[]).length)return P.rank[n][set];return[]};   // this page, else the nearest page above it

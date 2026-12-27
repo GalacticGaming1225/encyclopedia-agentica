@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("ts",{"tsitsernakaberd":[821],"tsarist":[847,271],"tsmc":[1005,178,96],"tsars":[1118,3343],"tschinkel":[3968,1652],"tsar":[4461,479],"tsunami":[6723],"tse":[6785],"tsukiji":[8550]});
+window.SEARCH_SHARD("ts",{"tsitsernakaberd":[821],"tsarist":[847,270],"tsmc":[1004,178,96],"tsars":[1117,3344],"tschinkel":[3968,1652],"tsar":[4461,479],"tsunami":[6724],"tse":[6786],"tsukiji":[8551]});

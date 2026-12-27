@@ -10,6 +10,24 @@
 }
 
 
+.kms.kms.kms.hue-1 { --f1:227,189,98; }
+.kms.kms.kms.hue-2 { --f1:111,177,88; }
+.kms.kms.kms.hue-3 { --f1:169,140,240; }
+.kms.kms.kms.hue-4 { --f1:88,174,242; }
+.kms.kms.kms.hue-5 { --f1:63,191,149; }
+.kms.kms.kms.hue-6 { --f1:226,162,131; }
+.kms.kms.kms.hue-7 { --f1:245,140,176; }
+.kms.kms.kms.hue-8 { --f1:240,137,46; }
+.kms.kms.kms.hue-9 { --f1:53,195,207; }
+.kms.kms.kms.hue-10 { --f1:188,195,62; }
+.kms.kms.kms.hue-11 { --f1:128,144,246; }
+.kms.kms.kms.hue-12 { --f1:224,69,61; }
+.kms.kms.kms.hue-13 { --f1:168,137,95; }
+.kms.kms.kms.hue-14 { --f1:169,188,203; }
+.kms.kms.kms.hue-15 { --f1:204,98,196; }
+
+
+
 .kms.kms.kms.level-field    { --up:#8fc6f5; --up-l:52,152,219;  --here:#f0a86a; --here-l:230,126,59;  --down:#d3acec; --down-l:155,89,182; }
 .kms.kms.kms.level-category { --up:#f0a86a; --up-l:230,126,59;  --here:#d3acec; --here-l:155,89,182;  --down:#8fc6f5; --down-l:52,152,219; }
 .kms.kms.kms.level-core     { --up:#d3acec; --up-l:155,89,182;  --here:#8fc6f5; --here-l:52,152,219;  --down:#74dea2; --down-l:46,204,113; }
@@ -121,14 +139,14 @@
 .kms.kms.kms .callout[data-callout="node"] li:nth-child(4) { text-align:left; }
 .kms.kms.kms .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) { color:var(--here); }
 .kms.kms.kms .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)) a { color:var(--here); }
-.kms.kms.kms .callout[data-callout="node"] li:nth-child(3) { grid-column:2; border:2px solid rgb(var(--here-l)); background:#2a130c var(--cb-veneer); padding:7px 18px; font:700 16px/1.35 var(--head); color:#fff6e2; max-width:300px; box-shadow:0 0 0 3px var(--panel), 0 0 0 4px var(--brass-lo); }
+.kms.kms.kms .callout[data-callout="node"] li:nth-child(3) { grid-column:2; border:2px solid #d8b66c; background:linear-gradient(rgba(96,24,17,.82),rgba(66,14,11,.88)), #5a1d16 var(--cb-veneer); padding:7px 18px; font:700 16px/1.35 var(--head); color:#fff6e2; max-width:300px; box-shadow:0 0 0 3px var(--panel), 0 0 0 4px var(--brass-lo); }
 .kms.kms.kms .callout[data-callout="node"] li:nth-child(3) strong { font-weight:700; }
 .kms.kms.kms .callout[data-callout="node"] li:nth-child(5) { grid-column:1/-1; display:flex; flex-wrap:wrap; justify-content:center; gap:7px; border-top:1px solid var(--brass); margin-top:16px !important; padding-top:13px; }
 .kms.kms.kms .callout[data-callout="node"] li:nth-child(5):not(:has(a)) { display:none; }
 .kms.kms.kms .callout[data-callout="node"] li:is(:nth-child(2),:nth-child(4)):not(:has(a)) { visibility:hidden; }
 .kms.kms.kms .callout[data-callout="node"] li em { font-style:normal; color:inherit; }
 .kms.kms.kms .callout[data-callout="node"] li:nth-child(5) strong { font-weight:400; }
-.kms.kms.kms .callout[data-callout="node"] li:nth-child(5) a { display:inline-block; margin:0; border:1px solid rgba(var(--down-l),.65); border-top:2px solid rgb(var(--down-l)); border-radius:0; background:rgba(var(--down-l),.13); padding:2px 11px 3px; font-size:14px; color:var(--down); }
+.kms.kms.kms .callout[data-callout="node"] li:nth-child(5) a { display:inline-block; margin:0; border:1px solid rgba(var(--f1),.65); border-top:2px solid rgb(var(--f1)); border-radius:0; background:rgba(var(--f1),.13); padding:2px 11px 3px; font-size:14px; color:rgb(var(--f1)); }
 
 
 .kms.kms.kms .callout[data-callout="claim"] { display:flow-root; border:1px solid var(--brass); padding:5px; background:#1a110c !important; }
@@ -248,6 +266,11 @@
 }
 
 
+
+.kms.kms.kms.kms.kms .callout[data-callout="node"] li:nth-child(3) { background:linear-gradient(rgba(104,24,18,.86),rgba(66,14,11,.92)), #5a1d16 !important; background-blend-mode:normal !important; border-color:#d8b66c !important; }
+.kms.kms.kms.kms.kms .callout[data-callout="node"] li:nth-child(1) { border-color:rgba(216,182,108,.6) !important; background:rgba(216,182,108,.07) !important; }
+.kms.kms.kms.kms.kms .callout[data-callout="node"] li:nth-child(1) a { color:#f0e2c0 !important; }
+.kms.kms.kms.kms.kms .callout[data-callout="node"] li:nth-child(5) a { border-color:rgba(var(--f1),.65) !important; border-top-color:rgb(var(--f1)) !important; background:rgba(var(--f1),.14) !important; color:color-mix(in srgb, rgb(var(--f1)) 62%, #fff) !important; }
 body.mock { margin:0; background:#0d0d0d; }
 body.mock .markdown-preview-view { height:auto; overflow:visible; position:static; width:auto; }
 body.mock .markdown-preview-sizer::after { content:""; display:block; clear:both; }

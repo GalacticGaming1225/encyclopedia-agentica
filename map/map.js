@@ -9,7 +9,7 @@
 const Wheel = (function () {
   const TAU = Math.PI * 2;
   const LEVELS = ['front', 'field', 'category', 'core', 'subpage'];
-  const LEVEL_NAMES = ['Front page', 'Field', 'Category', 'Core page', 'Subpage'];
+  const LEVEL_NAMES = ['Home page', 'Field', 'Category', 'Core page', 'Subpage'];
   const UNWRITTEN_ALPHA = .42; /* unwritten: the same color, dimmer */
   /* every color comes from a --map-* variable declared at the top of styles.css */
   const THEME = ['bg', 'text', 'text-strong', 'muted', 'link', 'near', 'halo', 'tip', 'name', 'name-head', 'name-dim', 'name-row', 'border', 'disc', 'bronze', 'sheet'];
@@ -41,7 +41,7 @@ const Wheel = (function () {
     const list = records.map(r => Object.assign({}, r, { lv: rank(r), number: String(r.number || ''), state: r.state || '', about: r.about || '' }));
     list.sort((a, b) => a.lv - b.lv || cmp(a.number, b.number) || cmp(a.id, b.id));
     const byId = new Map(); list.forEach((n, i) => { n.i = i; n.kids = []; n.near = []; n.p = -1; byId.set(n.id, i); });
-    let root = byId.has('Front page') ? byId.get('Front page') : list.findIndex(n => n.lv === 0);
+    let root = byId.has('Home page') ? byId.get('Home page') : list.findIndex(n => n.lv === 0);
     if (root < 0) root = 0;
     const fieldNodes = list.filter(n => n.lv === 1);
     let orphans = 0;
@@ -65,7 +65,7 @@ const Wheel = (function () {
     const seenPair = new Set();
     for (const [a, b] of pairs || []) {
       const i = byId.get(a), j = byId.get(b);
-      if (i === undefined || j === undefined || i === j || list[i].p === j || list[j].p === i || !list[i].lv || !list[j].lv) continue; /* links to front pages are navigation, not neighbours */
+      if (i === undefined || j === undefined || i === j || list[i].p === j || list[j].p === i || !list[i].lv || !list[j].lv) continue; /* links to home pages are navigation, not neighbours */
       const key = Math.min(i, j) * 100000 + Math.max(i, j); if (seenPair.has(key)) continue; seenPair.add(key);
       list[i].near.push(j); list[j].near.push(i);
     }
@@ -101,11 +101,7 @@ const Wheel = (function () {
     const shared = (keys, most) => { const by = new Map(); for (const n of list) for (const k of new Set(keys(n))) { let a = by.get(k); if (!a) by.set(k, a = []); a.push(n.i); } for (const a of by.values()) if (a.length <= most) for (let x = 0; x < a.length; x++) for (let y = x + 1; y < a.length; y++) join(a[x], a[y], 1 / (a.length - 1)); };
     shared(n => n.works, 8); shared(n => (n.built || []).map(t => plain(t)), 6);
     for (const n of list) n.shared = [...also[n.i].keys()].sort((a, b) => also[n.i].get(b) - also[n.i].get(a) || byRank(a, b)).slice(0, 40);
-    /* the strongest ties between fields, for their size */
-    const tie = new Map();
-    for (const n of list) for (const k of n.far) { const a = n.f, b = list[k].f; if (b > a) tie.set(a * 100 + b, (tie.get(a * 100 + b) || 0) + 1); }
-    const ties = [...tie].map(([key, c]) => ({ a: Math.floor(key / 100), b: key % 100, n: c, w: c / Math.sqrt((list[fields[Math.floor(key / 100)]].below + 1) * (list[fields[key % 100]].below + 1)) })).sort((p, q) => q.w - p.w);
-    return { nodes: list, byId, root, fields, hue, orphans, ranked, works, order: order_imp, urgent: order_weak, ties };
+    return { nodes: list, byId, root, fields, hue, orphans, ranked, works, order: order_imp, urgent: order_weak };
   }
 
   /* ------------------------------------------------------------------ list
@@ -193,17 +189,56 @@ const Wheel = (function () {
     return spans;
   }
 
-  const WHEEL = { field: 250, cat: 350, catStagger: 38, catRows: 4, core: 500, stagger: 32, rows: 8, s0: 744, s1: 864, d0: 850, d1: 868, step: 8.4, fill: true };
+  const HUB = 246; /* inside it stand the home page and the core notes; the fields begin outside */
+  const WHEEL = { field: 306, cat: 386, catStagger: 30, catRows: 4, core: 500, stagger: 32, rows: 8, s0: 744, s1: 864, d0: 850, d1: 868, step: 8.4, fill: true };
 
-  function extras(M, P) { /* other front pages sit beside the root */
-    let k = 0;
-    for (const n of M.nodes) if (n.p < 0 && n.i !== M.root) { P.x[n.i] = 36 * (k % 2 ? -1 : 1) * (1 + (k >> 1)); P.y[n.i] = -34; k++; }
+  /* the core notes stand in a ring around the home page, clockwise from the top, under their short names */
+  const CORE = [['Directory', 'Directory']];
+  const SHORT = new Map(CORE);
+  function extras(M, P) {
+    const at = n => { const k = CORE.findIndex(c => c[0] === n.id); return k < 0 ? 99 : k; }, L = M.nodes.filter(n => n.p < 0 && n.i !== M.root).sort((a, b) => at(a) - at(b));
+    P.x[M.root] = 0; P.y[M.root] = L.length ? -74 : 0; L.forEach((n, k) => { P.x[n.i] = 0; P.y[n.i] = 62 + 90 * k; });
+  }
+
+  /* the opening wheel: one column to a division. Inside to outside: its dot, its main ideas in single file,
+     then its smaller pages, out to the rim. Dots only: a name shows when a dot is pointed at, or on coming closer */
+  const DIAL = { cat: 380, idea: 408, ideaStep: 21, ideas: 215, page: 17, end: 866, step: 11.5 };
+  function dial(M, P, gap) {
+    const N = M.nodes, spans = [], put = (i, r, a, room) => { P.x[i] = r * Math.sin(a); P.y[i] = -r * Math.cos(a); P.room[i] = room; }, long = i => N[i].id.length > 35;
+    const plan = M.fields.map(f => {
+      const cols = [], loose = { cat: -1, ideas: [], pages: [], rest: [] };
+      const fill = (i, c) => { for (const k of N[i].kids) { if (N[k].lv === 2) { own(k); continue; } (N[k].lv === 3 ? c.ideas : c.pages).push(k); fill(k, c); } };
+      const own = i => { const c = { cat: i, ideas: [], pages: [] }; cols.push(c); fill(i, c); };
+      fill(f, loose); if (loose.ideas.length + loose.pages.length || !cols.length) cols.push(loose);
+      for (const c of cols) c.w = 1 + .4 * clamp((c.ideas.length + c.pages.length - 45) / 110, 0, 1) + (c.cat >= 0 && long(c.cat) ? .8 : 0);
+      return { f, cols };
+    });
+    const total = plan.reduce((t, p) => t + p.cols.reduce((u, c) => u + c.w, 0), 0), free = TAU - gap * plan.length;
+    let a = gap / 2;
+    for (const { f, cols } of plan) {
+      const f0 = a;
+      for (const c of cols) {
+        const w = free * c.w / total, mid = a + w / 2, pad = w * .14, set = (i, a0, a1) => { P.a0[i] = a0; P.a1[i] = a1; };
+        if (c.cat >= 0) { put(c.cat, DIAL.cat, mid, Math.min(8.5, w * DIAL.cat * .4)); set(c.cat, a, a + w); P.wide[c.cat] = w; }
+        const comb = i => { P.comb[i] = r - step + 9; }, step = Math.min(DIAL.ideaStep, DIAL.ideas / Math.max(1, c.ideas.length)); let r = DIAL.idea;
+        for (const i of c.ideas) { put(i, r, mid, Math.min(step * .3, w * r * .34)); set(i, a, a + w); r += step; }
+        const r0 = r + DIAL.page - step, got = c.pages.length ? pack(a + pad, a + w - pad, r0, DIAL.end, c.pages.length, DIAL.step) : [];
+        /* the pack may have tightened: the dots shrink with it, and never touch */
+        const rows = [...new Set(got.map(q => q[0]))], room = rows.length > 1 ? (rows[1] - rows[0]) / 1.05 * .37 : 4.2;
+        for (const i of c.pages) comb(i);
+        got.forEach((q, k) => { put(c.pages[k], q[0], q[1], room); set(c.pages[k], q[1] - 3 / q[0], q[1] + 3 / q[0]); });
+        a += w;
+      }
+      put(f, WHEEL.field, (f0 + a) / 2, 0); P.a0[f] = f0; P.a1[f] = a; spans.push([f0, a]); a += gap;
+    }
+    return spans;
   }
 
   function layoutWheel(M) {
     const P = newPos(M.nodes.length), gap = .022, N = M.nodes;
     P.a0 = new Float64Array(N.length); P.a1 = new Float64Array(N.length); /* each page's own slice of the circle */
-    P.spans = arrange(M, P, M.fields, 0, 0, gap / 2, gap, WHEEL);
+    P.room = new Float64Array(N.length); P.comb = new Float64Array(N.length); P.wide = {}; /* the widest each dot may be, and each division's angle */
+    P.spans = dial(M, P, gap);
     /* a page with pages inside covers them all: widen from the leaves upward */
     const order = [M.root]; for (let h = 0; h < order.length; h++) for (const c of N[order[h]].kids) order.push(c);
     for (let h = order.length - 1; h > 0; h--) { const i = order[h], p = N[i].p; if (N[p].lv >= 4) { P.a0[p] = Math.min(P.a0[p], P.a0[i]); P.a1[p] = Math.max(P.a1[p], P.a1[i]); } }
@@ -211,24 +246,75 @@ const Wheel = (function () {
     return P;
   }
 
+  /* which fields stand together: two shelves above, two below, those with the most links side by side */
+  const SHELVES = [
+    { name: 'Nature, mind and knowledge', row: 0, has: ['Mind and experience', 'Knowledge and reasoning', 'Reality and nature'] },
+    { name: 'The person and the good life', row: 0, has: ['Ethics and value', 'The person', 'Relationships and the body', 'Religion'] },
+    { name: '', row: 1, has: ['My own ideas and systems'] },
+    { name: 'Society, work and history', row: 2, has: ['History and change', 'Society and culture', 'Work, property and economy', 'Technology and artificial intelligence'] },
+    { name: 'Power, law and war', row: 2, has: ['Power and freedom', 'Law and government', 'Force, war and political orders'] }];
+  const CLUMP = 9.8; /* a cluster is a small wheel: every idea has a sector of its own round the division, and its pages hang from it in straight columns */
+  function cluster(M, g) {
+    const N = M.nodes, ideas = g.ids.filter(i => N[i].lv === 3), under = new Map(ideas.map(i => [i, []])), lone = [];
+    for (const i of g.ids) if (N[i].lv !== 3) { let p = N[i].p; while (p >= 0 && N[p].lv === 4) p = N[p].p; if (under.has(p)) under.get(p).push(i); else lone.push(i); } /* a page under a page stands with their idea */
+    const parts = ideas.map(i => ({ i, kids: under.get(i) })); if (lone.length) parts.push({ i: -1, kids: lone });
+    g.gap = .3; let best = null; const A = TAU - g.gap, most = Math.max(1, ...parts.map(p => p.kids.length));
+    for (let m = 1; m <= Math.min(most, 14); m++) { const wide = parts.map(p => Math.max(1.15, Math.ceil(p.kids.length / m)) + .35), sum = wide.reduce((a, b) => a + b, 0), r1 = Math.max(CLUMP * 1.5, sum * CLUMP * 1.05 / A - CLUMP * .25, parts.length * 12 / A), R = r1 + CLUMP * (most > 0 && parts.some(p => p.kids.length) ? m + .15 : 0); if (!best || R < best.R) best = { m, wide, sum, r1, R }; }
+    g.fan = parts; g.best = best; return (best ? best.R : 0) + 8;
+  }
   function layoutIslands(M) {
-    const P = newPos(M.nodes.length), isles = [], placed = [{ x: 0, y: 0, r: 95 }];
-    for (const f of M.fields) {
-      const r = 8.6 * Math.sqrt(M.nodes[f].below + 1) + 40;
-      let x = 0, y = 0;
-      for (let t = 0; ; t++) { /* first free spot on a wide spiral */
-        const d = 1.5 * t, a = t * .21 - 1.9;
-        x = Math.cos(a) * d * 1.75; y = Math.sin(a) * d;
-        if (placed.every(q => Math.hypot(q.x - x, q.y - y) > q.r + r + 74)) break;
-      }
-      placed.push({ x, y, r }); isles.push({ x, y, r });
-    }
-    M.fields.forEach((f, k) => {
-      const { x, y, r } = isles[k];
-      arrange(M, P, [f], x, y, 0, .06, { field: 0, cat: .32 * r, catStagger: .05 * r, core: .48 * r, stagger: .055 * r, s0: .66 * r, s1: .91 * r, d0: .94 * r, d1: r, step: 8.4 });
+    const N = M.nodes, P = newPos(N.length), isles = []; P.room = new Float64Array(N.length); P.clump = {};
+    M.fields.forEach(f => {
+      const groups = [], loose = { cat: -1, ids: [] };
+      const fill = (i, g) => { for (const k of N[i].kids) { if (N[k].lv === 2) { own(k); continue; } g.ids.push(k); fill(k, g); } };
+      const own = i => { const g = { cat: i, ids: [] }; groups.push(g); fill(i, g); };
+      fill(f, loose); if (loose.ids.length) groups.push(loose);
+      for (const g of groups) { g.ids.sort((a, b) => N[a].lv - N[b].lv || N[b].imp - N[a].imp || a - b); g.r = cluster(M, g); }
+      groups.sort((a, b) => b.r - a.r);
+      /* the seal in the middle, the divisions at even angles round it: the larger ones on the outer ring, the smaller between them on the inner */
+      const n = groups.length, out = groups.slice(0, Math.ceil(n / 2)), inn = groups.slice(Math.ceil(n / 2)), set = [];
+      for (let k = 0; k < n; k++) set.push(k % 2 ? inn[(k - 1) / 2] : out[k / 2]);
+      const at = (d0, d1) => set.forEach((g, k) => { const a = k * TAU / n, d = k % 2 ? d1 : d0; g.x = d * Math.sin(a); g.y = -d * Math.cos(a); }), clear = () => set.every((g, k) => set.every((q, m) => m <= k || Math.hypot(g.x - q.x, g.y - q.y) >= g.r + q.r + 5));
+      let best = null; const lo = 58 + Math.max(0, ...inn.map(g => g.r)), lo0 = 58 + Math.max(...out.map(g => g.r));
+      for (let d1 = lo; d1 < lo + 160; d1 += 4) for (let d0 = Math.max(lo0, d1); d0 < lo0 + 260; d0 += 4) { if (best && d0 >= best[0]) break; at(d0, d1); if (clear()) { best = [d0, d1]; break; } }
+      if (!best) best = [lo0 + 260, lo + 160]; at(...best);
+      /* the shore: how far the island reaches in each direction, smoothed */
+      const K = 120, raw = Array.from({ length: K }, (_, k) => { const a = k * TAU / K, ux = Math.sin(a), uy = -Math.cos(a); let r = 64; for (const g of set) { const t = g.x * ux + g.y * uy, off = Math.abs(g.x * uy - g.y * ux), R = g.r + 13; if (t > 0 && off < R) r = Math.max(r, t + Math.sqrt(R * R - off * off)); } return r; });
+      let shore = raw; for (let n = 0; n < 5; n++) { const q = shore; shore = q.map((v, k) => Math.max(raw[k], (q[(k + K - 1) % K] + 2 * v + q[(k + 1) % K]) / 4)); } /* it rounds the bays and never cuts a cluster */
+      isles.push({ f, set, shore, x: 0, y: 0, r: Math.max(...shore) });
     });
-    extras(M, P);
-    P.isles = isles;
+    const reach = (q, dir) => { let m = 0; q.shore.forEach((r, k) => { const a = k * TAU / q.shore.length; m = Math.max(m, r * (dir === 'x+' ? Math.sin(a) : dir === 'x-' ? -Math.sin(a) : dir === 'y+' ? -Math.cos(a) : Math.cos(a))); }); return m; };
+    for (const q of isles) { q.up = reach(q, 'y-'); q.down = reach(q, 'y+'); q.left = reach(q, 'x-'); q.right = reach(q, 'x+'); const at = SHELVES.findIndex(z => z.has.includes(N[q.f].id)); q.shelf = at < 0 ? 2 : at; q.row = SHELVES[q.shelf].row; q.at = at < 0 ? 99 : SHELVES[at].has.indexOf(N[q.f].id); } /* a new field joins the middle row until it is given a shelf */
+    const GAP = 40, APART = 130, NAME = 170, HEAD = 84, rows = [0, 1, 2].map(r => isles.filter(q => SHELVES[q.shelf].row === r).sort((a, b) => a.shelf - b.shelf || a.at - b.at));
+    let y = 0, half = 0;
+    rows.forEach((L, r) => {
+      const up = Math.max(0, ...L.map(q => q.up)), down = Math.max(0, ...L.map(q => q.down)); y += r === 1 ? 34 : HEAD;
+      let x = 0; L.forEach((q, k) => { if (k) x += L[k - 1].shelf === q.shelf ? GAP : APART; const w = Math.max(q.left + q.right, 420); q.px = x + w / 2 + (q.left - q.right) / 2; x += w; q.cell = w + GAP; q.py = y + (up + down) / 2 + (q.up - q.down) / 2; });
+      for (const q of L) q.px -= x / 2; half = Math.max(half, x / 2 + 40); y += up + down + NAME;
+    });
+    const ox = half, oy = y / 2, mid = rows[1][0];
+    for (const q of isles) {
+      q.x = q.px; q.y = q.py - oy;
+      const put = (i, x, y, room) => { P.x[i] = q.x + x; P.y[i] = q.y + y; P.cx[i] = q.x; P.cy[i] = q.y; P.room[i] = room; };
+      put(q.f, 0, 0, 0);
+      for (const g of q.set) {
+        if (g.cat >= 0) { put(g.cat, g.x, g.y, 6); P.clump[g.cat] = g.r - 8; }
+        const { m, wide, sum, r1 } = g.best, A = TAU - g.gap; let a = Math.atan2(-g.y, -g.x) + g.gap / 2; /* the first sector starts beside the spoke that comes from the seal */
+        g.fan.forEach((p, k) => {
+          const w = A * wide[k] / sum, mid = a + w / 2; a += w; if (p.i >= 0) put(p.i, g.x + r1 * Math.cos(mid), g.y + r1 * Math.sin(mid), 4.6);
+          const cols = Math.ceil(p.kids.length / m), step = A / sum; p.kids.forEach((i, z) => { const col = z % cols, row = Math.floor(z / cols), b = mid + (col - (cols - 1) / 2) * step, r = r1 + CLUMP * (row + 1.15); put(i, g.x + r * Math.cos(b), g.y + r * Math.sin(b), 3.1); });
+        });
+      }
+    }
+    /* the home page and the directory keep the middle row, one on either side of my own ideas */
+    const away = (mid ? Math.max(mid.left, mid.right) : 0) + 190, rest = N.filter(n => n.lv === 0 && n.i !== M.root);
+    P.x[M.root] = rest.length ? -away : 0; P.y[M.root] = mid ? (rest.length ? mid.y : mid.y - mid.up - 100) : 0; rest.forEach((n, k) => { P.x[n.i] = away; P.y[n.i] = (mid ? mid.y : 0) + 90 * k; });
+    P.isles = isles; P.box = [-ox, -oy, ox, oy];
+    /* a shelf: one soft shape under its islands and their names */
+    P.shelves = SHELVES.map((z, k) => ({ name: z.name, isles: isles.filter(q => q.shelf === k) })).filter(z => z.name && z.isles.length > 1);
+    for (const z of P.shelves) {
+      z.box = [Math.min(...z.isles.map(q => Math.min(q.x - q.left, q.x - 165))) - 34, Math.min(...isles.filter(q => SHELVES[q.shelf].row === SHELVES[z.isles[0].shelf].row).map(q => q.y - q.up)) - 26, Math.max(...z.isles.map(q => Math.max(q.x + q.right, q.x + 165))) + 34, Math.max(...isles.filter(q => SHELVES[q.shelf].row === SHELVES[z.isles[0].shelf].row).map(q => q.y + q.down)) + 186]; z.x = (z.box[0] + z.box[2]) / 2; z.y = z.box[1];
+    }
     return P;
   }
 
@@ -549,9 +635,7 @@ const Wheel = (function () {
     fitAll(mode) {
       mode = mode || this.view.kind;
       if (mode !== 'islands') return this.fitBox(-RIM, -RIM, RIM, RIM, this.W > 900 ? 178 : 120, this.W > 900 ? 44 : 56);
-      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-      for (const c of this.pos.islands.isles) { x0 = Math.min(x0, c.x - c.r); x1 = Math.max(x1, c.x + c.r); y0 = Math.min(y0, c.y - c.r); y1 = Math.max(y1, c.y + c.r); }
-      return this.fitBox(x0, y0, x1, y1, this.W > 900 ? 60 : 16, this.W > 900 ? 50 : 62);
+      const [x0, y0, x1, y1] = this.pos.islands.box; return this.fitBox(x0, y0, x1, y1, this.W > 900 ? 40 : 12, this.W > 900 ? 22 : 40);
     }
     fitNode(i, mode) {
       mode = mode || this.view.kind;
@@ -594,7 +678,7 @@ const Wheel = (function () {
       let a0 = W.a0[i], a1 = W.a1[i], r0 = Math.hypot(W.x[i], W.y[i]), r1 = RIM;
       if (n.lv >= 4) { const st = [i]; r1 = r0; while (st.length) { const k = st.pop(), r = Math.hypot(W.x[k], W.y[k]); r0 = Math.min(r0, r); r1 = Math.max(r1, r); for (const c of this.M.nodes[k].kids) st.push(c); } r0 -= 40; r1 += 40; }
       else r0 -= n.lv === 1 ? 45 : 30;
-      return { a0, a1, r0: Math.max(130, r0), r1: Math.min(RIM, r1) };
+      return { a0, a1, r0: Math.max(HUB, r0), r1: Math.min(RIM, r1) };
     }
     fitSlice(i, rot) {
       const P = this.positions({ kind: 'wheel', slice: i, alone: false, rot, dir: this.view.dir }); if (P.block) return this.fitBlock(P.block);
@@ -617,7 +701,7 @@ const Wheel = (function () {
       }
       if (this.view.kind !== 'wheel') return -1;
       const r = Math.hypot(x, y), M = this.M, N = M.nodes, W = this.pos.wheel;
-      if (r < 130) return M.root;
+      if (r < HUB) return M.root;
       if (r > RIM + 12) return -1;
       let a = Math.atan2(x, -y) - this.view.rot; a -= TAU * Math.floor(a / TAU);
       const inside = i => a >= W.a0[i] && a <= W.a1[i];
@@ -790,8 +874,8 @@ const Wheel = (function () {
       if (view.alone) { const P = shape || this.aloneLayout(view); out.set('iso', { f: P.f, a: 1, full: P.flat ? 0 : 1, pts: screen(P.poly) }); return out; }
       const sector = (a0, a1, r0, r1) => { const p = new Float64Array(SEG * 4); for (let k = 0; k < SEG; k++) { const u = k / (SEG - 1), a = a0 + (a1 - a0) * u + view.rot, b = a1 - (a1 - a0) * u + view.rot; p[2 * k] = r1 * Math.sin(a); p[2 * k + 1] = -r1 * Math.cos(a); p[2 * (SEG + k)] = r0 * Math.sin(b); p[2 * (SEG + k) + 1] = -r0 * Math.cos(b); } return screen(p); };
       this.M.fields.forEach((i, f) => {
-        if (view.kind === 'wheel') { const [a0, a1] = this.pos.wheel.spans[f]; out.set('f' + f, { f, a: 1, full: 0, pts: sector(a0, a1, 190, RIM) }); }
-        else { const q = this.pos.islands.isles[f], [a0, a1] = this.pos.wheel.spans[f], p = new Float64Array(SEG * 4); circle(p, q.x, q.y, q.r + 14, (a0 + a1) / 2); out.set('f' + f, { f, a: 1, full: 1, pts: screen(p) }); }
+        if (view.kind === 'wheel') { const [a0, a1] = this.pos.wheel.spans[f]; out.set('f' + f, { f, a: 1, full: 0, pts: sector(a0, a1, HUB, RIM) }); }
+        else { const q = this.pos.islands.isles[f], [a0, a1] = this.pos.wheel.spans[f], p = new Float64Array(SEG * 4); for (let k = 0; k < SEG * 2; k++) { const u = k < SEG ? k / (SEG - 1) : 1 + (k - SEG) / (SEG - 1), t = (a0 + a1) / 2 - Math.PI / 2 + Math.PI * u, n = q.shore.length, z = ((t / TAU) % 1 + 1) % 1 * n, r = q.shore[Math.floor(z) % n]; p[2 * k] = q.x + r * Math.sin(t); p[2 * k + 1] = q.y - r * Math.cos(t); } out.set('f' + f, { f, a: 1, full: 1, pts: screen(p) }); }
       });
       if (ref >= 0) { /* where the slice that is about to stand alone sits now */
         const n = this.M.nodes[ref];
@@ -1053,7 +1137,7 @@ const Wheel = (function () {
     /* ---- legend, card, search ---- */
     dot(color, parent, dim, n) { const d = this.el('span', 'emap-dot', undefined, parent); d.style.setProperty('--emap-dot', color); if (dim) d.classList.add('emap-faded'); if (this.weak && n && n.weak >= 2) d.classList.add('emap-hollow'); return d; }
     drawLegend() {
-      const L = this.legend, M = this.M; L.textContent = ''; if (!M) return;
+      const L = this.legend, M = this.M; L.textContent = ''; L.style.display = this.view.kind === 'islands' && !this.view.alone && !this.weak ? 'none' : ''; if (!M) return;
       const key = (cls, text) => { const d = this.el('span', 'emap-keynote', undefined, L); this.el('span', 'emap-mark ' + cls, undefined, d); this.el('span', '', text, d); };
       if (this.weak) {
         this.el('span', 'emap-head', M.ranked ? 'Weak places, as reviewed' : 'No review yet: unwritten pages only', L);
@@ -1164,7 +1248,8 @@ const Wheel = (function () {
           if (t - last.t < 400 && Math.hypot(x - last.x, y - last.y) < 8 && last.i >= 0) { this.open(last.i); last = { t: 0, i: -1, x: 0, y: 0 }; }
           else {
             last = { t, i, x, y };
-            if (dot < 0 && i === this.M.root) { last.i = -1; if (this.view.slice >= 0 || this.focus >= 0) this.wholeMap(); }
+            if (dot >= 0 && !this.M.nodes[dot].lv) { last.i = -1; this.open(dot); }
+            else if (dot < 0 && i === this.M.root) { last.i = -1; if (this.view.slice >= 0 || this.focus >= 0) this.wholeMap(); }
             else if (i >= 0) { if (dot >= 0 && this.selectable(i)) this.select(i); else if (!(dot < 0 && i === this.view.slice && !this.view.alone)) this.choose(i, false); }
             else if (!this.view.alone && (this.view.slice >= 0 || this.focus >= 0)) this.wholeMap();
             else if (!this.side.hidden) this.closePanel();
@@ -1221,7 +1306,8 @@ const Wheel = (function () {
     size(i) {
       const n = this.M.nodes[i];
       if (n.lv <= 1) return this.radius(n.lv);
-      return Math.min(BEAD[n.imp] * this.zf() * clamp((this.W || 1500) / 1700, .82, 1.12), 6 + n.imp * 1.6);
+      const big = Math.min(BEAD[n.imp] * this.zf() * clamp((this.W || 1500) / 1700, .82, 1.12), 6 + n.imp * 1.6), room = !this.view.alone && !this.glide && this.pos[this.view.kind] ? this.pos[this.view.kind].room[i] : 0;
+      return room ? Math.max(.7, Math.min(Math.max(big, n.lv === 2 ? 6.5 : n.lv === 3 ? 4 : 0), room * this.cam.s * (n.lv === 4 ? .8 + .05 * n.imp : 1))) : big; /* a dot never outgrows its place in the column */
     }
     radius(lv) {
       if (this.rad) return this.rad[lv];
@@ -1245,7 +1331,7 @@ const Wheel = (function () {
         if (wx >= b.x0 && wx <= b.x1 && wy >= b.y0 && wy <= b.y1) return -1;
       }
       /* big dots first: they win anywhere inside their disc */
-      for (const i of [this.M.root, ...this.M.fields]) if (this.shown(i) && Math.hypot(this.cur.x[i] - wx, this.cur.y[i] - wy) * this.cam.s <= this.radius(N[i].lv) + 3) return i;
+      for (const i of [...N.filter(n => !n.lv).map(n => n.i), ...this.M.fields]) if (this.shown(i) && Math.hypot(this.cur.x[i] - wx, this.cur.y[i] - wy) * this.cam.s <= this.radius(N[i].lv) + 3) return i;
       for (const q of this.nameBoxes || []) if (this.inName(q, px, py)) return q[4];
       this.index();
       let i = nearest(this.grid, this.cur, wx, wy, (this.view.alone ? 10 : 6) / this.cam.s, k => this.shown(k));
@@ -1291,7 +1377,27 @@ const Wheel = (function () {
     sy(y) { return (y - this.cam.y) * this.cam.s + this.H / 2; }
 
     /* a soft curve from parent to child that leaves and arrives along the rings */
+    /* the map at rest or being pointed at, not in the middle of changing shape */
+    squared() { return !this.view.alone && !this.glide && !this.fly && !this.flatness() && !this.block; }
+    polar(i) { const x = this.cur.x[i], y = this.cur.y[i]; return [Math.hypot(x, y), Math.atan2(y, x)]; }
+    /* along a radius to a ring, round the ring the short way, along a radius again */
+    ringPath(c, r0, a0, ring, r1, a1, fresh) {
+      const X = this.sx(0), Y = this.sy(0), s = this.cam.s; let d = a1 - a0; d -= TAU * Math.round(d / TAU);
+      const at = (r, a) => [X + r * s * Math.cos(a), Y + r * s * Math.sin(a)];
+      if (fresh !== false) c.moveTo(...at(r0, a0));
+      if (Math.abs(d) * ring * s < .6) { c.lineTo(...at(r1, a1)); return; }
+      c.lineTo(...at(ring, a0)); c.arc(X, Y, ring * s, a0, a0 + d, d < 0); c.lineTo(...at(r1, a1));
+    }
     curve(c, p, k) {
+      if (this.view.kind === 'wheel' && this.squared()) {
+        const N = this.M.nodes, [r0, a0] = this.polar(p), [r1, a1] = this.polar(k);
+        if (r0 > 1 && r1 > 1) return this.ringPath(c, r0, a0, N[p].lv === 1 ? 356 : N[k].lv === 4 && this.pos.wheel.comb[k] || (r0 + r1) / 2, r1, a1);
+      }
+      if (this.view.kind === 'islands' && this.squared()) {
+        const N = this.M.nodes; if (N[k].lv === 4) while (N[p].lv === 4) p = N[p].p; const o = N[k].lv === 4 && N[p].lv === 3 ? N[p].p : -1, X = this.cur.x, Y = this.cur.y;
+        if (o >= 0) { const s = this.cam.s, x = this.sx(X[o]), y = this.sy(Y[o]), r0 = Math.hypot(X[p] - X[o], Y[p] - Y[o]), a0 = Math.atan2(Y[p] - Y[o], X[p] - X[o]), r1 = Math.hypot(X[k] - X[o], Y[k] - Y[o]), a1 = Math.atan2(Y[k] - Y[o], X[k] - X[o]), R = r0 + 5; let d = a1 - a0; d -= TAU * Math.round(d / TAU);
+          c.moveTo(this.sx(X[p]), this.sy(Y[p])); if (Math.abs(d) > .004) { c.lineTo(x + R * s * Math.cos(a0), y + R * s * Math.sin(a0)); c.arc(x, y, R * s, a0, a0 + d, d < 0); } c.lineTo(this.sx(X[k]), this.sy(Y[k])); return; }
+        c.moveTo(this.sx(this.cur.x[p]), this.sy(this.cur.y[p])); c.lineTo(this.sx(this.cur.x[k]), this.sy(this.cur.y[k])); return; }
       const C = this.cur, px = C.x[p], py = C.y[p], kx = C.x[k], ky = C.y[k], ox = C.cx[k], oy = C.cy[k];
       const x0 = this.sx(px), y0 = this.sy(py), x1 = this.sx(kx), y1 = this.sy(ky);
       c.moveTo(x0, y0);
@@ -1315,7 +1421,7 @@ const Wheel = (function () {
       if (style === 'ring') { c.strokeStyle = color; c.lineWidth = Math.max(1, r * .42); c.stroke(); }
       else {
         c.fillStyle = color; c.fill();
-        if (style === 'bead') { c.fillStyle = this.T['text-strong']; c.globalAlpha = .55; c.beginPath(); c.arc(half - r * .3, half - r * .3, r * .26, 0, TAU); c.fill(); } /* a catch of light; no ring, so neighbours never tangle */
+        if (style === 'bead') { c.fillStyle = this.T.disc; c.globalAlpha = 1; c.beginPath(); c.arc(half, half, r * .5, 0, TAU); c.fill(); c.fillStyle = color; c.beginPath(); c.arc(half, half, r * .22, 0, TAU); c.fill(); } /* a division: a set stone, so it is told from the ideas in it */
       }
       this.stamps.set(key, q = [e, half]); return q;
     }
@@ -1351,22 +1457,32 @@ const Wheel = (function () {
         const X = this.sx(0), Y = this.sy(0), spans = this.pos.wheel.spans;
         /* the dial the wheel is cut into, with bronze rings */
         c.fillStyle = this.T.disc; c.beginPath(); c.arc(X, Y, (RIM + 14) * s, 0, TAU); c.fill();
-        c.strokeStyle = this.T.bronze; for (const [r, w, al] of [[RIM + 16, 1.6, .8], [RIM + 22, .7, .45], [190, 1, .45]]) { c.globalAlpha = al; c.lineWidth = w; c.beginPath(); c.arc(X, Y, r * s, 0, TAU); c.stroke(); }
+        c.strokeStyle = this.T.bronze; for (const [r, w, al] of [[RIM + 16, 1.6, .8], [RIM + 22, .7, .45], [HUB, 1, .45]]) { c.globalAlpha = al; c.lineWidth = w; c.beginPath(); c.arc(X, Y, r * s, 0, TAU); c.stroke(); }
         spans.forEach(([a0, a1], f) => {
           const t0 = a0 + rot - Math.PI / 2, t1 = a1 + rot - Math.PI / 2, k = wheelness * (faded(f) ? .3 : 1), hot = this.accented(f);
           c.globalAlpha = k; c.fillStyle = hot ? this.accent(f, 62, .16) : this.accent(f, 62, f % 2 ? .05 : .085);
-          c.beginPath(); c.arc(X, Y, RIM * s, t0, t1); c.arc(X, Y, 190 * s, t1, t0, true); c.fill();
+          c.beginPath(); c.arc(X, Y, RIM * s, t0, t1); c.arc(X, Y, HUB * s, t1, t0, true); c.fill();
           for (const [r, w, al] of hot ? [[RIM + 4, 14, 1]] : [[RIM + 2, 9, .95]]) { c.globalAlpha = k * al; c.strokeStyle = this.accent(f); c.lineWidth = Math.max(1.5, Math.min(w * s, w * 2.2)); c.beginPath(); c.arc(X, Y, r * s, t0, t1); c.stroke(); }
         });
       }
-      else this.pos.islands.isles.forEach((q, f) => { /* island ground */
-        const X = this.sx(q.x), Y = this.sy(q.y), r = (q.r + 14) * s, k = (1 - wheelness) * (faded(f) ? .3 : 1), hot = this.accented(f);
-        if (X + r < 0 || X - r > W || Y + r < 0 || Y - r > H) return;
-        const g = c.createRadialGradient(X, Y, 0, X, Y, r);
-        g.addColorStop(0, this.accent(f, 55, hot ? .22 : .12)); g.addColorStop(1, this.accent(f, 55, hot ? .07 : .03));
-        c.globalAlpha = k; c.fillStyle = g; c.beginPath(); c.arc(X, Y, r, 0, TAU); c.fill();
-        c.strokeStyle = this.accent(f, 62, hot ? 1 : .75); c.lineWidth = hot ? 3 : 2; c.stroke();
-      });
+      else { /* the shelves the islands stand on, then the islands */
+        const I = this.pos.islands, k0 = 1 - wheelness;
+        const line = (c, q, pad) => { const n = q.shore.length, at = k => { const a = (k % n) * TAU / n, r = q.shore[k % n] + pad; return [this.sx(q.x + r * Math.sin(a)), this.sy(q.y - r * Math.cos(a))]; }; let [px, py] = at(0), [mx, my] = at(n - 1); c.moveTo((px + mx) / 2, (py + my) / 2); for (let k = 0; k < n; k++) { const [x, y] = at(k), [nx, ny] = at(k + 1); c.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2); } c.closePath(); };
+        for (const z of I.shelves) {
+          const g = this.shelfSheet || (this.shelfSheet = this.doc.createElement('canvas')), d = this.dpr; if (g.width !== Math.round(W * d) || g.height !== Math.round(H * d)) { g.width = Math.round(W * d); g.height = Math.round(H * d); }
+          const e = g.getContext('2d'); e.setTransform(d, 0, 0, d, 0, 0); e.clearRect(0, 0, W, H); e.fillStyle = e.strokeStyle = this.T.bronze;
+          { const [x0, y0, x1, y1] = z.box, X = this.sx(x0), Y = this.sy(y0), w = (x1 - x0) * s, h = (y1 - y0) * s; e.beginPath(); if (e.roundRect) e.roundRect(X, Y, w, h, 150 * s); else e.rect(X, Y, w, h); e.fill(); }
+          c.globalAlpha = .13 * k0; c.drawImage(g, 0, 0, W, H);
+          const px = clamp(38 * s, 13, 20); c.globalAlpha = k0 * (s > .9 ? 0 : this.focus >= 0 ? .4 : 1); c.fillStyle = this.T.muted; c.font = `italic 400 ${px}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(z.name, this.sx(z.x), this.sy(z.y) - 7); c.textAlign = 'left';
+        }
+        c.globalAlpha = 1;
+        I.isles.forEach((q, f) => {
+          const X = this.sx(q.x), Y = this.sy(q.y), r = (q.r + 14) * s, k = k0 * (faded(f) ? .3 : 1), hot = this.accented(f);
+          if (X + r < 0 || X - r > W || Y + r < 0 || Y - r > H) return;
+          c.globalAlpha = k; c.beginPath(); line(c, q, 0); c.fillStyle = this.T.disc; c.fill(); c.fillStyle = this.accent(f, 55, hot ? .24 : .13); c.fill();
+          c.strokeStyle = this.accent(f, 62, hot ? 1 : .8); c.lineWidth = hot ? 3 : 1.8; c.stroke();
+        });
+      }
       if (!shapes && wheelness && this.view.slice >= 0 && !this.fly && !this.block) this.drawWedge(c, this.view.slice, .1, .55);
       c.globalAlpha = 1;
 
@@ -1398,7 +1514,7 @@ const Wheel = (function () {
       const own = alone ? clamp(5 / Math.sqrt(this.members.size || 1), .22, .6) : 0;
       for (const key of [...links.keys()].sort((a, b) => (b % 16 >> 1) - (a % 16 >> 1))) {
         const f = ((key % 4096) >> 4) - 1, lv = (key >> 1) & 7, bright = key & 1;
-        if (skipFine && lv === 4) continue;
+        if (lv === 4 && (skipFine || (wheelness && !alone && zoom < 1.7 && this.view.slice < 0))) continue; /* the small pages' lines come with closeness */
         c.strokeStyle = f < 0 ? this.T.link : this.accent(f);
         c.globalAlpha = Math.max(own, [0, .5, .34, .17, clamp(.02 + .05 * zoom, .07, .3)][lv]) * (bright ? 1 : .18) * (lv === 1 ? 1 - .72 * (1 - wheelness) : 1) * ((key >> 12) / 8);
         c.lineWidth = [0, 2, 1.3, .85, .6][lv] * clamp(Math.sqrt(zoom), 1, 1.8);
@@ -1423,7 +1539,6 @@ const Wheel = (function () {
       const idea = this.idea();
       if (!shapes && !blk && !this.fly) {
         if (idea >= 0 && vis(idea) && N[idea].lv > 1) this.drawLinks(c, idea);
-        else if (wheelness && this.view.slice < 0 && this.focus < 0) this.drawTies(c, idea >= 0 ? N[idea].f : -1);
       }
       /* dots in batches: the small quiet ones first, the big ideas on top */
       const linked = idea >= 0 && N[idea].lv > 1 && !blk ? new Set([idea, ...this.linksOf(idea)]) : null;
@@ -1441,11 +1556,11 @@ const Wheel = (function () {
           const n = N[i];
           if (n.lv === 1 || !(on[i] || steady) || !vis(i) || !keep(i)) continue;
           const r = mine(i) && !G ? this.dotSize(i) : this.size(i), weak = this.weak && i !== M.root && n.weak >= 2;
-          let a = unwritten(n) ? UNWRITTEN_ALPHA : n.imp >= 4 ? 1 : n.imp === 3 ? .86 : .62;
+          let a = unwritten(n) ? UNWRITTEN_ALPHA : n.lv < 4 || n.imp >= 4 ? 1 : n.imp === 3 ? .9 : .74;
           if (this.weak) a = weak ? 1 : .2;
-          if (linked && !linked.has(i) && !mine(i)) a *= .5;
+          if (linked && !linked.has(i) && !mine(i)) a *= .32;
           if (!this.lit(i) && !mine(i)) a = .12;
-          const style = weak ? 'ring' : n.imp >= 5 && !mine(i) ? 'bead' : 'dot';
+          const style = weak ? 'ring' : n.lv === 2 && !mine(i) ? 'bead' : 'dot';
           const key = (style === 'bead' ? 2 : style === 'ring' ? 1 : 0) + '|' + this.color(n) + '|' + style + '|' + Math.round(a * alpha(i) * quiet(i) * 16) + '|' + r.toFixed(1) + '|' + (steady ? n.lv < 2 ? 9 : n.imp : 0);
           let q = batches.get(key); if (!q) batches.set(key, q = []); q.push(i);
         }
@@ -1521,27 +1636,50 @@ const Wheel = (function () {
       const g = c.createLinearGradient(this.sx(this.cur.x[i]), this.sy(this.cur.y[i]), this.sx(this.cur.x[j]), this.sy(this.cur.y[j]));
       g.addColorStop(0, this.color(this.M.nodes[i])); g.addColorStop(1, this.color(this.M.nodes[j])); return g;
     }
-    /* the strongest ties between fields, faint; all of one field's, when its seal is pointed at */
-    drawTies(c, only) {
-      const M = this.M, list = only >= 0 ? M.ties.filter(t => t.a === only || t.b === only).slice(0, 8) : M.ties.slice(0, 9);
-      if (!list.length) return;
-      const top = list[0].w;
-      for (const t of list) {
-        const i = M.fields[t.a], j = M.fields[t.b]; if (!this.shown(i) || !this.shown(j)) continue;
-        c.globalAlpha = (only >= 0 ? .75 : .5) * (.6 + .4 * t.w / top); c.lineWidth = .8 + 1.2 * t.w / top; c.strokeStyle = this.tone(c, i, j);
-        c.beginPath(); this.through(c, i, j, .84); c.stroke();
+    /* what an idea is joined to: ideas of other fields first, then those near it in its own */
+    linksOf(i) { const n = this.M.nodes[i]; return [...n.far.slice(0, 18), ...n.near.filter(k => this.M.nodes[k].f === n.f && this.M.nodes[k].lv > 1).slice(0, 8)]; }
+    shorePath(c, q, pad) {
+      const n = q.shore.length, at = k => { const a = (k % n) * TAU / n, r = q.shore[k % n] + pad; return [this.sx(q.x + r * Math.sin(a)), this.sy(q.y - r * Math.cos(a))]; };
+      let [px, py] = at(0), [qx, qy] = at(1); c.moveTo((px + qx) / 2, (py + qy) / 2); for (let k = 1; k <= n; k++) { const [x1, y1] = at(k), [x2, y2] = at(k + 1); c.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2); } c.closePath();
+    }
+    /* the links of the page pointed at, drawn to rule */
+    ruled(c, i) {
+      const M = this.M, N = M.nodes, n = N[i], wheel = this.view.kind === 'wheel', L = this.linksOf(i).filter(k => this.shown(k) && N[k].f >= 0); if (n.f < 0) return;
+      const home = M.fields[n.f], far = [...new Set(L.filter(k => N[k].f !== n.f).map(k => N[k].f))], X = this.cur.x, Y = this.cur.y, way = k => { const p = []; for (let q = k; q >= 0 && N[q].lv > 1; q = N[q].p) p.push(q); return p; };
+      c.lineJoin = 'round';
+      if (wheel) {
+        const [R, A] = this.polar(home), turn = f => { let d = this.polar(M.fields[f])[1] - A; return Math.abs(d - TAU * Math.round(d / TAU)); };
+        far.sort((a, b) => turn(a) - turn(b)); const gap = Math.min(9, 96 / Math.max(1, far.length));
+        far.forEach((f, z) => { /* each field reached has a ring of its own inside the hub */
+          const seal = M.fields[f], [r1, a1] = this.polar(seal); c.strokeStyle = this.accent(f, 74); c.globalAlpha = .95; c.lineWidth = 1.6; c.beginPath(); this.ringPath(c, R, A, HUB - 14 - gap * z, r1, a1);
+          const done = new Set(); for (const k of L) if (N[k].f === f) for (const q of way(k)) if (!done.has(q)) { done.add(q); this.curve(c, N[q].p, q); }
+          c.stroke();
+        });
+        const [r0, a0] = this.polar(i); c.strokeStyle = this.accent(n.f, 74); c.globalAlpha = .6; c.lineWidth = 1.1; c.beginPath();
+        for (const k of L) if (N[k].f === n.f && N[k].p !== i && n.p !== k) { const [r1, a1] = this.polar(k); this.ringPath(c, r0, a0, r0, r1, a1); } /* within the field: round at its own height, then along the other's radius */
+        c.stroke(); c.globalAlpha = 1; return;
+      }
+      /* between islands: one straight line from shore to shore, passing behind any island in its way */
+      c.save(); c.beginPath(); c.rect(0, 0, this.W, this.H); for (const q of this.pos.islands.isles) this.shorePath(c, q, 3); c.clip('evenodd');
+      for (const f of far) { const seal = M.fields[f]; c.strokeStyle = this.accent(f, 74); c.globalAlpha = .95; c.lineWidth = 1.8; c.beginPath(); const I = this.pos.islands.isles, x0 = this.sx(X[home]), y0 = this.sy(Y[home]), x1 = this.sx(X[seal]), y1 = this.sy(Y[seal]);
+        if (I[f].row === I[n.f].row) { const lo = Math.min(X[home], X[seal]), hi = Math.max(X[home], X[seal]), rx = Math.abs(x1 - x0) / 2, top = Math.max(...I.filter(q => q.x >= lo - 1 && q.x <= hi + 1 && q.row === I[f].row).map(q => q.up)), y = (y0 + y1) / 2; c.ellipse((x0 + x1) / 2, y, rx, (top + 26) * this.cam.s + rx * .1, 0, Math.PI, TAU); } /* neighbours in one row: an arch over the islands between */
+        else { c.moveTo(x0, y0); c.lineTo(x1, y1); } c.stroke(); }
+      c.restore();
+      for (const f of far) { /* the island reached lights its shore, and the way in to the pages linked */
+        c.strokeStyle = this.accent(f, 74); c.lineWidth = 2; c.globalAlpha = 1; c.beginPath(); this.shorePath(c, this.pos.islands.isles[f], 0); c.stroke(); c.lineWidth = 1.6; c.beginPath();
+        const done = new Set(); for (const k of L) if (N[k].f === f) for (const q of way(k)) if (!done.has(q)) { done.add(q); this.curve(c, N[q].p, q); }
+        c.stroke();
       }
       c.globalAlpha = 1;
     }
-    /* what an idea is joined to: ideas of other fields first, then those near it in its own */
-    linksOf(i) { const n = this.M.nodes[i]; return [...n.far.slice(0, 18), ...n.near.filter(k => this.M.nodes[k].f === n.f && this.M.nodes[k].lv > 1).slice(0, 8)]; }
     drawLinks(c, i) {
       const N = this.M.nodes;
+      if (this.squared()) return this.ruled(c, i);
       for (const k of this.linksOf(i)) {
         if (!this.shown(k)) continue;
         const far = N[k].f !== N[i].f;
         c.strokeStyle = this.tone(c, i, k);
-        for (const [w, al] of [[4, .12], [1.1, .85]]) { c.globalAlpha = al * (far ? 1 : .8); c.lineWidth = w; c.beginPath(); this.through(c, i, k, far ? .7 : .25); c.stroke(); }
+        for (const [w, al] of [[far ? 1.5 : 1.1, far ? .9 : .55]]) { c.globalAlpha = al; c.lineWidth = w; c.beginPath(); this.through(c, i, k, far ? .7 : .25); c.stroke(); }
       }
       c.globalAlpha = 1;
     }
@@ -1565,8 +1703,7 @@ const Wheel = (function () {
         const w = this.textW(t, font), px = +(/([\d.]+)px/.exec(font) || [0, 16])[1], e = this.doc.createElement('canvas'), pad = 11, h = Math.ceil(px * 1.7) + 2 * pad, k = e.getContext('2d');
         e.width = Math.ceil((w + 2 * pad) * sharp); e.height = Math.ceil(h * sharp); k.scale(sharp, sharp); k.font = font; k.textBaseline = 'middle';
         /* a soft dark ground first, so dots and lines do not show between the letters */
-        k.lineJoin = 'round'; k.strokeStyle = this.T.halo; k.lineWidth = 15; k.globalAlpha = .38; k.strokeText(t, pad, h / 2); k.lineWidth = 10; k.globalAlpha = .75; k.strokeText(t, pad, h / 2);
-        k.globalAlpha = 1; k.lineWidth = 5; k.strokeText(t, pad, h / 2); k.fillStyle = color; k.fillText(t, pad, h / 2);
+        k.lineJoin = 'round'; k.strokeStyle = this.T.halo; k.lineWidth = 4; k.globalAlpha = .8; k.strokeText(t, pad, h / 2); k.globalAlpha = 1; k.fillStyle = color; k.fillText(t, pad, h / 2);
         this.words.set(key, q = { e, w, pad, h, dw: e.width / sharp, dh: e.height / sharp });
       }
       let left = x - (c.textAlign === 'right' ? q.w : c.textAlign === 'center' ? q.w / 2 : 0) - q.pad, up = y - q.h / 2;
@@ -1590,7 +1727,7 @@ const Wheel = (function () {
 
       if (this.block) return this.blockNames(free, take, inView, X, Y);
       /* fields: always named, whatever the zoom */
-      const small = W < 1400, big = `700 ${small ? 15 : 19}px ${FONT}`, sub = `italic 400 ${small ? 12 : 13.5}px ${FONT}`, lh = small ? 18 : 22, widest = small ? 172 : 196;
+      const small = W < (this.view.kind === 'islands' ? 1750 : 1400), big = `700 ${small ? 15 : 19}px ${FONT}`, sub = `italic 400 ${small ? 12 : 13.5}px ${FONT}`, lh = small ? 18 : 22, widest = small ? 172 : 196;
       const ringX = this.sx(0), ringY = this.sy(0), ringR = (RIM + 12) * s, outside = b => Math.hypot(clamp(ringX, b[0], b[2]) - ringX, clamp(ringY, b[1], b[3]) - ringY) >= ringR;
       /* what lies over the drawing is not written under */
       for (const e of [this.where, this.legend]) { if (!e) continue; for (const q of e === this.where ? e.children : [e]) { if (q.hidden || !q.offsetWidth) continue; const r = q.getBoundingClientRect(); take([r.left - root.left - 4, r.top - root.top - 2, r.right - root.left + 4, r.bottom - root.top + 2]); } }
@@ -1617,7 +1754,7 @@ const Wheel = (function () {
       if (!alone) M.fields.forEach((i, f) => {
         if (!this.shown(i)) return;
         const name = N[i].id, count = this.weak ? num(this.weakUnder(f)) + ' weak' : num(N[i].below) + ' pages';
-        const lines = this.wrap(name, big, widest), w = Math.max(this.widest(lines, big), this.textW(count, sub)), bh = lines.length * lh + 17;
+        const lines = this.view.kind === 'islands' ? this.snug(name, big, Math.min(widest, Math.max(112, this.pos.islands.isles[f].cell * s - 12)), widest) : this.wrap(name, big, widest), w = Math.max(this.widest(lines, big), this.textW(count, sub)), bh = lines.length * lh + 17;
         let ax, ay, side = 0, anchor = null;
         const set = beside.get(f);
         if (set) {
@@ -1643,7 +1780,8 @@ const Wheel = (function () {
           const px = clamp(x - w / 2, view[0] + 3, view[2] - w - 3);
           const off = (b, ox, oy, r) => Math.hypot(clamp(ox, b[0], b[2]) - ox, clamp(oy, b[1], b[3]) - oy) >= r;
           const clear = (b, part) => off(b, this.sx(0), this.sy(0), 16) && this.pos.islands.isles.every(o => off(b, this.sx(o.x), this.sy(o.y), o.r * s * part));
-          /* all round its own island, nearest the top first */
+          { const by = this.sy(q.y + q.down) + 5, b = [x - w / 2 - 3, by, x + w / 2 + 3, by + bh]; if (inView(b) && free(b)) { ax = x - w / 2; ay = by; } }
+          /* else all round its own island, nearest the top first */
           for (const [part, d] of [[1, 3], [1, 12], [1, 24], [.82, 0]]) for (const deg of [0, 180, 30, -30, 150, -150, 60, -60, 120, -120, 90, -90, 15, -15, 165, -165, 45, -45, 135, -135]) { if (ax !== undefined) break; const a = deg * Math.PI / 180, sn = Math.sin(a), cs = Math.cos(a), bx = x + (r + d) * sn - w / 2 + sn * w / 2, by = y - (r + d) * cs - bh / 2 - cs * bh / 2, b = [bx - 3, by, bx + w + 3, by + bh]; if (inView(b) && free(b) && clear(b, part)) { ax = bx; ay = by; } }
           if (ax === undefined) for (const t of [y - r - bh - 3, y + r + 3, y - r - bh * .5, y - r + 8, y + r - bh - 8, view[1] + 2, view[3] - bh - 2]) { const py = clamp(t, view[1], view[3] - bh), b = [px - 3, py, px + w + 3, py + bh]; if (free(b)) { ax = px; ay = py; break; } }
         }
@@ -1659,18 +1797,25 @@ const Wheel = (function () {
       for (const i of [M.root, ...M.fields]) if (on[i] && this.shown(i) && !alone) { const r = this.radius(N[i].lv) + 3; take([X[i] - r, Y[i] - r, X[i] + r, Y[i] + r]); }
       /* then the chosen idea and the far ends of its links, then ideas in the order of their rank */
       const want = [], first = new Set(), idea = this.idea(), cur = this.currentNode();
-      if (idea >= 0 && N[idea].lv > 1) { want.push(idea, ...this.linksOf(idea).slice(0, 16)); }
+      if (idea >= 0 && N[idea].lv > 1) { want.push(...(this.hover === idea ? [] : [idea]), ...this.linksOf(idea).filter(k => N[k].f !== N[idea].f).slice(0, 10)); } /* the card already names the page pointed at */
       if (this.sel >= 0) want.push(this.sel);
       if (cur >= 0) want.push(cur);
       for (const i of want) first.add(i);
-      if (!alone) want.push(M.root);
+      const core = alone || this.weak || this.kind ? [] : N.filter(n => n.p < 0 && n.i !== M.root).map(n => n.i);
+      if (!alone) { want.push(M.root, ...core); for (const i of core) first.add(i); }
       let cap;
       if (alone) { const st = [this.view.slice]; for (let h = 0; h < st.length; h++) for (const k of N[st[h]].kids) st.push(k); want.push(...st); cap = 450; }
       else {
         const sliced = this.view.slice >= 0 || this.focus >= 0;
         const least = sliced || zoom > 3.2 ? 1 : zoom > 1.9 ? 3 : 4;
         cap = Math.round(clamp(W * H / 21000, 24, 84) * clamp(Math.pow(zoom, 1.3), 1, 6));
-        for (const i of this.weak ? M.urgent : M.order) if (on[i] && (this.weak || N[i].imp >= least)) want.push(i);
+        if (this.view.kind === 'islands' && !this.weak && !sliced && this.cam.s < 1.5) { if (this.cam.s > .72) for (const i of M.order) if (on[i] && N[i].lv === 2) want.push(i); }
+        else if (this.view.kind === 'wheel' && !this.weak && !sliced) { /* the divisions first, then their ideas, then the pages, each as it is come closer to */
+          const mid = i => Math.hypot(X[i] - W / 2, Y[i] - H / 2);
+          for (const [lv, from] of [[2, 1.7], [3, 3.4], [4, 6]]) if (zoom > from) want.push(...M.order.filter(i => on[i] && N[i].lv === lv).sort((a, b) => N[b].imp - N[a].imp || mid(a) - mid(b)));
+          cap = zoom > 5 ? 90 : 60;
+        }
+        else if (this.view.kind !== 'wheel' || this.weak || zoom > 1.7 || sliced) for (const i of this.weak ? M.urgent : M.order) if (on[i] && (this.weak || N[i].imp >= least)) want.push(i);
       }
       /* the names that must show are placed first; the rest also keep off the dots and beads */
       let beads = () => {
@@ -1684,33 +1829,36 @@ const Wheel = (function () {
         beads = null;
       };
       let count = 0; const done = new Set();
-      const spokes = !alone && this.view.kind === 'wheel' ? this.spokes(X, Y, on) : null;
+      const spokes = null;
       if (spokes) cap = Math.round(cap * 1.5);
       for (const i of want) {
         if (count >= cap) break;
         if (done.has(i) || !on[i] || !this.shown(i) || (!this.lit(i) && !first.has(i))) continue; done.add(i);
         if (beads && !first.has(i)) beads();
         if (idea >= 0 && N[idea].lv > 2 && !alone && this.view.slice < 0 && !first.has(i) && N[i].lv > 1) continue;
-        const n = N[i], lead = n.imp >= 5 || i === idea, px = alone && i === this.view.slice ? 16 : Math.round((lead || n.lv === 2 ? 15.5 : 14) * (alone ? 1 : clamp(H / 900, 1, 1.22)) * 2) / 2;
+        const n = N[i], lead = n.imp >= 5 || i === idea || !n.lv, px = alone && i === this.view.slice ? 16 : Math.round((lead || n.lv === 2 ? 15.5 : 14) * (alone ? 1 : clamp(H / 900, 1, 1.22)) * 2) / 2;
         const font = `${lead || n.lv === 2 ? 700 : 600} ${px}px ${FONT}`;
         if (spokes && i !== M.root && n.f >= 0) {
           if (spokes.place(i, font, px, first.has(i), name => { count++; const quiet = idea >= 0 && !first.has(i) && N[idea].lv > 1; out_.push(Object.assign(name, { i, key: 'p' + i, alpha: quiet ? .5 : 1, leader: null, chip: i === idea, color: i === idea ? this.T['text-strong'] : unwritten(n) ? this.T['name-dim'] : lead ? this.T['name-head'] : this.T.name, font })); }, out_.filter(q => !q.radial))) continue;
           continue;
         }
-        const lines = this.wrap(i === M.root ? 'Front page' : n.id, font, 210);
+        const lines = this.view.kind === 'islands' && !alone && n.lv === 2 ? this.snug(n.id, font, Math.max(118, this.pos.islands.clump[i] * s * 2.3), 230) : this.wrap(i === M.root ? 'Home page' : SHORT.get(n.id) || n.id, font, 210);
         const w = this.widest(lines, font), h = lines.length * (px + 1.5) + 2, r = this.size(i) + (i === this.sel ? 8 : 3.5), x = X[i], y = Y[i];
         const out = alone && this.view.kind === 'wheel' ? this.view.dir > 0 : x >= this.sx(this.cur.cx[i]);
         const right = [x + r, y - h / 2], left = [x - r - w, y - h / 2];
         const above = [x - w / 2, y - r - h], below = [x - w / 2, y + r];
-        const spots = i === M.root ? [[x - w / 2, y + r + 2]] : alone && i === this.view.slice ? [above, below, out ? left : right, out ? right : left] : [out ? right : left, out ? left : right, above, below];
+        const cl = this.view.kind === 'islands' && !alone && n.lv === 2 ? this.pos.islands.clump[i] * s : 0;
+        const spots = cl ? [[x - w / 2, y + cl - 1], [x - w / 2 - 14, y + cl - 1], [x - w / 2 + 14, y + cl - 1], [x - w / 2, y - cl - h + 1]] : !n.lv ? [[x - w / 2, y + r + 1]] : alone && i === this.view.slice ? [above, below, out ? left : right, out ? right : left] : [out ? right : left, out ? left : right, above, below];
         if (!alone && this.view.kind === 'wheel' && n.f >= 0) { /* a name stays in its own field's slice when it can */
           const span = this.pos.wheel.spans[n.f], cx = this.sx(0), cy = this.sy(0), own = q => { let t = Math.atan2(q[0] + w / 2 - cx, cy - q[1] - h / 2) - this.view.rot; t -= Math.PI * 2 * Math.floor(t / (Math.PI * 2)); return t >= span[0] && t <= span[1] ? 0 : 1; };
           spots.sort((p, q) => own(p) - own(q));
         }
         if (zoom >= 10 || first.has(i)) for (const d of [-h, h, -2 * h, 2 * h]) spots.push([right[0], right[1] + d], [left[0], left[1] + d]);
+        let inside = null; if (!alone && this.view.kind === 'wheel' && n.f >= 0 && !first.has(i)) { const sp = this.pos.wheel.spans[n.f], cx = this.sx(0), cy = this.sy(0), e = .012; inside = q => { const dx = q[0] - cx, dy = q[1] - cy; if (Math.hypot(dx, dy) < HUB * s) return true; let t = Math.atan2(dx, -dy) - this.view.rot; t -= TAU * Math.floor(t / TAU); return t < sp[0] - e || t > sp[1] + e; }; }
         for (const [bx, by] of spots) {
-          const b = [bx - 3, by - 1, bx + w + 3, by + h + 1];
+          const pd = n.lv ? 2 : 0, b = [bx - 3 - pd, by - (n.lv ? 2 : 1), bx + w + 3 + pd, by + h + (n.lv ? 2 : 1)];
           if (!inView(b) || !free(b)) continue;
+          if (inside && [[bx, by], [bx + w, by], [bx, by + h], [bx + w, by + h]].some(q => inside(q))) continue; /* a name never stands in another field's slice */
           if (this.view.kind === 'islands' && !alone && n.f >= 0 && this.pos.islands.isles.some((o, f) => f !== n.f && Math.hypot(clamp(this.sx(o.x), b[0], b[2]) - this.sx(o.x), clamp(this.sy(o.y), b[1], b[3]) - this.sy(o.y)) < o.r * s)) continue;
           take(b); count++;
           const quiet = idea >= 0 && !first.has(i) && N[idea].lv > 1;
@@ -1750,7 +1898,7 @@ const Wheel = (function () {
             for (const rr of [r0, r1]) for (const v of [-tall / 2, tall / 2]) { xs.push(ox + rr * sn + v * cs); ys.push(oy - rr * cs + v * sn); }
             const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
             if (box[0] < 2 || box[2] > this.W - 2 || box[1] < 2 || box[3] > this.H - 2) continue;
-            /* nor across a level name: a field's, or the front page's */
+            /* nor across a level name: a field's, or the home page's */
             let hit = false;
             for (let u = r0; u <= r1 + 3 && !hit; u += 4) for (const v of [-tall / 2 - 2, -tall / 4, 0, tall / 4, tall / 2 + 2]) { const px_ = ox + u * sn + v * cs, py_ = oy - u * cs + v * sn; if (level.some(q => px_ > q.x - 6 && px_ < q.x + q.w + 6 && py_ > q.y - 3 && py_ < q.y + q.h + 3)) { hit = true; break; } }
             if (hit) continue;
@@ -1778,6 +1926,7 @@ const Wheel = (function () {
     }
     weakUnder(f) { let n = 0; for (const q of this.M.nodes) if (q.f === f && q.weak >= 2) n++; return n; }
     /* t on one line, or on two of about the same length; cut only when two are not enough */
+    snug(t, font, w, most) { for (;; w += 14) { const L = this.wrap(t, font, w); if (w >= most || !L.some(q => q.endsWith('…'))) return L; } } /* as narrow as it goes without cutting a word */
     wrap(t, font, w) {
       if (this.textW(t, font) <= w) return [t];
       const words = t.split(' '); let best = null;
@@ -1855,7 +2004,8 @@ const Wheel = (function () {
       }
       const d = l.leader;
       if (d) { c.strokeStyle = d.color; c.lineWidth = d.width; c.beginPath(); c.moveTo(d.ax, d.ay); c.lineTo(d.side > 0 ? x - 4 : x + l.w + 4, y + l.h / 2); c.stroke(); }
-      if (l.chip) { c.fillStyle = this.T.tip; c.strokeStyle = this.T.border; c.lineWidth = 1; c.beginPath(); if (c.roundRect) c.roundRect(x - 6, y - 1, l.w + 12, l.h + 2, 6); else c.rect(x - 6, y - 1, l.w + 12, l.h + 2); c.fill(); c.stroke(); }
+      const n_ = this.M.nodes[l.i], over = this.view.kind === 'wheel' && !this.view.alone && (l.field ? !d && this.cam.s > this.minS * 1.15 : n_.lv > 1);
+      if (l.chip || over) { const a = c.globalAlpha; c.globalAlpha = a * (l.chip ? 1 : .9); c.fillStyle = this.T.tip; c.beginPath(); if (c.roundRect) c.roundRect(x - 5, y - 1, l.w + 10, l.h + 2, 4); else c.rect(x - 5, y - 1, l.w + 10, l.h + 2); c.fill(); c.globalAlpha = a; c.strokeStyle = this.accent(n_.f, 60, l.chip ? 1 : .45); c.lineWidth = 1; c.stroke(); }
       c.textAlign = l.align;
       const tx = l.align === 'right' ? x + l.w : l.align === 'left' ? x : x + l.w / 2;
       for (const row of l.rows) { c.font = row.font; this.halo(c, row.t, tx, y + l.h * row.at, row.color); }
@@ -1910,16 +2060,16 @@ const Wheel = (function () {
       const X = i => this.sx(this.cur.x[i]), Y = i => this.sy(this.cur.y[i]);
       const ring = (i, color, extra, w) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.arc(X(i), Y(i), this.dotSize(i) + extra, 0, TAU); c.stroke(); };
       const glowPath = i => {
-        for (const [w, al] of [[10, .15], [5, .35], [2, 1]]) {
+        for (const [w, al] of [[2.4, 1]]) {
           c.globalAlpha = al; c.lineWidth = w; c.strokeStyle = this.accent(N[i].f, w < 3 ? 82 : 62); c.beginPath();
-          for (let k = i; N[k].p >= 0 && this.shown(N[k].p); k = N[k].p) this.curve(c, N[k].p, k);
+          for (let k = i; N[k].p >= 0 && N[k].p !== M.root && this.shown(N[k].p); k = N[k].p) this.curve(c, N[k].p, k); /* the way in ends at the field: nothing is tied to the home page */
           c.stroke();
         }
         c.globalAlpha = 1;
-        for (let k = i; k >= 0 && this.shown(k); k = N[k].p) ring(k, this.accent(N[i].f, 82), 2, 1.4);
+        for (let k = i; k >= 0 && k !== M.root && this.shown(k); k = N[k].p) ring(k, this.accent(N[i].f, 82), 2, 1.4);
       };
       const connections = i => {
-        const n = N[i];
+        const n = N[i]; if (!n.lv) return;
         c.globalAlpha = .7; c.lineWidth = 1.2; c.strokeStyle = this.accent(n.f, 74); c.beginPath();
         for (const k of n.kids) if (this.shown(k)) this.curve(c, i, k);
         c.stroke(); c.globalAlpha = 1;
@@ -1935,28 +2085,23 @@ const Wheel = (function () {
         }
       } else if (!blk && this.hover < 0 && hs >= 0 && hs !== this.view.slice && this.view.kind === 'wheel' && !this.view.alone && !this.fly) this.drawWedge(c, hs, .06, .5);
       const inBlock = i => blk && blk.cells.has(i);
-      const cur = this.currentNode();
-      if (cur >= 0 && this.shown(cur) && !this.fly) { /* the page open now */
-        ring(cur, this.T['text-strong'], 4, 1.8); ring(cur, this.T.bronze, 8, 1.4);
-        c.font = `italic 700 11.5px ${FONT}`; const t = 'Open now', w = c.measureText(t).width + 12, r = this.dotSize(cur) + 10, spots = [[X(cur) - w / 2, Y(cur) - r - 18], [X(cur) - w / 2, Y(cur) + r], [X(cur) + r, Y(cur) - 9], [X(cur) - r - w, Y(cur) - 9], [X(cur) - w / 2, Y(cur) - r - 36], [X(cur) - w / 2, Y(cur) + r + 18]];
-        const clear = ([x, y]) => !(this.nameBoxes || []).some(b => x < b[2] && x + w > b[0] && y < b[3] && y + 17 > b[1]), at_ = spots.find(clear) || spots[0], x = clamp(at_[0], 4, this.W - w - 4), y = Math.max(4, at_[1]);
-        c.fillStyle = this.T.tip; c.strokeStyle = this.T.bronze; c.lineWidth = 1; c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, 17, 4); else c.rect(x, y, w, 17); c.fill(); c.stroke();
-        c.fillStyle = this.T['text-strong']; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(t, x + 6, y + 9);
-      }
       if (this.sel >= 0 && this.shown(this.sel)) { if (!this.view.alone && !inBlock(this.sel)) { connections(this.sel); glowPath(this.sel); } ring(this.sel, this.T['text-strong'], inBlock(this.sel) ? 3 : 6, 2); }
       const h = this.hover;
       if (h >= 0) {
         if (inBlock(h)) { ring(h, this.T['text-strong'], 3, 1.6); for (const k of N[h].near) if (inBlock(k) && this.shown(k)) ring(k, this.T.near, 2.5, 1.3); }
         else if (h !== this.sel) { connections(h); glowPath(h); }
         const n = N[h];
-        const t = n.id, u = [n.f >= 0 && n.lv > 1 ? N[this.M.fields[n.f]].id : LEVEL_NAMES[n.lv], unwritten(n) ? 'not written yet' : '', n.below ? num(n.below) + ' inside' : '', n.far.length ? n.far.length + ' ties to other fields' : ''].filter(Boolean).join(' · ');
-        const w = Math.max(this.textW(t, `600 14px ${FONT}`), this.textW(u, `400 12px ${FONT}`)) + 22;
-        let x = X(h) + 14, y = Y(h) + 14; if (x + w > this.W - 6) x = Math.max(4, X(h) - w - 14); if (y + 50 > this.H - 6) y = Y(h) - 62;
-        c.fillStyle = this.T.tip; c.strokeStyle = this.accent(n.f); c.lineWidth = 1.2;
-        c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, 48, 7); else c.rect(x, y, w, 48); c.fill(); c.stroke();
-        c.textBaseline = 'middle'; c.textAlign = 'left';
-        c.font = `600 14px ${FONT}`; c.fillStyle = this.T['text-strong']; c.fillText(t, x + 11, y + 16);
-        c.font = `400 12px ${FONT}`; c.fillStyle = this.T.muted; c.fillText(u, x + 11, y + 35);
+        const F1 = `600 15px ${FONT}`, F2 = `italic 400 12.5px ${FONT}`, F3 = `400 13.5px ${FONT}`, up = n.p >= 0 && N[n.p].lv > 1 ? N[n.p].id : '';
+        const u = [n.f >= 0 && n.lv > 1 ? N[this.M.fields[n.f]].id : LEVEL_NAMES[n.lv], up, unwritten(n) ? 'not written yet' : ''].filter(Boolean).join(' › '), v = [n.below ? num(n.below) + ' pages inside' : '', n.far.length ? n.far.length + ' ties to other fields' : ''].filter(Boolean).join(' · ');
+        const rows = [], say = []; for (const word of String(n.about || '').split(/\s+/)) { const k = say.length - 1; if (k >= 0 && this.textW(say[k] + ' ' + word, F3) < 300) say[k] += ' ' + word; else if (say.length < 3) say.push(word); else { say[2] = say[2].replace(/[\s,;:]*$/, '') + '…'; break; } }
+        for (const t of this.wrap(n.id, F1, 300)) rows.push([t, F1, this.T['text-strong'], 19]); rows.push([this.clip(u, F2, 300), F2, this.accent(n.f, 74), 18]); for (const t of say) if (t) rows.push([t, F3, this.T.text, 18]); if (v) rows.push([v, F2, this.T.muted, 19]);
+        const w = Math.max(...rows.map(r => this.textW(r[0], r[1]))) + 24, tall = rows.reduce((t, r) => t + r[3], 0) + 14, gap_ = this.dotSize(h) + 14;
+        /* it stands on the outer side of its dot, clear of the lines, which run inward */
+        const out = this.view.kind === 'wheel' && !this.view.alone ? X(h) >= this.sx(0) : X(h) < this.W / 2;
+        let x = out ? X(h) + gap_ : X(h) - gap_ - w, y = clamp(Y(h) - tall / 2, 6, this.H - tall - 6); if (x + w > this.W - 6) x = X(h) - gap_ - w; if (x < 6) x = Math.min(X(h) + gap_, this.W - w - 6);
+        if (n.lv === 1 && this.view.kind === 'islands' && !this.view.alone) { const q = this.pos.islands.isles[n.f], z = this.cam.s; x = clamp(X(h) - w / 2, 6, this.W - w - 6); y = this.sy(q.y + q.down) + 66; if (y + tall > this.H - 6) y = this.sy(q.y - q.up) - tall - 8; y = clamp(y, 6, this.H - tall - 6); } /* an island's card stands under it, or over it */
+        c.fillStyle = this.T.tip; c.strokeStyle = this.accent(n.f); c.lineWidth = 1.2; c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, tall, 6); else c.rect(x, y, w, tall); c.fill(); c.stroke();
+        c.textBaseline = 'middle'; c.textAlign = 'left'; let at__ = y + 7; for (const [t, font, color, lh] of rows) { c.font = font; c.fillStyle = color; c.fillText(t, x + 12, at__ + lh / 2); at__ += lh; }
       }
     }
   }
@@ -1967,7 +2112,7 @@ const Wheel = (function () {
 /* ================================================================ the cards */
 const Cards = (function () {
   const LEVELS = ['front', 'field', 'category', 'core', 'subpage'];
-  const LEVEL_NAMES = ['Front page', 'Field', 'Category', 'Core page', 'Subpage'];
+  const LEVEL_NAMES = ['Home page', 'Field', 'Category', 'Core page', 'Subpage'];
   const KINDS = ['idea', 'argument', 'system', 'test', 'event', 'text', 'body', 'person', 'place'];
   const WEAK_WORDS = ['sound', 'slightly weak', 'weak in places', 'weak', 'very weak', 'barely there'];
   const plain = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
