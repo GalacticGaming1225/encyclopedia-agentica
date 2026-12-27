@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("mb",{"mb":[3621,342,3508],"mbit":[3621,342]});
+window.SEARCH_SHARD("mb",{"mbit":[3621,342],"mb":[3621,342,3508]});
