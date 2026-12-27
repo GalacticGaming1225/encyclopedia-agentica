@@ -257,6 +257,40 @@ function KPiece(root, d) {
 }
 KPiece.kinds = {};
 
+/* sound for a piece: made on the spot, no files, and only ever after the reader has pressed something.
+   KPiece.sound.hit({noise:1, f:3200, q:1.2, gain:.2, decay:.03, at:0})  one struck or rubbed sound: noise through a filter at f, or a tone at f (to: slides to), ringing down over decay seconds, at seconds from now
+   KPiece.sound.stop()  silences what is still to come; KPiece.sound.toggle(root)  puts a small Sound on / Sound off button in root, remembered on every page */
+KPiece.sound = (function () {
+  var c, out, hiss, KEY = "kpc-sound";
+  function on() { try { return localStorage.getItem(KEY) !== "off"; } catch (e) { return true; } }
+  function ready() {
+    var A = window.AudioContext || window.webkitAudioContext; if (!A || !on()) return null;
+    if (!c) { c = new A(); hiss = c.createBuffer(1, c.sampleRate, c.sampleRate); var b = hiss.getChannelData(0); for (var i = 0; i < b.length; i++) b[i] = Math.random() * 2 - 1; }
+    if (c.state === "suspended") c.resume();
+    if (!out) { out = c.createGain(); out.gain.value = .5; out.connect(c.destination); }
+    return c;
+  }
+  var S = {
+    get on() { return on(); },
+    hit: function (o) {
+      if (!ready()) return;
+      var t = c.currentTime + (o.at || 0) + .005, d = o.decay || .05, g = c.createGain(), s;
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.gain || .2, t + (o.attack || .002)); g.gain.exponentialRampToValueAtTime(.0001, t + (o.attack || .002) + d);
+      if (o.noise) { s = c.createBufferSource(); s.buffer = hiss; s.loop = true; var f = c.createBiquadFilter(); f.type = o.type || "bandpass"; f.frequency.setValueAtTime(o.f || 2000, t); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + d); f.Q.value = o.q || 1; s.connect(f); f.connect(g); s.start(t, Math.random() * .8); }
+      else { s = c.createOscillator(); s.type = o.type || "sine"; s.frequency.setValueAtTime(o.f || 440, t); if (o.to) s.frequency.exponentialRampToValueAtTime(o.to, t + d); s.connect(g); s.start(t); }
+      g.connect(out); s.stop(t + d + .06);
+    },
+    stop: function () { if (out) { out.disconnect(); out = null; } },
+    toggle: function (root) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "kpc-sound";
+      function say() { b.textContent = on() ? "Sound on" : "Sound off"; b.setAttribute("aria-pressed", on()); }
+      b.addEventListener("click", function (e) { e.stopPropagation(); try { localStorage.setItem(KEY, on() ? "off" : "on"); } catch (x) {} if (!on()) S.stop(); say(); });
+      say(); root.appendChild(b); return b;
+    }
+  };
+  return S;
+})();
+
 /* amended: each amendment in its own words, and beside them what narrowed or got round them. All shown at rest. */
 KPiece.kinds.amended = function (root, d, t) {
   function mark(text, list) { var s = t.esc(text); (list || []).forEach(function (m) { s = s.replace(t.esc(m), function (x) { return "<em>" + x + "</em>"; }); }); return s; }
