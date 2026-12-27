@@ -73,6 +73,12 @@
 .kms.kms.kms.level-subpage .callout[data-callout="backdrop"] .callout-title { font-size:28px; }
 
 
+.kms.kms.kms .callout[data-callout="backdrop"] { container-type:inline-size; }
+@container (max-width: 860px) {
+  .kms.kms.kms .callout[data-callout="backdrop"] .callout-title { padding:11px 20px 12px !important; }
+  .kms.kms.kms .callout[data-callout="backdrop"] p > em { position:static; width:auto; text-align:left; padding:6px 4px 0; }
+}
+
 .kms.kms.kms .callout[data-callout="backdrop"][data-callout-metadata="made"] img, .kms.kms.kms.level-field .callout[data-callout="backdrop"][data-callout-metadata="made"] img { height:auto; object-position:50% 50%; }
 .kms.kms.kms .callout[data-callout="backdrop"][data-callout-metadata="made"] .callout-title { display:none; }
 .kms.kms.kms .callout[data-callout="backdrop"] .credit em { font-style:italic; }
