@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("rc",{"rc3":[1932]});
+window.SEARCH_SHARD("rc",{"rc3":[1932],"rctv":[6855]});

@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("bb",{"bboard":[7288]});
+window.SEARCH_SHARD("bb",{"bbc":[6879],"bboard":[7293]});
