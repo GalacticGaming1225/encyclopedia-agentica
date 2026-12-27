@@ -311,6 +311,133 @@ KPiece.kinds.declared = function (root, d, t) {
     '<div class="kpc-declared-foot"><p>' + t.esc(d.note) + "</p></div>";
 };
 
+/* the posted bills: a wall of letterpress notices, one for each main subject of the field, set the way a job printer set them.
+   Positions are in units of a wall 1140 wide; each bill scales as one sheet. Every line of a headline is set to the measure. */
+KPiece.kinds["field-power"] = function (root, d, t) {
+  var W = d.width, esc = t.esc;
+  root.className = "kpc kpc-field-power";   // the engine's class is the same; kept explicit for the style sheet
+  // paper tooth, ink that did not take, and wood grain: small tiles drawn once, the same every time
+  function tile(w, h, f) { var c = document.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d"), s = 7; if (!x) return "none"; f(x, function () { return (s = s * 16807 % 2147483647) / 2147483647; }, w, h); return "url(" + c.toDataURL() + ")"; }
+  root.style.setProperty("--speck", tile(260, 260, function (x, r, w, h) {
+    for (var i = 0; i < 2600; i++) { x.fillStyle = "rgba(233,226,207," + (.25 + r() * .6) + ")"; x.fillRect(r() * w, r() * h, r() < .93 ? 1 : 2, 1); }
+    for (var j = 0; j < 26; j++) { var a = r() * w, b = r() * h, g = x.createRadialGradient(a, b, 0, a, b, 8 + r() * 24); g.addColorStop(0, "rgba(233,226,207,.07)"); g.addColorStop(1, "rgba(233,226,207,0)"); x.fillStyle = g; x.fillRect(a - 34, b - 34, 68, 68); } }));
+  root.style.setProperty("--tooth", tile(240, 240, function (x, r, w, h) {
+    for (var i = 0; i < 5200; i++) { x.fillStyle = r() < .5 ? "rgba(90,70,40," + r() * .16 + ")" : "rgba(255,252,240," + r() * .4 + ")"; x.fillRect(r() * w, r() * h, 1 + r() * 1.6, 1); } }));
+  root.style.setProperty("--grain", tile(380, 900, function (x, r, w, h) {
+    for (var i = 0; i < 520; i++) { var a = r() * w, b = r() * h, l = 60 + r() * 420; x.strokeStyle = r() < .62 ? "rgba(0,0,0," + (.12 + r() * .34) + ")" : "rgba(150,112,76," + (.025 + r() * .06) + ")"; x.lineWidth = .5 + r() * 1.7; x.beginPath(); x.moveTo(a, b); x.bezierCurveTo(a + r() * 7 - 3.5, b + l * .33, a + r() * 9 - 4.5, b + l * .66, a + r() * 6 - 3, b + l); x.stroke(); } }));
+
+  function link(page, words) { return '<a class="internal-link" href="' + esc(page) + '" data-href="' + esc(page) + '">' + words + "</a>"; }
+  function place(b) {
+    var ox = b.x / Math.max(1, W - b.w) * 100, oy = b.y / Math.max(1, d.height - b.h) * 100;
+    return "--x:" + b.x + ";--y:" + b.y + ";--w:" + b.w + ";--h:" + b.h + ";--r:" + b.rot + "deg;--s:" + b.lift + ";--z:" + b.z + ";--o:" + Math.min(100, Math.max(0, ox)) + "% " + Math.min(100, Math.max(0, oy)) + "%";
+  }
+  root.innerHTML = '<div class="wall" style="--H:' + d.height + '">' + d.bills.map(function (b) {
+    if (b.img) return '<figure class="bill old" tabindex="0" style="' + place(b) + '"><div class="sheet"><img src="' + esc(b.img) + '" alt="' + esc(b.alt) + '"><figcaption>' + esc(b.cap) + ' <a class="external-link" href="' + esc(b.source) + '">Public domain</a></figcaption></div></figure>';
+    return '<div class="bill ' + (b.cls || "") + " " + b.paper + '" style="' + place(b) + '"><div class="sheet"><div class="set">' + b.set.map(function (l) {
+      if (typeof l === "string") return '<i class="rule ' + l + '"></i>';
+      if (l.sub) return '<p class="sub">' + esc(l.sub) + "</p>";
+      return '<div class="ln ' + l[1] + " " + (l[3] || "") + '" data-max="' + l[2] + '"><span>' + esc(l[0]) + "</span></div>";
+    }).join("") + '</div><p class="go">' + link(b.to || b.page, '<b aria-hidden="true">☞</b> ' + esc(b.label || b.page)) + "</p></div></div>";
+  }).join("") + "</div>";
+
+  var bills = [].slice.call(root.querySelectorAll(".bill"));
+  // set each line to the measure, then take the whole setting down a little if the sheet is too short for it
+  function set() {
+    bills.forEach(function (el, i) {
+      var b = d.bills[i]; if (b.img) return;
+      var measure = b.w - 2 * (b.pad || 18), lines = [].slice.call(el.querySelectorAll(".ln")), box = el.querySelector(".set");
+      var size = lines.map(function (ln) {
+        var s = ln.firstChild; ln.style.cssText = ""; s.style.cssText = "font-size:100px;letter-spacing:" + (ln.classList.contains("track") ? ".12em" : "normal");
+        var cs = getComputedStyle(s), sx = parseFloat(cs.getPropertyValue("--sx")) || 1, w = s.offsetWidth * sx / 100;
+        return { ln: ln, s: s, n: s.textContent.length, w: w, z: Math.min(+ln.dataset.max, measure / w) };
+      });
+      function put(k) {
+        size.forEach(function (o) {
+          var z = o.z * k; o.s.style.fontSize = "calc(var(--u)*" + z.toFixed(2) + ")";
+          var short = measure - o.w * z;   // a job printer spaces a short line out to fill it
+          if (o.ln.classList.contains("track") && short > 0) o.s.style.letterSpacing = "calc(.12em + var(--u)*" + Math.min(short / o.n, z * .24).toFixed(2) + ")";
+        });
+      }
+      var go = el.querySelector(".go"); go.style.fontSize = "";
+      var u = el.querySelector(".sheet").clientWidth / b.w, gz = b.cls ? 16 : 13.2;   // the page name keeps to one line
+      while (u && go.scrollWidth > go.clientWidth + 1 && gz > 9.6) { gz -= .4; go.style.setProperty("font-size", "calc(var(--u)*" + gz.toFixed(1) + ")", "important"); }
+      var k = 1; put(k);
+      var sheet = el.querySelector(".sheet");
+      if (!sheet.clientHeight) return;
+      while (box.scrollHeight > box.clientHeight + 1 && k > .6) { k -= .03; put(k); }
+    });
+  }
+  set();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(set);
+  // the wall is wider than the reading column: it takes the width of the pane, up to 1140, and stays centred on the column
+  function widen() {
+    var view = root.closest(".markdown-preview-view"), col = root.parentElement;
+    if (!view || !col || !col.clientWidth) return;
+    var w = Math.floor(Math.max(col.clientWidth, Math.min(W, view.clientWidth - 24)));
+    var at = view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left;
+    root.style.width = w + "px"; root.style.maxWidth = "none"; root.style.marginLeft = Math.round(at) + "px";
+  }
+  var seen = 0, watched = false;
+  function fit() {
+    widen();
+    var w = Math.round(root.clientWidth); if (w && w !== seen) { seen = w; set(); }
+    var view = root.closest(".markdown-preview-view");
+    if (view && !watched && window.ResizeObserver) { watched = true; new ResizeObserver(fit).observe(view); }
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(root);
+  fit();
+
+  // touch: a tap brings a bill forward, a tap on the wall or elsewhere puts it back
+  root.addEventListener("click", function (e) {
+    var a = e.target.closest("a.internal-link");
+    if (a && window.app && window.app.workspace) { e.preventDefault(); e.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute("data-href"), "", e.ctrlKey || e.metaKey); return; }
+    var on = e.target.closest(".bill");
+    bills.forEach(function (x) { x.classList.toggle("up", x === on); });
+  });
+  root.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.contains(document.activeElement)) { bills.forEach(function (x) { x.classList.remove("up"); }); document.activeElement.blur(); } });
+};
+
+/* field-reality: the descent. One fall through the scales of what exists, in photographs that melt
+   into one another. The main subjects of the field stand at the depth where they belong.
+   d.scenes: [{id, photo, at, h, num, of, subjects:[{name, words, x, y}]}], d.credits, d.label.
+   d.full shows the whole fall at once, d.at opens it at one depth (both for proof pictures). */
+KPiece.kinds["field-reality"] = function (root, d, t) {
+  var p = "kpc-field-reality", e = t.esc;
+  function link(n) { return '<a class="internal-link" data-href="' + e(n) + '" href="' + e(n) + '">' + e(n) + "</a>"; }
+  root.innerHTML = '<div class="' + p + '-frame"><div class="' + p + '-win" tabindex="0" role="region" aria-label="' + e(d.label) + '">' +
+    d.scenes.map(function (s, i) {
+      return '<section class="' + p + "-scene " + p + "-" + s.id + '" style="--h:' + s.h + "px;--hs:" + (s.hs || s.h) + 'px">' +
+        (s.photo ? '<img alt="' + e(s.alt) + '" ' + (i && !d.full ? 'loading="lazy" ' : "") + 'decoding="async" src="' + e(s.photo) + '" style="object-position:' + (s.pos || "50% 50%") + '">' : "") +
+        (s.num ? '<p class="' + p + '-size"><b>' + e(s.num) + "</b><span>" + e(s.of) + "</span></p>" : "") +
+        s.subjects.map(function (u) {
+          return '<div class="' + p + '-say" style="--x:' + u.x + "%;--y:" + u.y + '%"><p class="' + p + '-name">' + link(u.name) + '</p><p class="' + p + '-words">' + e(u.words) + "</p></div>";
+        }).join("") +
+        (s.id === "dark" ? '<p class="' + p + '-credits">' + d.credits.map(function (c) { return '<a href="' + e(c.url) + '">' + e(c.what) + "</a>: " + e(c.by) + ", " + e(c.lic); }).join(". ") + ".</p>" : "") +
+        "</section>";
+    }).join("") + '</div><nav class="' + p + '-rail" aria-label="Depths">' +
+    d.scenes.map(function (s, i) {
+      return '<button type="button" data-i="' + i + '" aria-label="' + e(s.jump) + '"><span>' + e(s.jump) + "</span></button>";
+    }).join("") + '</nav><button type="button" class="' + p + '-down"></button></div>';
+  if (d.full) root.classList.add(p + "-whole");
+  var win = root.querySelector("." + p + "-win"), secs = win.querySelectorAll("section"), btns = root.querySelectorAll("nav button"), down = root.querySelector("." + p + "-down"), here = 0;
+  function top(i) { return i ? secs[i].offsetTop + 40 : 0; }
+  function mark() {
+    var y = win.scrollTop + win.clientHeight * .5, n = 0;
+    secs.forEach(function (s, i) { if (s.offsetTop + 80 <= y) n = i; });
+    here = n;
+    var next = d.scenes[n + 1];
+    down.hidden = !next;
+    if (next) down.innerHTML = '<span>' + (n ? "Farther down" : "Go down") + "</span> " + e(next.jump) + ' <b aria-hidden="true">↓</b>';
+    btns.forEach(function (b, i) { b.classList.toggle("on", i === n); if (i === n) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+  }
+  var waiting = false;
+  win.addEventListener("scroll", function () { if (!waiting) { waiting = true; requestAnimationFrame(function () { waiting = false; mark(); }); } }, { passive: true });
+  btns.forEach(function (b) { b.addEventListener("click", function () { win.scrollTo({ top: top(+b.dataset.i), behavior: t.calm ? "auto" : "smooth" }); }); });
+  down.addEventListener("click", function () { win.scrollTo({ top: top(here + 1), behavior: t.calm ? "auto" : "smooth" }); });
+  if (d.at) win.scrollTop = top(d.at);
+  mark();
+};
+
 /* field-religion: a glossed page. One text in the middle, the subjects of the field as glosses around it.
    A marked word and its gloss light each other on hover, focus or touch. Everything can be read without touching it. */
 KPiece.kinds['field-religion'] = function (root, d, t) {
@@ -333,6 +460,10 @@ KPiece.kinds['field-religion'] = function (root, d, t) {
     '</div>' + col('left', d.left) + col('right', d.right) + col('foot', d.foot) + '</div>' +
     '<div class="' + P + '-end"><p><span class="' + P + '-rub">' + e(d.below) + '</span> ' + d.sections.map(function (s) { return link(d.title + '#' + s, s); }).join('<span class="' + P + '-dot" aria-hidden="true"> · </span>') + '</p>' +
     '<p class="' + P + '-credit">' + e(d.initial.credit) + ' <a class="external-link" href="' + e(d.initial.page) + '" target="_blank" rel="noopener">Source</a></p></div>';
+
+  // with no connection the painted R cannot come: a plain one in the field color keeps the first word whole
+  var img = root.querySelector('img');
+  img.addEventListener('error', function () { var f = img.parentNode; f.className = P + '-init ' + P + '-plain'; f.textContent = 'R'; f.setAttribute('aria-hidden', 'true'); root.querySelector('.' + P + '-credit').hidden = true; });
 
   var held = null, over = null, sheet = root.querySelector('.' + P + '-sheet');
   function paint() {
@@ -417,4 +548,4 @@ KPiece.kinds.twocounts = function (root, d, t) {
   show(0);
 };
 
-for(const s of document.querySelectorAll('script.kpc-data'))KPiece(s.previousElementSibling,JSON.parse(s.textContent));
+for(const s of document.querySelectorAll('script.kpc-data')){const r=s.previousElementSibling,D=JSON.parse(s.textContent);KPiece(r,D);for(const a of r.querySelectorAll('a[data-href]')){const u=(D.ways||{})[a.dataset.href];if(u!=null){a.setAttribute('href',u||'./');a.removeAttribute('data-href')}}}
