@@ -2814,7 +2814,8 @@ body .markdown-preview-view.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.field-re
 }
 @media (prefers-reduced-motion:reduce){.fso-lamp,.fso-meter i,.fso-knob i{transition:none}}
 
-.kpc.kpc.kpc.kpc.kpc-field-society button:not(.kpc-sound){background-color:transparent!important;box-shadow:none!important;height:auto}
+.kpc.kpc.kpc.kpc.kpc-field-society button:not(.kpc-sound):not([class*="knob"]){background:none!important;box-shadow:none!important;height:auto}
+.kpc.kpc.kpc.kpc.kpc-field-society .fso-card button,.kpc.kpc.kpc.kpc.kpc-field-society .fso-card button *{color:#24170a!important;text-shadow:none!important}
 
 
 
@@ -3329,7 +3330,7 @@ body .markdown-preview-view.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.field-wa
 .kpc.kpc-field-work a{color:inherit!important;background:none!important;padding:0!important;border:0!important;text-shadow:none!important;text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:4px;font-weight:inherit!important}
 .kpc.kpc-field-work a::before,.kpc.kpc-field-work a::after{content:none!important}
 .kpc.kpc-field-work a:focus-visible,.kpc.kpc-field-work button:focus-visible{outline:2px solid #ffe2a0;outline-offset:3px}
-.kpc.kpc.kpc.kpc.kpc.kpc-field-work button:not(.kpc-sound){display:block;background-color:transparent!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0;min-height:0!important;color:var(--ink)!important;text-transform:none;letter-spacing:normal;font-family:inherit!important;text-shadow:none!important;cursor:pointer;-webkit-appearance:none;appearance:none}
+.kpc.kpc.kpc.kpc.kpc.kpc-field-work button:not(.kpc-sound){display:block;background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0;min-height:0!important;color:var(--ink)!important;text-transform:none;letter-spacing:normal;font-family:inherit!important;text-shadow:none!important;cursor:pointer;-webkit-appearance:none;appearance:none}
 .kpc.kpc.kpc.kpc.kpc-field-work button.kpc-sound{color:#cbb887!important;font-size:15px!important;opacity:.85}
 .kpc.kpc-field-work .wt-up{display:flex;justify-content:center;align-items:baseline;gap:16px;font-style:italic;font-size:15px;color:#cbb887;margin-bottom:6px!important}
 

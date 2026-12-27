@@ -880,6 +880,7 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/bl
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/born-into-an-inherited-world/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/breaks-in-a-trend/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/british-promises-over-palestine/
+https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/bronze-and-iron/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/buffers-and-planning-capacity/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/capture-of-the-selector/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/carriers-of-memory/
@@ -895,6 +896,7 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/ch
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/childhood-and-later-agency/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/christ-before-the-creeds/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/chronology-and-causation/
+https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/cities-and-writing/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/claims-and-performance-gap/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/claims-of-necessary-suffering/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/claims-turned-into-law/
@@ -1184,9 +1186,15 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/te
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/testing-a-tipping-claim/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/testing-claims-of-prearrangement/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/tests-of-the-apollo-record/
+https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/the-age-of-classical-empires/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/the-clean-reset/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/the-cointelpro-program/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/the-court-expansion-fight/
+https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/the-deep-history-of-the-earth/
+https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/the-farming-revolution/
+https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/the-first-humans/
+https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/the-industrial-world/
+https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/the-joining-of-the-continents/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/the-nazi-invented-enemy/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/the-nazi-plan-film/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/the-reform-trap/
@@ -1225,6 +1233,7 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/wh
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/windows-of-opportunity/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/winning-without-governing/
 https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/world-history/
+https://galacticgaming1225.github.io/encyclopedia-agentica/history-and-change/worlds-that-never-met/
 https://galacticgaming1225.github.io/encyclopedia-agentica/horizontal-against-vertical-exit/
 https://galacticgaming1225.github.io/encyclopedia-agentica/horizontal-exit/
 https://galacticgaming1225.github.io/encyclopedia-agentica/horizontal-vs-vertical-exit/
