@@ -370,71 +370,194 @@ KPiece.kinds['field-body'] = function (root, d, t) {
   if (d.show != null) show(d.show, true);
 };
 
-/* the chain of why: one bare demand, and under each "Why?" the ground beneath it, down through the twelve subjects
-   to what is taken as given. Every step stays standing, so the finished chain reads as one argument. */
-KPiece.kinds["field-ethics"] = function (root, d, t) {
-  var esc = t.esc, N = d.steps.length, shown = 0;
-  root.className = "kpc kpc-field-ethics";
-  function link(page, words, label) { return '<a class="internal-link" href="' + esc(page) + '" data-href="' + esc(page) + '"' + (label ? ' aria-label="' + esc(label) + '" title="' + esc(page) + '"' : "") + ">" + words + "</a>"; }
-  // leather: a fine pebbled grain, drawn once, the same every time
-  function hide(w) {
-    var c = document.createElement("canvas"); c.width = c.height = w; var x = c.getContext("2d"), s = 5; if (!x) return "none";
-    function r() { return (s = s * 16807 % 2147483647) / 2147483647; }
-    for (var i = 0; i < 3400; i++) {
-      var a = r() * w, b = r() * w, z = 1.2 + r() * 3.2, q = r() * 6.3;
-      [[1, "rgba(0,0,0,.34)"], [-1, "rgba(176,132,100,.075)"]].forEach(function (k) { x.strokeStyle = k[1]; x.lineWidth = 1; x.beginPath(); x.arc(a + k[0] * .7, b + k[0] * .7, z, q, q + 3.6); x.stroke(); });
+/* field-ethics: a fitted case of standards. The twelve subjects are twelve turned weights in a velvet tray.
+   A weight lifted out rests on the leather of the lid; two side by side show how they bear on each other. */
+KPiece.kinds['field-ethics'] = function (root, d, t) {
+  var P = 'fet', e = t.esc, W = d.weights, N = W.length;
+  var slot = (d.show || d.open).slice(), older = 0, last = slot[1] != null ? slot[1] : slot[0];
+  while (slot.length < 2) slot.push(null);
+  function link(page, text) { return '<a class="internal-link" data-href="' + e(page) + '" href="' + e(page) + '">' + e(text || page) + '</a>'; }
+  root.className = 'kpc kpc-field-ethics';
+
+  // ---- materials, drawn once and the same every time ----
+  var seed = 7; function r() { return (seed = seed * 16807 % 2147483647) / 2147483647; }
+  function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function noise(x, y, px, py) {   // smooth value noise, 0..1; with a period given it tiles without a seam
+    function h(a, b) { if (px) a %= px; if (py) b %= py; var n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); }
+    var i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+    return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
+  }
+  function paint(w, h, fn) {
+    var c = canvas(w, h), x = c.getContext('2d'); if (!x) return 'none';
+    var im = x.createImageData(w, h), p = im.data;
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) { var o = fn(i, j), k = (j * w + i) * 4; p[k] = o[0]; p[k + 1] = o[1]; p[k + 2] = o[2]; p[k + 3] = o.length > 3 ? o[3] : 255; }
+    x.putImageData(im, 0, 0); return 'url(' + c.toDataURL() + ')';
+  }
+  // a turned weight seen from above: chamfered rim, engraved shoulder, raised knob, lit from the upper left
+  function weight(metal, n) {
+    var S = 320, R = S / 2 - 1, L = [-.5, -.62, .6], K = .35, ox = n * 17.3, oy = n * 5.9, rings = [];
+    for (var q = 0; q < 400; q++) rings.push(r() - .5);
+    function z(a) {   // height across the radius
+      if (a > .93) return .09 - (a - .93) / .07 * .085;
+      if (a > K) { var g = 0; [.875, .405].forEach(function (m) { var u = Math.abs(a - m) / .014; if (u < 1) g = Math.max(g, (1 - u * u) * .012); }); return .09 - g; }
+      if (a > K - .07) { var v = (K - a) / .07; return .09 + .11 * Math.sqrt(1 - (1 - v) * (1 - v)); }
+      return .2 + .035 * (1 - a * a / ((K - .07) * (K - .07))) - (a < .035 ? .022 : 0);
     }
-    return "url(" + c.toDataURL() + ")";
-  }
-  root.style.setProperty("--hide", hide(300));
-  root.innerHTML = '<div class="et"><header class="et-top"><p class="et-up">' + link(d.up, esc(d.up)) + "</p><h1>" + esc(d.title) + '</h1><p class="et-lead">' + esc(d.lead) + "</p></header>" +
-    '<div class="et-two"><nav class="et-side" aria-label="The twelve subjects"><ol>' + d.steps.map(function (s, i) {
-      return '<li><button type="button" class="et-jump" data-i="' + (i + 1) + '">' + esc(s.page) + "</button>" + link(s.page, "\u2197", "Open " + s.page) + "</li>"; }).join("") +
-    '</ol><p class="et-ways"><button type="button" class="et-all">Read the whole chain</button><button type="button" class="et-none" hidden>Back to the demand</button></p></nav>' +
-    '<div class="et-chain" aria-live="polite"><p class="et-demand">' + esc(d.demand) + ".</p><ol>" + d.steps.map(function (s) {
-      return '<li class="et-step" tabindex="-1" hidden><p class="et-name"><b aria-hidden="true">Why?</b> ' + link(s.page, esc(s.page)) + '</p><p class="et-ground">' + esc(s.ground) + "</p>" + s.more.map(function (m) { return esc(m); }).join(" ").replace(/^(.+)$/, '<p class="et-more">$1</p>') + "</li>"; }).join("") +
-    '</ol><div class="et-given" tabindex="-1" hidden><p class="et-name"><b aria-hidden="true">Why?</b></p><p class="et-ground">' + esc(d.givenHead) + "</p><ul>" + d.given.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul></div>" +
-    '<button type="button" class="et-why">Why?</button></div></div></div>';
-  var steps = [].slice.call(root.querySelectorAll(".et-step")), jumps = [].slice.call(root.querySelectorAll(".et-jump")),
-      given = root.querySelector(".et-given"), why = root.querySelector(".et-why"), none = root.querySelector(".et-none"), all = root.querySelector(".et-all");
-  // n: how far down the chain stands, 0 for the bare demand, N + 1 for the given
-  function show(n, at) {
-    var was = shown; shown = Math.max(0, Math.min(N + 1, n));
-    steps.forEach(function (s, i) { s.hidden = i >= shown; s.classList.toggle("in", !t.calm && i >= was && i < shown && shown - was === 1); });
-    given.hidden = shown <= N; why.hidden = shown > N; none.hidden = !shown; all.hidden = shown > N;
-    jumps.forEach(function (b, i) { b.parentNode.classList.toggle("on", i < shown); if (i + 1 === (at || shown)) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
-    root.classList.toggle("et-open", shown > 0);
-  }
-  function bring(el, where) { el.scrollIntoView({ block: where, behavior: t.calm ? "auto" : "smooth" }); }
-  root.addEventListener("click", function (e) {
-    var a = e.target.closest("a.internal-link"), b = e.target.closest("button");
-    if (a && window.app && window.app.workspace) { e.preventDefault(); e.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute("data-href"), "", e.ctrlKey || e.metaKey); return; }
-    if (!b) return;
-    if (b === why) {
-      show(shown + 1);
-      var last = shown > N ? given : steps[shown - 1];
-      if (why.hidden) { last.focus({ preventScroll: true }); bring(last, "nearest"); } else bring(why, "nearest");
-    } else if (b === all) { show(N + 1); }
-    else if (b === none) { show(0); bring(root, "nearest"); }
-    else { var i = +b.dataset.i; show(Math.max(shown, i), i); steps[i - 1].focus({ preventScroll: true }); bring(steps[i - 1], "center"); }
-  });
-  // the chain takes the width of the pane, up to 1140
-  function widen() {
-    var view = root.closest(".markdown-preview-view"), col = root.parentElement;
-    if (!view || !col || !col.clientWidth) return;
-    var w = Math.floor(Math.max(col.clientWidth, Math.min(1140, view.clientWidth - 24)));
-    root.style.width = w + "px"; root.style.maxWidth = "none";
-    root.style.marginLeft = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left) + "px";
-  }
-  var watched = false;
-  function soon() {
-    requestAnimationFrame(function () {
-      widen(); var view = root.closest(".markdown-preview-view");
-      if (view && !watched && window.ResizeObserver) { watched = true; new ResizeObserver(function () { requestAnimationFrame(widen); }).observe(view); }
+    return paint(S, S, function (i, j) {
+      var x = (i - S / 2 + .5) / R, y = (j - S / 2 + .5) / R, a = Math.sqrt(x * x + y * y) || 1e-4;
+      var cover = Math.min(1, Math.max(0, (1 - a) * R + .5)); if (!cover) return [0, 0, 0, 0];
+      var dz = (z(Math.min(1, a + .004)) - z(a - .004)) / .008, nx = -dz * x / a, ny = -dz * y / a, l = Math.sqrt(nx * nx + ny * ny + 1);
+      nx /= l; ny /= l; var nz = 1 / l;
+      var lam = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+      var hx = L[0], hy = L[1], hz = L[2] + 1, hl = Math.sqrt(hx * hx + hy * hy + hz * hz);
+      var spec = Math.pow(Math.max(0, (nx * hx + ny * hy + nz * hz) / hl), 26) * .5;
+      var az = Math.atan2(y, x), bow = Math.pow(Math.abs(Math.cos(az + 2.25)), 5) * .17 * Math.min(1, a * 3) - Math.pow(Math.abs(Math.sin(az + 2.25)), 4) * .07;
+      var turn = rings[Math.floor(a * 380)] * .085 + rings[Math.floor(a * 90)] * .06;
+      var pat = noise(x * 2.6 + ox, y * 2.6 + oy), fine = noise(x * 11 + oy, y * 11 + ox);
+      var tone = .46 + .66 * lam + bow + turn - Math.max(0, pat - .52) * .5 - (fine - .5) * .09;
+      // shadow the knob throws across the shoulder
+      if (a > K) { var sx = x - .075, sy = y - .09, s = Math.sqrt(sx * sx + sy * sy); tone *= 1 - .42 * Math.min(1, Math.max(0, (K + .04 - s) / .08)); }
+      if (Math.abs(a - .875) < .012 || Math.abs(a - .405) < .012) tone *= .74;
+      tone *= 1 - .22 * Math.max(0, (a - .975) / .025);
+      var dull = Math.max(0, pat - .6) * 1.3;   // brown-green tarnish in places
+      return [metal[0] * tone * (1 - dull * .22) + spec * 120, metal[1] * tone * (1 - dull * .08) + spec * 102, metal[2] * tone + spec * 70, 255 * cover];
     });
   }
-  if (window.ResizeObserver) new ResizeObserver(soon).observe(root);
-  show(0);
+  var BRASS = [172, 141, 86], BRONZE = [164, 122, 82];
+  var tex = W.map(function (w, i) { return weight((i + Math.floor(i / 6)) % 2 ? BRONZE : BRASS, i); });
+  var wood = paint(640, 256, function (i, j) {
+    var warp = noise(i / 160, j / 64, 4, 4) * 26 + noise(i / 40, j / 16, 16, 16) * 5, y = j + warp;
+    var g = noise(i / 320, y / 3.2, 2, 80), h = noise(i / 80, y / 12.8, 8, 20), f = noise(i / 3.2, j / 1.6, 200, 160);
+    var v = .62 + g * .5 + h * .3 + (f - .5) * .12;
+    return [70 * v, 31 * v, 19 * v];
+  });
+  var velvet = paint(240, 240, function (i, j) { var v = 1 + (r() - .5) * .34 + (noise(i / 30, j / 30, 8, 8) - .5) * .34; return [58 * v, 22 * v, 30 * v]; });
+  var hide = paint(336, 336, function (i, j) {
+    var a = noise(i / 4.2, j / 4.2, 80, 80), b = noise(i / 4.2 + .35, j / 4.2 + .35, 80, 80), c = noise(i / 56, j / 56, 6, 6);
+    var v = .9 + (a - b) * .55 + (c - .5) * .24;
+    return [37 * v, 50 * v, 40 * v];
+  });
+  [['wood', wood], ['velvet', velvet], ['hide', hide]].forEach(function (m) { root.style.setProperty('--' + m[0], m[1]); });
+  tex.forEach(function (u, i) { root.style.setProperty('--m' + i, u); });
+
+  // ---- the weight, with its name engraved round the shoulder ----
+  function face(i) {
+    var a = W[i].arc;
+    function arc(id, rad, sweep) { return '<path id="' + id + '" d="M' + (66 - rad) + ' 66A' + rad + ' ' + rad + ' 0 0 ' + sweep + ' ' + (66 + rad) + ' 66"/>'; }
+    var u = 'fet-' + i + '-' + (face.n = (face.n || 0) + 1) + '-' + d.uid;
+    function text(id, s) { return '<text class="fet-hi" transform="translate(.7 .9)"><textPath href="#' + u + id + '" startOffset="50%">' + e(s) + '</textPath></text><text class="fet-cut"><textPath href="#' + u + id + '" startOffset="50%">' + e(s) + '</textPath></text>'; }
+    return '<span class="fet-w" style="background-image:var(--m' + i + ')"><svg viewBox="0 0 132 132" aria-hidden="true"><defs>' + arc(u + 't', 40, 1) + arc(u + 'b', 52, 0) + '</defs>' + text('t', a[0]) + (a[1] ? text('b', a[1]) : '') + '</svg></span>';
+  }
+  d.uid = Math.floor(Math.random() * 1e6);
+
+  root.innerHTML = '<div class="fet-top"><p>' + link(d.up) + '</p><div class="fet-title" role="heading" aria-level="1">' + e(d.title) + '</div><p class="fet-lead">' + e(d.lead) + '</p></div>' +
+    '<div class="fet-case">' +
+      '<div class="fet-lid"><div class="fet-hide"><div class="fet-places"><div class="fet-place"></div><div class="fet-place"></div></div>' +
+        '<div class="fet-slip" aria-live="polite"><p></p></div></div></div>' +
+      '<div class="fet-hinges" aria-hidden="true"><i></i><i></i></div>' +
+      '<div class="fet-base"><div class="fet-tray">' + W.map(function (w, i) {
+          return '<div class="fet-hollow"><button type="button" class="fet-take" data-w="' + i + '" aria-label="' + e(w.page) + '">' + face(i) + '</button><span class="fet-left" aria-hidden="true">' + e(w.page) + '</span></div>'; }).join('') + '</div>' +
+        '<div class="fet-card">' + W.map(function (w) { return link(w.page); }).join('') + '</div>' +
+        '<i class="fet-lock" aria-hidden="true"></i></div>' +
+    '</div>';
+  var lid = root.querySelector('.fet-lid'), places = root.querySelectorAll('.fet-place'), slip = root.querySelector('.fet-slip'),
+    takes = root.querySelectorAll('.fet-take');
+  function pair(a, b) { if (a == null || b == null) return ''; for (var i = 0; i < d.pairs.length; i++) { var p = d.pairs[i]; if ((p[0] === a && p[1] === b) || (p[0] === b && p[1] === a)) return p[2]; } return ''; }
+  function show(fresh) {
+    var both = slot[0] != null && slot[1] != null;
+    lid.classList.toggle('fet-two', both);
+    places.forEach(function (el, k) {
+      var i = slot[k];
+      if (el.getAttribute('data-has') !== String(i)) {
+        el.setAttribute('data-has', i);
+        el.innerHTML = i == null ? '<span class="fet-ring" aria-hidden="true"></span>' :
+          '<button type="button" class="fet-back" data-w="' + i + '" aria-label="' + e(d.back + ' ' + W[i].page) + '">' + face(i) + '</button><div class="fet-name" role="heading" aria-level="2">' + link(W[i].page) + '</div>' +
+          W[i].words.map(function (s) { return '<p>' + e(s) + '</p>'; }).join('');
+        if (i != null && i === fresh && !t.calm) el.classList.remove('fet-new'), void el.offsetWidth, el.classList.add('fet-new');
+      }
+    });
+    var s = pair(slot[0], slot[1]);
+    slip.firstChild.textContent = s; slip.classList.toggle('fet-blank', !s);
+    takes.forEach(function (b, i) {
+      var out = slot.indexOf(i) >= 0;
+      b.parentNode.classList.toggle('fet-out', out);
+      b.parentNode.classList.toggle('fet-near', !out && !!pair(last, i));
+      b.setAttribute('aria-pressed', out);
+    });
+  }
+  function put(i, k) {   // lift weight i on to the lid, into place k if one is named
+    var at = slot.indexOf(i);
+    if (at >= 0) { if (k != null && k !== at) { slot[at] = slot[k]; slot[k] = i; } last = i; show(); return; }
+    if (k == null) k = slot[0] == null ? 0 : slot[1] == null ? 1 : older;
+    slot[k] = i; older = 1 - k; last = i; show(i);
+  }
+  function back(i) {
+    var at = slot.indexOf(i); if (at < 0) return;
+    slot[at] = null; older = at; last = slot[1 - at] != null ? slot[1 - at] : null; show();
+  }
+
+  // ---- working it: press, drag, keys ----
+  var drag = null, swallow = 0;
+  root.addEventListener('pointerdown', function (ev) {
+    var b = ev.target.closest('.fet-take,.fet-back'); if (!b || ev.button) return;
+    var i = +b.getAttribute('data-w'); if (b.classList.contains('fet-take') && slot.indexOf(i) >= 0) return;
+    drag = { i: i, x: ev.clientX, y: ev.clientY, el: b, lid: b.classList.contains('fet-back'), ghost: null };
+    try { b.setPointerCapture(ev.pointerId); } catch (z) {}
+  });
+  root.addEventListener('pointermove', function (ev) {
+    if (!drag) return;
+    if (!drag.ghost) {
+      if (Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) < 7) return;
+      var g = document.createElement('div'); g.className = 'fet-ghost'; g.innerHTML = face(drag.i); root.appendChild(g); drag.ghost = g; drag.el.classList.add('fet-lifting');
+    }
+    var box = root.getBoundingClientRect(), k = box.width / root.offsetWidth || 1;
+    drag.ghost.style.transform = 'translate(' + ((ev.clientX - box.left) / k - 66) + 'px,' + ((ev.clientY - box.top) / k - 66) + 'px)';
+  });
+  function drop(ev) {
+    var g = drag; if (!g) return; drag = null;
+    if (!g.ghost) return;
+    g.ghost.remove(); g.el.classList.remove('fet-lifting'); swallow = Date.now();
+    if (ev.type !== 'pointerup') return;
+    var b = lid.getBoundingClientRect(), x = ev.clientX, y = ev.clientY;
+    if (x > b.left && x < b.right && y > b.top && y < b.bottom) {
+      var q = places[1].getBoundingClientRect();
+      put(g.i, y > q.bottom ? null : (q.left > places[0].getBoundingClientRect().left + 20 ? x >= q.left : y >= q.top) ? 1 : 0);
+    } else if (g.lid) back(g.i);
+  }
+  root.addEventListener('pointerup', drop); root.addEventListener('pointercancel', drop);
+  root.addEventListener('click', function (ev) {
+    var a = ev.target.closest('a.internal-link'), b = ev.target.closest('.fet-take,.fet-back');
+    if (a && window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute('data-href'), '', ev.ctrlKey || ev.metaKey); return; }
+    if (!b || (ev.detail && Date.now() - swallow < 250)) return;
+    var i = +b.getAttribute('data-w');
+    if (slot.indexOf(i) >= 0) { var had = b.classList.contains('fet-back'); back(i); if (had) takes[i].focus({ preventScroll: true }); } else put(i);
+  });
+  root.addEventListener('keydown', function (ev) {
+    var b = ev.target.closest('.fet-take'); if (!b) return;
+    var cols = getComputedStyle(root.querySelector('.fet-tray')).gridTemplateColumns.split(' ').length, i = +b.getAttribute('data-w');
+    var n = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + cols, ArrowUp: i - cols, Home: 0, End: N - 1 }[ev.key];
+    if (n != null && takes[n]) { ev.preventDefault(); ev.stopPropagation(); takes[n].focus({ preventScroll: true }); }
+  });
+
+  // wider than the reading column: up to 1060, centred on the pane. Only the pane's width is watched, and nothing is
+  // written unless the answer changes, so the case can never set itself off.
+  var was = '';
+  function widen() {
+    var view = root.closest('.markdown-preview-view'), col = root.parentElement;
+    if (!view || !col || !col.clientWidth) return;
+    var w = Math.floor(Math.max(col.clientWidth, Math.min(1060, view.clientWidth - 24)));
+    var left = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left);
+    if (w + ':' + left === was) return; was = w + ':' + left;
+    root.style.width = w + 'px'; root.style.maxWidth = 'none'; root.style.marginLeft = left + 'px';
+  }
+  var watched = false, pane = 0;
+  function watch() {
+    var view = root.closest('.markdown-preview-view');
+    if (!view || watched || !window.ResizeObserver) return;
+    watched = true; new ResizeObserver(function () { if (view.clientWidth !== pane) { pane = view.clientWidth; widen(); } }).observe(view);
+  }
+  show(); widen(); watch();
+  if (!watched) setTimeout(function () { widen(); watch(); }, 60);
 };
 
 /* a long engraved chart of history: time runs sideways, each main subject is a lane, every dated entry stands at its year.
