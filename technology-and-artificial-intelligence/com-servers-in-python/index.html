@@ -28,7 +28,7 @@
 <li><strong><em>public_methods</em></strong><br>The methods that other programs may call</li>
 </ul>
 </div></div>
-</div><div class="el-p"><p>The sample server in the material is a class named HelloWorld. It has one public method, Hello, and is registered under the programmatic identifier Python.TestServer.</p>
+</div><div class="el-p"><p>The sample server is a class named HelloWorld. It has one public method, Hello, and is registered under the programmatic identifier Python.TestServer.</p>
 </div><div class="el-h2"><h2 data-heading="Registration" id="registration">Registration</h2>
 </div><div class="el-p"><p>Registration makes the class known to COM under its identifiers. The usual practice is to place the registration inside an <code>if __name__ == '__main__'</code> block, so that running the script registers the server. The win32com.server.register module supplies helper functions for this. The simplest of them is UseCommandLine, which takes the class as its argument.</p>
 </div><div class="el-h2"><h2 data-heading="Testing and server policies" id="testing-and-server-policies">Testing and server policies</h2>

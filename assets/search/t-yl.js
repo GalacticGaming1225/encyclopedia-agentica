@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("yl",{"yl88":[7305]});
+window.SEARCH_SHARD("yl",{"yl88":[7306]});
