@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("nk",{"nkvd":[821,314,3330,2157,361]});
+window.SEARCH_SHARD("nk",{"nkrita":[730,7107],"nkvd":[821,314,3330,2157,361]});

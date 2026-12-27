@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("eb",{"ebb":[2174],"eb001":[3387],"ebay":[7328],"ebbets":[8481]});
+window.SEARCH_SHARD("eb",{"ebb":[2174],"eb001":[3387],"ebm2002":[4973],"eberhard":[5497],"ebay":[7328],"ebbets":[8481]});

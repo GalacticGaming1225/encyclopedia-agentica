@@ -1,0 +1,1 @@
+window.SEARCH_SHARD("qf",{"qfl247":[959]});

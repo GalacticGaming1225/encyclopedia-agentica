@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("bw",{"bw":[1196,964,5330]});
+window.SEARCH_SHARD("bw",{"bw":[1196,964,5330],"bwag":[4517]});
