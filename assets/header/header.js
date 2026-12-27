@@ -852,94 +852,248 @@ KPiece.kinds["field-law"] = function (root, d, t) {
   if (window.ResizeObserver) { var watched = false, fit = function () { widen(); var v = root.closest(".markdown-preview-view"); if (v && !watched) { watched = true; new ResizeObserver(fit).observe(v); } }; new ResizeObserver(fit).observe(root); fit(); }
 };
 
-/* attention: one subject stands near and sharp with its sentences; the other nine ring it at different depths, smaller,
-   paler and narrower the farther they are. When attention moves, the whole field rearranges. */
+/* field-mind: a brass and leather kaleidoscope seen from the eye end. The pieces are cut from photographs of
+   real glass and stone; each subject has its own glass and its own lie of it. The ring carries the ten names. */
 KPiece.kinds["field-mind"] = function (root, d, t) {
-  var esc = t.esc, S = d.subjects, N = S.length, at = 0, wait = 0;
-  root.className = "kpc kpc-field-mind" + (t.calm ? " mn-still" : "");
-  function link(page, words, label) { return '<a class="internal-link" href="' + esc(page) + '" data-href="' + esc(page) + '"' + (label ? ' aria-label="' + esc(label) + '" title="' + esc(label) + '"' : "") + ">" + words + "</a>"; }
-  root.innerHTML = '<div class="mn"><header class="mn-top"><h1>' + esc(d.title) + '</h1><p class="mn-lead">' + esc(d.lead) + '</p><p class="mn-up">' + link(d.up, esc(d.up)) + "</p></header>" +
-    '<div class="mn-stage">' + S.map(function (s, i) {
-      return '<section class="mn-c" data-i="' + i + '"><p class="mn-head"><span class="mn-name" role="button" tabindex="0">' + esc(s.page) + "</span>\u00a0" + link(s.page, "\u2197", "Open " + s.page) + "</p>" +
-        s.words.map(function (w, j) { return '<p class="' + (j ? "mn-more mn-m" + j : "mn-line") + '">' + esc(w) + "</p>"; }).join("") + "</section>"; }).join("") + "</div></div>";
-  var stage = root.querySelector(".mn-stage"), C = [].slice.call(stage.children);
-  // each subject has its own place on the ring, clockwise from the upper left; x of 1140, y of 790
-  var P = [[190, 78], [570, 66], [950, 78], [995, 280], [995, 505], [950, 696], [570, 712], [190, 696], [145, 505], [145, 280]];
-  // by distance: name size, line size, width, name weight, name width, name color, line color
-  var D = [null,
-    [20, 18.5, 312, 650, 100, "#f7ead9", "#dccbbd"], [19, 17, 282, 560, 94, "#e9d6c6", "#c9b6aa"], [17.5, 16, 252, 430, 87, "#d7c2b6", "#b7a39b"],
-    [16, 15.5, 226, 350, 81, "#c4afa6", "#a8948f"], [15.5, 15, 206, 300, 75, "#b6a19a", "#9d8a87"]];
-  function lay() {
-    var W = stage.clientWidth; if (!W) return;
-    var stack = W < 660; root.classList.toggle("mn-stack", stack);
-    var H = stack ? 0 : W < 940 ? 930 : 790, k = W / 1140;
-    stage.style.height = H ? H + "px" : "";
-    C.forEach(function (el, i) {
-      var far = Math.min(Math.abs(i - at), N - Math.abs(i - at)), main = !far, s = el.style;
-      el.classList.toggle("mn-at", main);
-      el.querySelector(".mn-name").setAttribute("aria-current", main ? "true" : "false");
-      var q = D[far] || D[1];
-      s.setProperty("--ns", (main ? 21 : q[0]) + "px"); s.setProperty("--ls", (main ? Math.round(Math.max(25, Math.min(36, 36 * k + 2))) : q[1]) + "px");
-      s.setProperty("--nw", main ? 600 : q[3]); s.setProperty("--st", (main ? 100 : q[4]) + "%");
-      s.setProperty("--nc", main ? "#f0b978" : q[5]); s.setProperty("--lc", main ? "#fffaf2" : q[6]);
-      s.order = stack ? far * 10 + (i - at + N) % N : ""; s.zIndex = 6 - far;
-      if (stack) { s.left = s.top = s.width = ""; return; }
-      var cw = Math.min(560, W - 2 * Math.max(196, 290 * k)), side = P[i][0] < 160 || P[i][0] > 980;
-      var w = main ? cw : Math.max(166, q[2] * Math.min(1, k * 1.04));
-      if (!main && side) w = Math.min(w, (W - cw) / 2 - 12);
-      // its neighbours lean into the place the attended one has left
-      var f = far === 1 ? .26 : far === 2 ? .09 : 0, x = (P[i][0] + (P[at][0] - P[i][0]) * f) * k, y = (P[i][1] + (P[at][1] - P[i][1]) * f) * H / 790;
-      x = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x));
-      s.width = w + "px"; s.left = (main ? W / 2 : x) + "px"; s.top = (main ? H * .495 : y) + "px";
-    });
+  var esc = t.esc, S = d.subjects, N = S.length, TAU = Math.PI * 2, W = TAU / 12;
+  var pos = 0, vel = 0, goal = 0, shown = -1, held = null, moving = false, seen = true, raf = 0, last = 0, clock = 0, drawnAt = 0;
+  function link(page, words) { return '<a class="internal-link" href="' + esc(page) + '" data-href="' + esc(page) + '">' + words + "</a>"; }
+  function mod(n) { return ((n % N) + N) % N; }
+  root.className = "kpc kpc-field-mind";
+  root.innerHTML = '<div class="kl"><div class="kl-eye"><div class="kl-barrel"><canvas aria-hidden="true"></canvas><svg class="kl-ring" tabindex="0" role="group" aria-label="The ring. Drag it, or use the left and right arrows."></svg></div></div>' +
+    '<div class="kl-side"><p class="kl-up">' + link(d.up, esc(d.up)) + '</p><p class="kl-title" role="heading" aria-level="1">' + esc(d.title) + '</p><p class="kl-lead">' + esc(d.lead) + '</p><div class="kl-cards" aria-live="polite">' +
+    S.map(function (s) {
+      return '<section class="kl-card"><p class="kl-name" role="heading" aria-level="2">' + link(s.page, esc(s.page)) + "</p>" + s.words.map(function (w) { return "<p>" + esc(w) + "</p>"; }).join("") +
+        '<p class="kl-credit">Glass: <a class="kl-src" href="' + esc(s.glass.page) + '" target="_blank" rel="noopener">' + esc(s.glass.credit) + "</a></p></section>"; }).join("") +
+    "</div></div></div>";
+  var barrel = root.querySelector(".kl-barrel"), cv = root.querySelector("canvas"), svg = root.querySelector("svg"), cards = root.querySelectorAll(".kl-card"), cx = cv.getContext("2d");
+  var chamber = document.createElement("canvas"), ch = chamber.getContext("2d");
+
+  /* ---- the glass: one photograph for each subject, and a fixed lie of pieces cut from it ---- */
+  function rng(a) { return function () { a = a + 0x6D2B79F5 | 0; var x = Math.imul(a ^ a >>> 15, 1 | a); x ^= x + Math.imul(x ^ x >>> 7, 61 | x); return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+  var SETS = S.map(function (s, i) {
+    var r = rng(1009 + i * 77), P = [], n = 30;
+    for (var k = 0; k < n; k++) {
+      var kind = k % 7 === 3 ? 2 : k % 5 === 1 ? 1 : 0, big = k < 9, sides = 3 + Math.floor(r() * 4), v = [];
+      for (var j = 0; j < sides; j++) { var a = (j + r() * .6) / sides * TAU, m = .65 + r() * .5; v.push([Math.cos(a) * m * (kind === 1 ? 1.9 : 1), Math.sin(a) * m * (kind === 1 ? .34 : 1)]); }
+      P.push({ kind: kind, v: v, r: (.08 + .92 * Math.sqrt((k + r()) / n)), a: r() * (W + .24) - .12, s: (big ? .12 + r() * .1 : .045 + r() * .075) * (kind === 2 ? .7 : 1),
+        rot: r() * TAU, u: r(), w: r(), z: .16 + r() * .34, d: r(), ph: r() * TAU, tint: s.tints[Math.floor(r() * s.tints.length)], deep: r() });
+    }
+    P.sort(function () { return r() - .5; });
+    return { P: P, u: r(), w: r(), img: null, tints: s.tints };
+  });
+  function load(i) {
+    var im = new Image(), g = S[i].glass;
+    im.onload = function () {
+      var c = document.createElement("canvas"), side = Math.min(im.naturalWidth, im.naturalHeight), crop = g.crop || 1;
+      c.width = c.height = 900; side *= crop;
+      c.getContext("2d").drawImage(im, (im.naturalWidth - side) * (g.x == null ? .5 : g.x), (im.naturalHeight - side) * (g.y == null ? .5 : g.y), side, side, 0, 0, 900, 900);
+      SETS[i].img = c; draw();
+    };
+    im.src = g.src;
   }
-  function attend(i) { clearTimeout(wait); i = (i + N) % N; if (i !== at) { at = i; lay(); } }
-  // the pointer has to rest there a moment, and to have moved there itself: a subject sliding under it takes nothing
-  var on = -1;
-  C.forEach(function (el, i) {
-    el.addEventListener("pointermove", function (e) {
-      if (e.pointerType !== "mouse" || on === i || root.classList.contains("mn-stack")) return;
-      on = i; clearTimeout(wait);
-      if (i !== at) wait = setTimeout(function () { attend(i); }, 380);
+
+  function path(ch, p, s) {
+    ch.beginPath();
+    if (p.kind === 2) ch.arc(0, 0, s, 0, TAU);
+    else p.v.forEach(function (q, j) { ch[j ? "lineTo" : "moveTo"](q[0] * s, q[1] * s); });
+    ch.closePath();
+  }
+  // one piece of glass: the photograph, a stain of old colour, the light across it, and the dark of its edge
+  // cut and shaded once for each size, then only moved: turning and drifting cost next to nothing
+  function cut(set, p, R) {
+    var s = p.s * R, half = Math.ceil(s * 3), el = p.sprite || (p.sprite = document.createElement("canvas")), ch = el.getContext("2d");
+    el.width = el.height = half * 2; ch.translate(half, half);
+    ch.shadowColor = "rgba(8,4,2,.6)"; ch.shadowBlur = s * .35; ch.shadowOffsetY = s * .12;
+    path(ch, p, s); ch.fillStyle = p.tint; ch.fill(); ch.shadowColor = "transparent"; ch.clip();
+    if (set.img) { var w = p.z * 900; ch.drawImage(set.img, p.u * (900 - w), p.w * (900 - w), w, w, -s * 1.9, -s * 1.9, s * 3.8, s * 3.8); }
+    if (p.deep < (p.kind === 2 ? 0 : .62)) { ch.globalCompositeOperation = p.deep < .3 ? "multiply" : "soft-light"; ch.globalAlpha = p.deep < .3 ? .66 : .9; ch.fillStyle = p.tint; ch.fillRect(-s * 2, -s * 2, s * 4, s * 4); ch.globalAlpha = 1; ch.globalCompositeOperation = "source-over"; }
+    var g = p.kind === 2 ? ch.createRadialGradient(-s * .35, -s * .4, 0, 0, 0, s) : ch.createLinearGradient(-s, -s, s, s);
+    g.addColorStop(0, "rgba(255,246,220," + (p.kind === 2 ? .7 : .34) + ")"); g.addColorStop(.45, "rgba(255,240,210,0)"); g.addColorStop(1, p.kind === 2 ? "rgba(10,4,2,.22)" : "rgba(10,4,2,.55)");
+    ch.fillStyle = g; ch.fillRect(-s * 2, -s * 2, s * 4, s * 4);
+    path(ch, p, s); ch.lineWidth = Math.max(2, R * .013); ch.strokeStyle = "rgba(14,9,5,.82)"; ch.stroke();
+    ch.lineWidth = Math.max(1, R * .003); ch.strokeStyle = "rgba(255,238,200,.42)"; ch.stroke();
+  }
+  function piece(set, p, R, r, a, rot) {
+    var key = R + (set.img ? "+" : "");
+    if (p.key !== key) { p.key = key; cut(set, p, R); }
+    ch.save(); ch.translate(Math.cos(a) * r * R, Math.sin(a) * r * R); ch.rotate(rot); ch.drawImage(p.sprite, -p.sprite.width / 2, -p.sprite.height / 2); ch.restore();
+  }
+  function ground(set, R, alpha) {
+    ch.globalAlpha = alpha; ch.fillStyle = set.tints[0]; ch.fillRect(-R, -R, R * 3, R * 2);
+    if (set.img) ch.drawImage(set.img, set.u * 200, set.w * 200, 700, 700, -R * .08, -R * .5, R * 1.2, R * 1.2);
+    ch.globalCompositeOperation = "soft-light"; ch.globalAlpha = alpha * .8; ch.fillStyle = set.tints[0]; ch.fillRect(-R, -R, R * 3, R * 2); ch.globalCompositeOperation = "source-over";
+    ch.globalAlpha = 1;
+  }
+  function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  // between two subjects the old pieces swirl out past the rim and the new ones fall in behind them
+  function fill(R) {
+    var i = Math.floor(pos + 1e-6), f = pos - i; if (f < .001) f = 0;
+    var A = SETS[mod(i)], B = SETS[mod(i + 1)], wob = t.calm ? 0 : 1;
+    ch.setTransform(1, 0, 0, 1, 2, 2); ch.clearRect(-2, -2, chamber.width, chamber.height);
+    ground(A, R, 1); if (f) ground(B, R, ease(f));
+    function lay(set, p, e, way) {
+      if (e >= 1) return;
+      var sway = Math.sin(clock * .00032 + p.ph) * wob;
+      piece(set, p, R, p.r + e * 1.15 + sway * .006, p.a + way * e * (.9 + p.d) + sway * .012, p.rot + way * e * (2 + p.ph) + sway * .09);
+    }
+    A.P.forEach(function (p) { lay(A, p, f ? ease((f - p.d * .42) / .5) : 0, 1); });
+    if (f) B.P.forEach(function (p) { lay(B, p, 1 - ease((f - .08 - p.d * .42) / .5), -1); });
+  }
+  function draw() {
+    var C = cv.width; if (!C) return;
+    var R = C / 2;
+    fill(R);
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, C, C);
+    for (var k = 0; k < 12; k++) {
+      // two mirrors at thirty degrees: every other wedge is the chamber seen in reverse
+      cx.setTransform(1, 0, 0, 1, R, R); cx.rotate(pos * Math.PI / 10 - Math.PI / 2 + (k + k % 2) * W);
+      if (k % 2) cx.scale(1, -1);
+      cx.beginPath(); cx.moveTo(-1, 0); cx.arc(0, 0, R, -.003, W + .003); cx.closePath();
+      cx.save(); cx.clip(); cx.drawImage(chamber, -2, -2); cx.restore();
+    }
+    // daylight through the glass: it lifts the colour toward the middle without bleaching it
+    cx.setTransform(1, 0, 0, 1, R, R); cx.globalCompositeOperation = "soft-light";
+    var day = cx.createRadialGradient(-R * .15, -R * .2, 0, 0, 0, R);
+    day.addColorStop(0, "rgba(255,240,205,.85)"); day.addColorStop(.75, "rgba(255,226,180,.3)"); day.addColorStop(1, "rgba(0,0,0,0)");
+    cx.fillStyle = day; cx.fillRect(-R, -R, C, C); cx.globalCompositeOperation = "source-over";
+    var g = cx.createRadialGradient(0, 0, R * .1, 0, 0, R);
+    g.addColorStop(0, "rgba(255,232,190,.14)"); g.addColorStop(.55, "rgba(0,0,0,0)"); g.addColorStop(.86, "rgba(10,5,2,.34)"); g.addColorStop(1, "rgba(6,3,1,.92)");
+    cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, R, 0, TAU); cx.fill();
+    drawnAt = clock;
+  }
+
+  /* ---- the brass ring: knurled rim, the ten names engraved in two lines, a pin that rides to the one in view ---- */
+  var size = 0, knurl, pin;
+  function arc(r, deg, flip) {
+    var a0 = (deg - 17.5 - 90) * Math.PI / 180, a1 = (deg + 17.5 - 90) * Math.PI / 180;
+    if (flip) { var h = a0; a0 = a1; a1 = h; }
+    return "M" + r * Math.cos(a0) + " " + r * Math.sin(a0) + "A" + r + " " + r + " 0 0 " + (flip ? 0 : 1) + " " + r * Math.cos(a1) + " " + r * Math.sin(a1);
+  }
+  function halves(name) {
+    var w = name.split(" "), best = 1, score = 1e9;
+    for (var k = 1; k < w.length; k++) { var n = Math.max(w.slice(0, k).join(" ").length, w.slice(k).join(" ").length); if (n < score) { score = n; best = k; } }
+    return [w.slice(0, best).join(" "), w.slice(best).join(" ")];
+  }
+  function build(D) {
+    var R = D / 2, fs = Math.max(15, Math.min(18, D / 40)), lh = fs * 1.02, leather = Math.max(7, D * .034), rim = Math.max(10, D * .031), band = lh * 2 + Math.max(8, fs * .55);
+    var r0 = R - leather, r1 = r0 - rim, r2 = r1 - band, eye = r2 - Math.max(5, D * .012);
+    var ring = function (a, b) { return "M" + -a + " 0a" + a + " " + a + " 0 1 0 " + 2 * a + " 0a" + a + " " + a + " 0 1 0 " + -2 * a + " 0M" + -b + " 0a" + b + " " + b + " 0 1 0 " + 2 * b + " 0a" + b + " " + b + " 0 1 0 " + -2 * b + " 0"; };
+    var teeth = Math.round(TAU * r0 / 7), defs = "", text = "", ticks = "";
+    for (var k = 0; k < teeth; k++) { var a = k / teeth * TAU, c = Math.cos(a), s = Math.sin(a); ticks += "M" + c * (r1 + 1.5) + " " + s * (r1 + 1.5) + "L" + c * (r0 - 1.5) + " " + s * (r0 - 1.5); }
+    S.forEach(function (sub, i) {
+      var deg = i * 360 / N, flip = deg > 90 && deg < 270, two = halves(sub.page), mid = (r1 + r2) / 2, lines = "";
+      two.forEach(function (words, j) {
+        // under the middle of the ring the line is laid the other way about, so no name hangs upside down
+        var r = flip ? mid + (j ? 1 : -1) * lh * .5 + fs * .32 : mid + (j ? -1 : 1) * lh * .5 - fs * .32, id = "kl-a" + i + "-" + j;
+        defs += '<path id="' + id + '" d="' + arc(r, deg, flip) + '"/>';
+        lines += '<text><textPath href="#' + id + '" startOffset="50%" data-max="' + (r * TAU / N * .93) + '">' + esc(words) + "</textPath></text>";
+      });
+      var b0 = (deg - 108) * Math.PI / 180, b1 = (deg - 72) * Math.PI / 180;
+      text += '<g class="kl-n" role="button" tabindex="0" data-i="' + i + '" aria-label="' + esc(sub.page) + '"><path class="kl-hit" d="M' + r1 * Math.cos(b0) + " " + r1 * Math.sin(b0) + "A" + r1 + " " + r1 + " 0 0 1 " + r1 * Math.cos(b1) + " " + r1 * Math.sin(b1) + "L" + r2 * Math.cos(b1) + " " + r2 * Math.sin(b1) + "A" + r2 + " " + r2 + " 0 0 0 " + r2 * Math.cos(b0) + " " + r2 * Math.sin(b0) + 'Z"/>' + lines + "</g>" +
+        '<line class="kl-cut" x1="' + r1 * Math.cos(b0) + '" y1="' + r1 * Math.sin(b0) + '" x2="' + r2 * Math.cos(b0) + '" y2="' + r2 * Math.sin(b0) + '"/>';
     });
-    el.addEventListener("pointerleave", function () { on = -1; clearTimeout(wait); });
+    var stops = function (id, list) { return '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + -R * .7 + '" y1="' + -R * .72 + '" x2="' + R * .7 + '" y2="' + R * .72 + '">' + list.map(function (c, k) { return '<stop offset="' + k / (list.length - 1) + '" stop-color="' + c + '"/>'; }).join("") + "</linearGradient>"; };
+    svg.setAttribute("viewBox", [-R, -R, D, D].join(" "));
+    var hide = R - leather * .45;
+    svg.innerHTML = '<circle class="kl-stitch" r="' + hide + '"/>' + "<defs>" + stops("kl-brass", ["#e3cc92", "#9a7a44", "#c9ac6e", "#6b5029", "#a88a50", "#4d3819"]) + stops("kl-face", ["#c6aa70", "#b0925a", "#c3a568", "#94763f", "#ab8d55", "#83683a"]) + defs + "</defs>" +
+      '<path fill="url(#kl-brass)" fill-rule="evenodd" d="' + ring(r0, r1) + '"/><g class="kl-knurl"><path d="' + ticks + '" class="kl-t1"/><path d="' + ticks + '" class="kl-t2" transform="rotate(' + 120 / teeth + ')"/></g>' +
+      '<path fill="url(#kl-face)" fill-rule="evenodd" d="' + ring(r1, r2) + '"/><path fill="url(#kl-brass)" fill-rule="evenodd" transform="rotate(180)" d="' + ring(r2, eye) + '"/>' +
+      '<circle class="kl-edge" r="' + r0 + '"/><circle class="kl-edge" r="' + r1 + '"/><circle class="kl-lip" r="' + (r1 - 2.5) + '"/><circle class="kl-edge" r="' + r2 + '"/><circle class="kl-edge" r="' + eye + '" style="stroke-width:4"/>' +
+      '<g style="font-size:' + fs + 'px">' + text + '</g><g class="kl-pin"><path d="M' + -rim * .48 + " " + -(r0 + 1) + "h" + rim * .96 + "L0 " + -(r1 - 5) + 'Z"/></g>';
+    [].forEach.call(svg.querySelectorAll("textPath"), function (p) { var max = +p.getAttribute("data-max"); if (p.getComputedTextLength && p.getComputedTextLength() > max) { p.setAttribute("textLength", max); p.setAttribute("lengthAdjust", "spacingAndGlyphs"); } });
+    knurl = svg.querySelector(".kl-knurl"); pin = svg.querySelector(".kl-pin");
+    var px = Math.round(eye * 2 + 4), dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    cv.style.width = cv.style.height = px + "px"; cv.width = cv.height = Math.round(px * dpr);
+    chamber.width = Math.ceil(cv.width / 2) + 6; chamber.height = Math.ceil(cv.width / 2 * .52) + 6;
+    shown = -1; show();
+  }
+  function show() {
+    var i = mod(Math.round(held || Math.abs(goal - pos) < .02 ? pos : goal));
+    if (pin) { pin.setAttribute("transform", "rotate(" + pos * 36 + ")"); knurl.setAttribute("transform", "rotate(" + pos * 36 + ")"); }
+    if (i === shown) return;
+    shown = i;
+    [].forEach.call(cards, function (c, k) { c.classList.toggle("kl-on", k === i); });
+    [].forEach.call(svg.querySelectorAll(".kl-n"), function (g, k) { g.classList.toggle("kl-on", k === i); g.setAttribute("aria-current", k === i ? "true" : "false"); });
+  }
+
+  /* ---- weight: the ring is drawn to its stop by a damped spring; at rest the glass barely stirs ---- */
+  function wake() { if (!raf && seen) { last = 0; raf = requestAnimationFrame(tick); } }
+  function tick(now) {
+    raf = 0; if (!root.isConnected || !seen || document.hidden) return;
+    var dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now; clock = now;
+    if (!held) { vel += ((goal - pos) * 22 - vel * 8.4) * dt; vel = Math.max(-5, Math.min(5, vel)); pos += vel * dt; }
+    moving = !!held || Math.abs(goal - pos) > .0015 || Math.abs(vel) > .004;
+    if (!moving) { pos = goal; vel = 0; }
+    show();
+    if (moving || now - drawnAt > 66) draw();
+    if (moving || !t.calm) raf = requestAnimationFrame(tick); else draw();
+  }
+  function turn(to) { goal = to; if (t.calm) { pos = to; vel = 0; show(); draw(); } else wake(); show(); }
+  function nearest(i) { var from = Math.round(goal), k = mod(i - from); return from + (k > N / 2 ? k - N : k); }
+  function angle(e) { var b = svg.getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2); }
+  svg.addEventListener("pointerdown", function (e) {
+    if (e.button) return;
+    held = null; var a = angle(e);
+    var down = { a: a, x: e.clientX, y: e.clientY, far: false, id: e.pointerId };
+    function move(ev) {
+      if (ev.pointerId !== down.id) return;
+      if (!down.far && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 6) return;
+      if (!down.far) { down.far = true; held = down; try { svg.setPointerCapture(down.id); } catch (x) {} svg.classList.add("kl-held"); }
+      var b = angle(ev), step = Math.atan2(Math.sin(b - down.a), Math.cos(b - down.a)); down.a = b;
+      var by = step / (TAU / N), when = ev.timeStamp;
+      pos += by; goal = pos; vel = down.when ? by / Math.max(.008, (when - down.when) / 1000) : 0; down.when = when;
+      if (t.calm) { show(); draw(); } else wake();
+      ev.preventDefault();
+    }
+    function up() {
+      svg.removeEventListener("pointermove", move); svg.removeEventListener("pointerup", up); svg.removeEventListener("pointercancel", up); svg.classList.remove("kl-held");
+      if (!down.far) return;
+      held = null; svg.kld = Date.now(); turn(Math.round(pos + Math.max(-.6, Math.min(.6, vel * .14))));
+    }
+    svg.addEventListener("pointermove", move); svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
+  });
+  svg.addEventListener("click", function (e) {
+    var g = e.target.closest(".kl-n"); if (!g || Date.now() - (svg.kld || 0) < 250) return;
+    turn(nearest(+g.getAttribute("data-i")));
+  });
+  svg.addEventListener("keydown", function (e) {
+    var g = e.target.closest(".kl-n"), step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); turn(nearest(+g.getAttribute("data-i"))); }
+    else if (step) { e.preventDefault(); turn(Math.round(goal) + step); }
   });
   root.addEventListener("click", function (e) {
     var a = e.target.closest("a.internal-link");
-    if (a) { if (window.app && window.app.workspace) { e.preventDefault(); e.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute("data-href"), "", e.ctrlKey || e.metaKey); } return; }
-    var el = e.target.closest(".mn-c"); if (!el) return;
-    attend(+el.getAttribute("data-i"));
-    if (root.classList.contains("mn-stack")) el.scrollIntoView({ block: "nearest", behavior: t.calm ? "auto" : "smooth" });
+    if (a && window.app && window.app.workspace) { e.preventDefault(); e.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute("data-href"), "", e.ctrlKey || e.metaKey); }
   });
-  stage.addEventListener("keydown", function (e) {
-    if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("mn-name")) { e.preventDefault(); e.target.click(); return; }
-    var step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-    if (!step) return;
-    e.preventDefault(); attend(at + step); C[at].querySelector(".mn-name").focus({ preventScroll: true });
-  });
-  // the field takes the width of the pane, up to 1140
-  function widen() {
+
+  /* ---- fitting the pane: only the width is read, and the ring is rebuilt only when it changes ---- */
+  function fit() {
     var view = root.closest(".markdown-preview-view"), col = root.parentElement;
     if (view && col && col.clientWidth) {
-      var w = Math.floor(Math.max(col.clientWidth, Math.min(1140, view.clientWidth - 24)));
-      root.style.width = w + "px"; root.style.maxWidth = "none";
-      root.style.marginLeft = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left) + "px";
+      var w = Math.floor(Math.max(col.clientWidth, Math.min(1140, view.clientWidth - 24))), left = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left + (parseFloat(root.style.marginLeft) || 0) * 0);
+      root.style.width = w + "px"; root.style.maxWidth = "none"; root.style.marginLeft = left + "px";
     }
-    lay();
+    root.classList.toggle("kl-stack", root.clientWidth < 880);
+    var D = Math.floor(Math.min(root.querySelector(".kl-eye").clientWidth, 730));
+    if (D > 200 && D !== size) { size = D; barrel.style.width = barrel.style.height = D + "px"; build(D); draw(); }
   }
-  var watched = false, seen = 0;
+  var seenW = "";
   function soon() {
     requestAnimationFrame(function () {
-      var view = root.closest(".markdown-preview-view");
-      if (view && !watched && window.ResizeObserver) { watched = true; new ResizeObserver(soon).observe(view); }
-      var now = (view ? view.clientWidth : 0) * 1e4 + root.parentElement.clientWidth;
-      if (now !== seen) { seen = now; widen(); }
+      var view = root.closest(".markdown-preview-view"), now = (view ? view.clientWidth : 0) + "/" + (root.parentElement ? root.parentElement.clientWidth : 0);
+      if (now !== seenW) { seenW = now; fit(); }
     });
   }
-  widen();
-  if (window.ResizeObserver) new ResizeObserver(soon).observe(root);
-  // movement starts only after the first arrangement is drawn
-  requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add("mn-ready"); }); });
+  fit();
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(soon); ro.observe(root.parentElement || root);
+    requestAnimationFrame(function () { var v = root.closest(".markdown-preview-view"); if (v) ro.observe(v); });
+  }
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (seen) wake(); }).observe(root);
+  document.addEventListener("visibilitychange", function again() { if (root.isConnected) wake(); else document.removeEventListener("visibilitychange", again); });
+  S.forEach(function (s, i) { load(i); });
+  wake();
 };
 
 /* numbered propositions, printed like a geometry: three axioms, twelve propositions, each naming what it rests on.
