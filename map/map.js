@@ -1234,7 +1234,7 @@ const Wheel = (function () {
           return;
         }
         const i = this.pick(x, y), slice = i >= 0 ? -1 : this.sliceAt(x, y);
-        c.style.cursor = i >= 0 || slice >= 0 ? 'pointer' : 'grab';
+        const on = i < 0 ? this.shelfAt(x, y) : null; c.style.cursor = on || i >= 0 || slice >= 0 ? 'pointer' : 'grab'; if ((on ? on.name : '') !== (this.overShelf || '')) { this.overShelf = on ? on.name : ''; this.redraw(); }
         const hs = this.sliceAble(slice) ? slice : -1; if (hs !== this.hoverSlice) { this.hoverSlice = hs; this.redrawTop(); }
         this.setHover(i);
       });
@@ -1242,7 +1242,8 @@ const Wheel = (function () {
         if (!pts.delete(e.pointerId)) return;
         pinch = 0;
         if (drag && !drag.moved && e.type === 'pointerup') {
-          const [x, y] = xy(e), t = now(); let i = this.pick(x, y);
+          const [x, y] = xy(e), t = now(); let i = this.pick(x, y); const on = i < 0 ? this.shelfAt(x, y) : null;
+          if (on) { last.i = -1; if (!pts.size) drag = null; return this.host.open({ id: on.name, path: 'Rooms/' + on.name + '.md' }); }
           const dot = i; if (i < 0) i = this.sliceAt(x, y);
           /* the first click may have flown the map, so a double click goes by screen spot */
           if (t - last.t < 400 && Math.hypot(x - last.x, y - last.y) < 8 && last.i >= 0) { this.open(last.i); last = { t: 0, i: -1, x: 0, y: 0 }; }
@@ -1320,6 +1321,7 @@ const Wheel = (function () {
       if (b && !this.glide && b.cells.has(i)) { const k = clamp(this.cam.s * b.unit, .5, 1.7); return (i === b.top ? 10 : n.lv === 1 ? 12 : [0, 2.4, 3, 3.8, 5.2, 6.6][n.imp] * (b.cells.get(i).dot ? .8 : 1)) * k; }
       return this.size(i);
     }
+    shelfAt(x, y) { const I = this.pos && this.pos.islands; if (!I || this.fly || this.listOn || this.mode === 'wheel') return null; return I.shelves.find(z => z.hit && x >= z.hit[0] && x <= z.hit[2] && y >= z.hit[1] && y <= z.hit[3]) || null; }
     pick(px, py) {
       if (this.glide) { for (const b of this.nameBoxes || []) if (this.inName(b, px, py)) return b[4]; const g = nearest(this.index(), this.cur, px, py, 8, k => this.glide.alpha1[k] > 0); return g; }
       const wx = this.cam.x + (px - this.W / 2) / this.cam.s, wy = this.cam.y + (py - this.H / 2) / this.cam.s;
@@ -1473,7 +1475,7 @@ const Wheel = (function () {
           const e = g.getContext('2d'); e.setTransform(d, 0, 0, d, 0, 0); e.clearRect(0, 0, W, H); e.fillStyle = e.strokeStyle = this.T.bronze;
           { const [x0, y0, x1, y1] = z.box, X = this.sx(x0), Y = this.sy(y0), w = (x1 - x0) * s, h = (y1 - y0) * s; e.beginPath(); if (e.roundRect) e.roundRect(X, Y, w, h, 150 * s); else e.rect(X, Y, w, h); e.fill(); }
           c.globalAlpha = .13 * k0; c.drawImage(g, 0, 0, W, H);
-          const px = clamp(38 * s, 13, 20); c.globalAlpha = k0 * (s > .9 ? 0 : this.focus >= 0 ? .4 : 1); c.fillStyle = this.T.muted; c.font = `italic 400 ${px}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(z.name, this.sx(z.x), this.sy(z.y) - 7); c.textAlign = 'left';
+          const px = clamp(38 * s, 13, 20); c.globalAlpha = k0 * (s > .9 ? 0 : this.focus >= 0 ? .4 : 1); c.fillStyle = this.T.muted; c.font = `italic 400 ${px}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; { const X = this.sx(z.x), Y = this.sy(z.y) - 7, w = c.measureText(z.name).width / 2 + 10, on = this.overShelf === z.name; if (on) { c.fillStyle = this.T.ink || this.T.muted; } c.fillText(z.name, X, Y); z.hit = c.globalAlpha > .5 ? [X - w, Y - px * 1.25, X + w, Y + px * .55] : null; if (on) c.fillRect(X - w + 10, Y + 4, w * 2 - 20, 1); } c.textAlign = 'left';
         }
         c.globalAlpha = 1;
         I.isles.forEach((q, f) => {

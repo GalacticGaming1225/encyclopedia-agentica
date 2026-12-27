@@ -118,3 +118,8 @@ html{scrollbar-color:#a98448 #0d0a09;color-scheme:dark}
 .kms.kms.kms.room.room.room.room .ok-tests a{display:block;height:100%;box-sizing:border-box;padding:18px 22px;border:1px solid var(--ln);background:#120d0bcc;text-decoration:none;color:var(--ink)}.kms.kms.kms.room.room.room.room .ok-tests a:is(:hover,:focus-visible){border-color:var(--g)}
 .ok-tests b{display:block;font:400 22px/1.25 var(--head);color:var(--g);margin-bottom:6px}.ok-tests span{font-size:18px;line-height:1.45}
 @media(max-width:900px){.ok-two{grid-template-columns:1fr}.kms.kms.kms.room.room.room.room .ok-ideas ul{grid-template-columns:1fr}.kms.kms.kms.room.room.room.room .ok-ideas li:not(:nth-child(3n+1)){border-left:0}.kms.kms.kms.room.room.room.room .ok-tests ol{grid-template-columns:1fr}}
+
+
+.kms.kms.kms.room.room.room.room .dr-gp{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 34px;margin-bottom:34px}.dr-gp li{border-top:1px solid var(--ln);padding-top:12px!important}.dr-gp a{font:400 23px/1.25 var(--head)}.dr-gp i{display:block;color:var(--so);font-size:17px;line-height:1.4;margin-top:4px}
+@media(max-width:1000px){.kms.kms.kms.room.room.room.room .dr-gp{grid-template-columns:1fr 1fr}}
+.kms.kms.kms.room.room.room.room .dr-top .fr-find{margin-top:16px}
