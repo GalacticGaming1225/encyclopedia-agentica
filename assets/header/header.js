@@ -3676,6 +3676,7 @@ KPiece.kinds['field-religion'] = function (root, d, t) {
       m.innerHTML = '<div class="' + P + '-in">' + raw(n) + '</div>';
       pages.appendChild(m);
       var laid = m.offsetWidth > 0;
+      if (laid) fit(m.firstChild);
       fill(m);
       var h = m.innerHTML; pages.removeChild(m);
       if (!laid) return h;
@@ -3683,6 +3684,15 @@ KPiece.kinds['field-religion'] = function (root, d, t) {
     }
     return cache[n];
   }
+  // a leaf that would run over its foot is set a little closer, step by step, until every line stands clear
+  function over(box) {
+    var foot = box.querySelector('.' + P + '-credit, .' + P + '-catch'), lim = box.getBoundingClientRect().bottom - 1;
+    if (foot) lim = Math.min(lim, foot.getBoundingClientRect().top - 3);
+    var w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), n, range = document.createRange();
+    while ((n = w.nextNode())) { if (!n.data.trim() || (foot && foot.contains(n))) continue; range.selectNodeContents(n); if (range.getBoundingClientRect().bottom > lim) return true; }
+    return false;
+  }
+  function fit(box) { for (var k = 1; k <= 5 && over(box); k++) box.classList.add(P + '-f' + k); }
   function ghost(n) {
     var h = n < 0 ? '' : html(n);
     return h ? '<div class="' + P + '-ghost" aria-hidden="true" inert>' + h.replace(/<a /g, '<span ').replace(/<\/a>/g, '</span>') + '</div>' : '';
@@ -3851,7 +3861,7 @@ KPiece.kinds['field-religion'] = function (root, d, t) {
   var wide = 0;
   function measure() {
     var w = root.clientWidth; if (!w) return;
-    var one = w <= 860, key = Math.round(w);
+    var one = w <= 900, key = Math.round(w);
     if (key === wide) return;
     wide = key; cache = {};
     if (busy) { var b = busy; busy = null; leaf.classList.remove(P + '-up'); leaf.innerHTML = ''; shadow.style.opacity = 0; at = b.to; }
@@ -4216,7 +4226,7 @@ function religionLoft(root, d, t, P) {
   // ================= pulling a stop =================
   var knobs = [];
   function mark(i) { knobs.forEach(function (k, j) { var on = j === i; k.classList.toggle(P + '-out', on); k.setAttribute('aria-pressed', on); }); }
-  function follow(i) { if (!cap) return; mark(i); if (i !== cur) { if (playingI >= 0 && playingI !== i) hush(); relay(i); } }
+  function follow(i) { if (!cap) return; mark(i); if (i !== cur) relay(i); }
   function pull(i) {
     var again = playingI === i;
     hush();
@@ -4224,7 +4234,7 @@ function religionLoft(root, d, t, P) {
     if (KPiece.sound) KPiece.sound.stop();
     hit({ f: 150, to: 82, gain: .2, decay: .09 }); hit({ noise: 1, f: 950, q: 2, gain: .13, decay: .03 });
     hit({ noise: 1, type: 'lowpass', f: 420, gain: .09, attack: .22, decay: .45, at: .05 });
-    mark(i); phrase(i); relay(i); api.turn(i);
+    api.turn(i); mark(i); phrase(i); relay(i);
   }
 
   // ================= the stained glass =================
@@ -4404,13 +4414,14 @@ function religionLoft(root, d, t, P) {
   }
   function crackSound() { [0, .07, .12, .2, .24, .31].forEach(function (at, i) { hit({ noise: 1, type: 'highpass', f: 3200 + i * 500, gain: .2 - i * .012, decay: .022, at: at }); hit({ f: 2400 + i * 610, gain: .03, decay: .05, at: at }); }); }
   function fullOrgan() {
-    // the first line of the Dies irae over a low D, ending on the chord of the fifth, which is left hanging
-    var top = line('F4 E4 F4 D4 E4 C4 D4 D4 E4:3'), low = line('F3 E3 F3 D3 E3 C3 D3 D3 C#4:3'), ped = line('D2:8 A2:3'), mid = line('D3:8 G3:3');
-    return perform([{ notes: top, gain: .085 }, { notes: low, gain: .06 }, { notes: ped, gain: .1, hold: 1 }, { notes: mid, gain: .045, hold: 1 }], .3, .5, true, .03);
+    // the first two lines of the Dies irae over a low D, closed by the dominant and the major chord of D: ten seconds
+    var top = line('F4 E4 F4 D4 E4 C4 D4 D4:2 F4 F4 G4 F4 E4 D4 C4 E4 F4 E4:2 D4:5'), low = line('F3 E3 F3 D3 E3 C3 D3 D3:2 F3 F3 G3 F3 E3 D3 C3 E3 F3 C#3:2 D3:5');
+    var ped = line('D2:9 D2:9 A2:2 D2:5'), mid = line('A3:9 A3:9 A3:2 A3:5'), third = line('D3:9 D3:9 E3:2 F#3:5');
+    return perform([{ notes: top, gain: .08 }, { notes: low, gain: .055 }, { notes: ped, gain: .095, hold: 1 }, { notes: mid, gain: .035, hold: 1 }, { notes: third, gain: .035, hold: 1 }], .4, .5, true, .03);
   }
 
   // ---- the run: stop, window, crack, fall, the page ----
-  var T_CRACK = 3.45, T_BREAK = 4.3, T_OPEN = 6.8;
+  var T_CRACK = 10.8, T_BREAK = 11.65, T_OPEN = 14.4;   // the last chord has rung before the crack; the glass has fallen before the page
   function clearGlass() {
     var r = G; if (!r) return; G = null;
     cancelAnimationFrame(r.raf); r.timers.forEach(clearTimeout); document.removeEventListener('keydown', esc, true);
@@ -4452,7 +4463,7 @@ function religionLoft(root, d, t, P) {
     root.classList.add(P + '-glazing');
     fullOrgan();
     var src = [br[0] + br[2] / 2, br[1] + br[3] / 2], far = Math.hypot(Math.max(src[0], w.W - src[0]), src[1]) + 100;
-    var order = w.panes.map(function (q) { return { q: q, at: Math.hypot(q.c[0] - src[0], q.c[1] - src[1]) / far * 2.5, done: 0 }; });
+    var order = w.panes.map(function (q) { return { q: q, at: Math.hypot(q.c[0] - src[0], q.c[1] - src[1]) / far * 8.8, done: 0 }; });
     // the panes nearest the stop turn in this very frame
     order.sort(function (a, b) { return a.at - b.at; }); var zero = order.length ? order[0].at : 0; order.forEach(function (o) { o.at -= zero; });
     var t0 = performance.now(), rays = cracks(w, P0), S = shards(w, P0), cracked = false, broke = false;
@@ -4463,9 +4474,9 @@ function religionLoft(root, d, t, P) {
       var x = (performance.now() - t0) / 1000;
       if (x > .2 && x < T_BREAK) S.step(7);
       if (x < T_CRACK - .05) {
-        for (var i = 0; i < order.length; i++) { var o = order[i]; if (o.done === 2) continue; var u = (x - o.at) / .28; if (u < 0) break; if (u >= 1) { pane(o, 1); o.done = 2; } else pane(o, .25 + u * .55); }
+        for (var i = 0; i < order.length; i++) { var o = order[i]; if (o.done === 2) continue; var u = (x - o.at) / .45; if (u < 0) break; if (u >= 1) { pane(o, 1); o.done = 2; } else pane(o, .25 + u * .55); }
       } else if (x < T_BREAK) {
-        if (!cracked) { cracked = true; hush(); crackSound(); g.drawImage(w.win, 0, 0); }
+        if (!cracked) { cracked = true; crackSound(); g.drawImage(w.win, 0, 0); }
         var u2 = clamp((x - T_CRACK) / .38);
         g.lineCap = 'round';
         rays.forEach(function (pts) { var n = Math.ceil(u2 * (pts.length - 1)); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (var j = 1; j <= n; j++) g.lineTo(pts[j][0], pts[j][1]); g.strokeStyle = 'rgba(12,8,4,.75)'; g.lineWidth = 2.6; g.stroke(); g.save(); g.translate(1, -1); g.strokeStyle = 'rgba(248,255,250,.9)'; g.lineWidth = 1; g.stroke(); g.restore(); });
@@ -4515,7 +4526,7 @@ function religionLoft(root, d, t, P) {
     if (KPiece.sound && KPiece.sound.toggle) { var tg = KPiece.sound.toggle($('foot')); tg.addEventListener('click', function () { if (!KPiece.sound.on) hush(); }); }
     var back = function () { clearGlass(); $('ebony').classList.remove(P + '-out'); hush(); mark(cur); };
     window.addEventListener('pagehide', back); window.addEventListener('pageshow', back);
-    if (window.IntersectionObserver) new IntersectionObserver(function (en) { if (!en[0].isIntersecting) { if (G && !G.opened) clearGlass(); else if (playingI >= 0) hush(); } }).observe(root);
+    if (window.IntersectionObserver) new IntersectionObserver(function (en) { if (!en[0].isIntersecting && !root.offsetWidth) { if (G && !G.opened) clearGlass(); else if (playingI >= 0) hush(); } }).observe(root);   // only when the page itself is put away
     follow(0);
   }
   function proof(show, setPage) {   // for the proof pictures only

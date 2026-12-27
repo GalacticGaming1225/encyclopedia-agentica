@@ -327,7 +327,8 @@
 .km-alarm { color: var(--km-brass-hi); }
 .km-field.km-holds { border-color: var(--km-brass-hi); box-shadow: 0 0 0 2px var(--km-brass), 0 3px 12px var(--km-cast), inset 0 0 0 3px var(--km-bar); }
 .km-field .km-ideas { display: flex; flex-direction: column; }
-.km-field .km-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.km-field .km-name { white-space: normal !important; overflow: visible !important; font-size: 14px !important; line-height: 1.15; } /* a name is never cut off; it wraps, and the fifteen fields still fit one screen */
+.km-field .km-fieldhead { min-height: 66px; padding: 4px 8px; margin-bottom: 3px; }
 
 /* a field: its categories */
 .km-crest { display: flex; gap: 22px; align-items: center; padding: 6px 8px 18px; margin-bottom: 14px; border-bottom: 1px solid var(--km-brass-lo); }
