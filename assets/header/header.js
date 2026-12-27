@@ -1017,10 +1017,15 @@ KPiece.kinds["field-mind"] = function (root, d, t) {
     [].forEach.call(svg.querySelectorAll(".kl-n"), function (g, k) { g.classList.toggle("kl-on", k === i); g.setAttribute("aria-current", k === i ? "true" : "false"); });
   }
 
+  // at rest the pointer, the darkened name, the glass and the words are one position, whatever happened on the way
+  var resting = 0;
+  function settle() { if (held) return; clearTimeout(resting); pos = goal; vel = 0; moving = false; show(); draw(); }
+
   /* ---- weight: the ring is drawn to its stop by a damped spring; at rest the glass barely stirs ---- */
   function wake() { if (!raf && seen) { last = 0; raf = requestAnimationFrame(tick); } }
   function tick(now) {
-    raf = 0; if (!root.isConnected || !seen || document.hidden) return;
+    raf = 0; if (!root.isConnected) return;
+    if (!seen || document.hidden) { if (moving || pos !== goal) settle(); return; }
     var dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now; clock = now;
     if (!held) { vel += ((goal - pos) * 22 - vel * 8.4) * dt; vel = Math.max(-5, Math.min(5, vel)); pos += vel * dt; }
     moving = !!held || Math.abs(goal - pos) > .0015 || Math.abs(vel) > .004;
@@ -1029,29 +1034,37 @@ KPiece.kinds["field-mind"] = function (root, d, t) {
     if (moving || now - drawnAt > 66) draw();
     if (moving || !t.calm) raf = requestAnimationFrame(tick); else draw();
   }
-  function turn(to) { goal = to; if (t.calm) { pos = to; vel = 0; show(); draw(); } else wake(); show(); }
+  function turn(to) {
+    goal = to; clearTimeout(resting);
+    if (t.calm || !seen || document.hidden) settle(); else { resting = setTimeout(settle, 2600); wake(); show(); }
+  }
   function nearest(i) { var from = Math.round(goal), k = mod(i - from); return from + (k > N / 2 ? k - N : k); }
   function angle(e) { var b = svg.getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2); }
+  var drop = null;
   svg.addEventListener("pointerdown", function (e) {
     if (e.button) return;
-    held = null; var a = angle(e);
+    if (drop) drop();
+    var a = angle(e);
     var down = { a: a, x: e.clientX, y: e.clientY, far: false, id: e.pointerId };
     function move(ev) {
       if (ev.pointerId !== down.id) return;
+      if (ev.pointerType === "mouse" && !(ev.buttons & 1)) { up(); return; }   // the button came up somewhere else
       if (!down.far && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) < 6) return;
-      if (!down.far) { down.far = true; held = down; try { svg.setPointerCapture(down.id); } catch (x) {} svg.classList.add("kl-held"); }
+      if (!down.far) { down.far = true; held = down; clearTimeout(resting); try { svg.setPointerCapture(down.id); } catch (x) {} svg.classList.add("kl-held"); }
       var b = angle(ev), step = Math.atan2(Math.sin(b - down.a), Math.cos(b - down.a)); down.a = b;
       var by = step / (TAU / N), when = ev.timeStamp;
       pos += by; goal = pos; vel = down.when ? by / Math.max(.008, (when - down.when) / 1000) : 0; down.when = when;
       if (t.calm) { show(); draw(); } else wake();
       ev.preventDefault();
     }
-    function up() {
-      svg.removeEventListener("pointermove", move); svg.removeEventListener("pointerup", up); svg.removeEventListener("pointercancel", up); svg.classList.remove("kl-held");
+    function up(ev) {
+      if (ev && ev.pointerId !== undefined && ev.pointerId !== down.id) return;
+      svg.removeEventListener("pointermove", move); svg.removeEventListener("lostpointercapture", up); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); window.removeEventListener("blur", up); svg.classList.remove("kl-held"); drop = null;
       if (!down.far) return;
       held = null; svg.kld = Date.now(); turn(Math.round(pos + Math.max(-.6, Math.min(.6, vel * .14))));
     }
-    svg.addEventListener("pointermove", move); svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
+    drop = up;
+    svg.addEventListener("pointermove", move); svg.addEventListener("lostpointercapture", up); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up); window.addEventListener("blur", up);
   });
   svg.addEventListener("click", function (e) {
     var g = e.target.closest(".kl-n"); if (!g || Date.now() - (svg.kld || 0) < 250) return;
