@@ -830,7 +830,7 @@ const Wheel = (function () {
       this.cam = save.cam; this.cur = save.cur; this.rad = save.rad;
       const a0 = labels0.map(l => [x0[l.i], y0[l.i]]);
       const z0 = this.zf(), z1 = this.view.alone ? 2 : Math.pow(clamp(cam.s / (this.minS || cam.s), .6, 40), .55);
-      this.glide = { zf0: z0, zf1: z1, from, to, alpha0, alpha1, alpha: alpha0.slice(), rad0, rad1, flat0, flat1: this.view.alone ? P.flat : 0, shapes0, shapes1, shapes: shapes0, P, cam: { s: cam.s, x: cam.x, y: cam.y }, labels: this.pairLabels(labels0, a0, target, a1), t0: now(), ms: ms || 850, ease: interrupted ? easeOn : ease, e: 0 };
+      this.glide = { r0: before.view.rot, r1: this.view.rot, zf0: z0, zf1: z1, from, to, alpha0, alpha1, alpha: alpha0.slice(), rad0, rad1, flat0, flat1: this.view.alone ? P.flat : 0, shapes0, shapes1, shapes: shapes0, P, cam: { s: cam.s, x: cam.x, y: cam.y }, labels: this.pairLabels(labels0, a0, target, a1), t0: now(), ms: ms || 850, ease: interrupted ? easeOn : ease, e: 0 };
       this.hover = -1; this.rad = rad0.slice(); this.shape = null;
       this.cam = { s: 1, x: W / 2, y: H / 2 };
       for (const k of ['x', 'y', 'cx', 'cy']) this.cur[k].set(from[k]);
@@ -847,11 +847,13 @@ const Wheel = (function () {
         if (this.view.kind === 'wheel' && !this.view.alone) [x, y] = turnXY(x, y, rot);
         this.cam = { s, x, y }; F.e = e;
         this.view.rot = rot; if (F.path) this.ride(F.path, e, rot);
+        if (window.EncySound) window.EncySound.turn(rot, this);
         if (u >= 1) { this.fly = null; this.cam = F.to; this.view.rot = F.rot; this.apply(); } else more = true;
         this.dirty = true;
       }
       if (this.glide) {
         const G = this.glide, u = clamp((t - G.t0) / G.ms, 0, 1), e = G.ease(u), mix = (a, b) => a + (b - a) * e;
+        if (window.EncySound) window.EncySound.turn(G.r0 + Math.atan2(Math.sin(G.r1 - G.r0), Math.cos(G.r1 - G.r0)) * e, this);
         for (const k of ['x', 'y', 'cx', 'cy']) { const a = G.from[k], b = G.to[k], c = this.cur[k]; for (let i = 0; i < c.length; i++) c[i] = a[i] + (b[i] - a[i]) * e; }
         for (let i = 0; i < G.alpha.length; i++) G.alpha[i] = G.alpha1[i] === G.alpha0[i] ? G.alpha1[i] : G.alpha1[i] ? mix(G.alpha0[i], 1) : G.alpha0[i] * Math.max(0, 1 - e * 1.5);
         const size = G.rad1[1] < G.rad0[1] ? Math.min(1, e * 2) : Math.max(0, e * 2 - 1); this.rad = G.rad0.map((v, lv) => v + (G.rad1[lv] - v) * size); G.flat = mix(G.flat0, G.flat1); G.e = e; this.gridStale = true; this.dirty = true;

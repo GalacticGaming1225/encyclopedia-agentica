@@ -283,6 +283,7 @@ KPiece.sound = (function () {
       g.connect(out); s.stop(t + d + .06);
     },
     stop: function () { if (out) { out.disconnect(); out = null; } },
+    rest: function () { if (c && c.state === "running") c.suspend(); },   // nothing to play: let the machine sleep; the next sound wakes it
     toggle: function (root) {
       var b = document.createElement("button"); b.type = "button"; b.className = "kpc-sound";
       function say() { b.textContent = on() ? "Sound on" : "Sound off"; b.setAttribute("aria-pressed", on()); }
