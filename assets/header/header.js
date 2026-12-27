@@ -2098,54 +2098,980 @@ KPiece.kinds["field-reality"] = function (root, d, t) {
   mark();
 };
 
-/* field-religion: a glossed page. One text in the middle, the subjects of the field as glosses around it.
-   A marked word and its gloss light each other on hover, focus or touch. Everything can be read without touching it. */
+/* field-religion: the organ loft. A mosaic wall that re-lays itself, an organ whose drawknobs are the subjects, the choir book
+   on its desk, and one ebony stop that turns the whole loft to stained glass and breaks it. */
 KPiece.kinds['field-religion'] = function (root, d, t) {
-  var P = 'kpc-field-religion', e = t.esc;
-  function link(page, text) { return '<a class="internal-link" data-href="' + e(page) + '" href="' + e(page) + '">' + e(text || page) + '</a>'; }
-  // "{c|God}" in the text becomes the word with its reference letter before it
-  function marked(s) { return e(s).replace(/\{(\w)\|([^}]+)\}/g, function (x, k, w) {
-    var i = w.indexOf(' '), first = i < 0 ? w : w.slice(0, i), rest = i < 0 ? '' : w.slice(i);
-    return '<span class="' + P + '-lem" tabindex="0" role="button" data-k="' + k + '" aria-describedby="' + P + '-g' + k + '"><span class="' + P + '-nb"><sup aria-hidden="true">' + k + '</sup>' + first + '</span>' + rest + '</span>'; }); }
-  function gloss(g) { return '<div class="' + P + '-gl" id="' + P + '-g' + g.k + '" data-k="' + g.k + '"><p><span class="' + P + '-mk" aria-hidden="true">' + g.k + '</span><span class="' + P + '-rub">' + e(g.rub) + '.</span> ' + e(g.words) + ' <span class="' + P + '-to">' + link(g.page) + '</span></p></div>'; }
-  function col(name, keys) { return '<div class="' + P + '-' + name + '">' + keys.split('').map(function (k) { return gloss(d.glosses.filter(function (g) { return g.k === k; })[0]); }).join('') + '</div>'; }
-  root.className = 'kpc ' + P + (d.ground === 'vellum' ? ' ' + P + '-vellum' : '');
-  root.setAttribute('lang', 'en');
-  root.innerHTML = '<div class="' + P + '-run"><span>' + link(d.up) + '</span><span class="' + P + '-name" role="heading" aria-level="1">' + e(d.title) + '</span><span class="' + P + '-fol">' + e(d.folio) + '</span></div>' +
-    '<div class="' + P + '-sheet"><div class="' + P + '-text">' +
-      '<figure class="' + P + '-init"><img src="' + e(d.initial.src) + '" alt="' + e(d.initial.alt) + '"></figure>' +
-      '<p class="' + P + '-open"><span class="' + P + '-sr">R</span><span class="' + P + '-inc">' + e(d.incipit) + '</span> ' + marked(d.open) + '</p>' +
-      '<p class="' + P + '-lead">' + e(d.lead) + '</p><p class="' + P + '-thesis">' + marked(d.thesis) + '</p>' +
-      d.after.map(function (s) { return '<p class="' + P + '-after"><span class="' + P + '-pil" aria-hidden="true">¶</span>' + marked(s) + '</p>'; }).join('') +
-    '</div>' + col('left', d.left) + col('right', d.right) + col('foot', d.foot) + '</div>' +
-    '<div class="' + P + '-end"><p><span class="' + P + '-rub">' + e(d.below) + '</span> ' + d.sections.map(function (s) { return link(d.title + '#' + s, s); }).join('<span class="' + P + '-dot" aria-hidden="true"> · </span>') + '</p>' +
-    '<p class="' + P + '-credit">' + e(d.initial.credit) + ' <a class="external-link" href="' + e(d.initial.page) + '" target="_blank" rel="noopener">Source</a></p></div>';
-
-  // with no connection the painted R cannot come: a plain one in the field color keeps the first word whole
-  var img = root.querySelector('img');
-  img.addEventListener('error', function () { var f = img.parentNode; f.className = P + '-init ' + P + '-plain'; f.textContent = 'R'; f.setAttribute('aria-hidden', 'true'); root.querySelector('.' + P + '-credit').hidden = true; });
-
-  var held = null, over = null, sheet = root.querySelector('.' + P + '-sheet');
-  function paint() {
-    var k = over || held;
-    root.classList.toggle(P + '-on', !!k);
-    root.querySelectorAll('[data-k]').forEach(function (x) { x.classList.toggle(P + '-lit', x.getAttribute('data-k') === k); });
+  var P = 'kpc-field-religion', e = t.esc, calm = t.calm || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var S = d.subjects, N = 2 + S.length * 2;
+  var loft = religionLoft(root, d, t, P);
+  var ROM = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi', 'xvii', 'xviii', 'xix', 'xx', 'xxi', 'xxii', 'xxiii', 'xxiv'];
+  function link(page, text, cls) { return '<a class="internal-link' + (cls ? ' ' + P + '-' + cls : '') + '" data-href="' + e(page) + '" href="' + e(page) + '">' + e(text || page) + '</a>'; }
+  function byKey(k) { for (var i = 0; i < S.length; i++) if (S[i].k === k) return i; return 0; }
+  function marked(s) {
+    return e(s).replace(/\{(\w)\|([^}]+)\}/g, function (x, k, w) {
+      var i = w.indexOf(' '), a = i < 0 ? w : w.slice(0, i), z = i < 0 ? '' : w.slice(i);
+      return '<span class="' + P + '-lem" role="button" tabindex="0" data-go="' + byKey(k) + '" title="' + e(S[byKey(k)].page) + '"><span class="' + P + '-nb">' + a + '<sup>' + k + '</sup></span>' + z + '</span>';
+    });
   }
-  root.querySelectorAll('[data-k]').forEach(function (x) {
-    var k = x.getAttribute('data-k'), lem = x.classList.contains(P + '-lem');
-    x.addEventListener('pointerenter', function (ev) { if (ev.pointerType !== 'touch') { over = k; paint(); } });
-    x.addEventListener('pointerleave', function () { over = null; paint(); });
-    x.addEventListener('focusin', function () { held = k; over = null; paint(); });
-    x.addEventListener('focusout', function (ev) { if (!x.contains(ev.relatedTarget)) { held = null; paint(); } });
-    if (!lem) return;
-    // Enter, Space or a touch on the word goes to its gloss
-    function go() { held = k; paint(); var g = root.querySelector('#' + P + '-g' + k); g.scrollIntoView({ block: 'nearest', behavior: t.calm ? 'auto' : 'smooth' }); return g; }
-    x.addEventListener('click', go);
-    x.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go().querySelector('a').focus({ preventScroll: true }); } });
+  function art(a) {
+    var c = a.crop, full = !c;
+    c = c || [0, 0, 1, 1];
+    return '<figure class="' + P + '-art' + (a.cls ? ' ' + P + '-' + a.cls : '') + '" style="--w:' + Math.round(a.w * .82) + 'px;--a:' + a.ratio + '">' +
+      '<img draggable="false" src="' + e(a.src) + '" alt="' + e(a.alt) + '" style="width:' + (100 / c[2]) + '%;height:' + (100 / c[3]) + '%;left:' + (-c[0] / c[2] * 100) + '%;top:' + (-c[1] / c[3] * 100) + '%"></figure>';
+  }
+  function credit(a) { return '<p class="' + P + '-credit">' + e(a.credit) + ' <a class="external-link" href="' + e(a.page) + '" target="_blank" rel="noopener">Source</a></p>'; }
+  function para(s, hand) { return '<p class="' + P + '-t' + (hand ? ' ' + P + '-pressed' : '') + '">' + (hand ? '<span class="' + P + '-hand" aria-hidden="true">\u261E</span>' : '') + e(s) + '</p>'; }
+  function head(left, right, n) {
+    return '<div class="' + P + '-run"><span>' + left + '</span><span>' + right + '</span><span class="' + P + '-fol">' + ROM[n + 1] + '</span></div>';
+  }
+  function catchword(i) {
+    return i < S.length ? '<button type="button" class="' + P + '-catch" data-go="' + i + '">' + e(S[i].page) + '</button>' : '';
+  }
+  // the pages as they are written
+  function raw(n) {
+    var o = d.opening, out, s, i;
+    if (n === 0) {
+      return head(link(d.up), '', n) + '<div class="' + P + '-title" role="heading" aria-level="1">' + e(d.title) + '</div>' +
+        '<div class="' + P + '-body ' + P + '-first">' + art(o.art) +
+        '<p class="' + P + '-open"><span class="' + P + '-sr">R</span><span class="' + P + '-inc">' + e(o.incipit) + '</span> ' + marked(o.open) + '</p>' +
+        '<p class="' + P + '-lead">' + e(o.lead) + '</p><p class="' + P + '-thesis">' + marked(o.thesis) + '</p></div>' + credit(o.art);
+    }
+    if (n === 1) {
+      return head('', e(d.title), n) + '<div class="' + P + '-body ' + P + '-two ' + P + '-keyed"><div class="' + P + '-main">' +
+        o.after.map(function (a) { return '<p class="' + P + '-t">' + marked(a) + '</p>'; }).join('') +
+        '</div>' +
+        '<ol class="' + P + '-key">' + S.slice().sort(function (a, b) { return a.k < b.k ? -1 : 1; }).map(function (x) {
+          return '<li><button type="button" data-go="' + byKey(x.k) + '" aria-label="Turn to ' + e(x.page) + '">' + x.k + '</button>' + link(x.page) + '</li>';
+        }).join('') + '</ol></div>';
+    }
+    i = (n - 2) >> 1; s = S[i];
+    if (n % 2 === 0) {
+      return head(link(d.up), e(d.title), n) + '<h2 class="' + P + '-name">' + link(s.page) + '</h2>' +
+        '<div class="' + P + '-body">' + art(s.art) + '<p class="' + P + '-t ' + P + '-versal">' + e(s.first) + '</p></div>' +
+        credit(s.art);
+    }
+    out = head(e(d.title), e(s.page), n) + '<div class="' + P + '-body ' + P + '-two"><div class="' + P + '-main">' +
+      s.more.map(function (m, j) { return para(m, j === s.hand); }).join('') +
+      '</div><aside class="' + P + '-gloss"><p><span class="' + P + '-rub">' + e(s.rub) + '.</span> ' + e(s.gloss) + '</p></aside></div>' +
+      catchword(i + 1);
+    return out;
+  }
+
+  root.className = 'kpc ' + P;
+  root.setAttribute('lang', 'en');
+  root.innerHTML = '<div class="' + P + '-loft">' + loft.top +
+    '<div class="' + P + '-desk" tabindex="0" role="group" aria-label="' + e(d.title) + ': the book on the music desk. Arrow keys turn the leaves."><div class="' + P + '-book">' +
+      '<div class="' + P + '-boards"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="' + P + '-leaves ' + P + '-ll"></div><div class="' + P + '-leaves ' + P + '-lr"></div>' +
+      '<div class="' + P + '-open-pages">' +
+        '<section class="' + P + '-pg ' + P + '-v"></section><section class="' + P + '-pg ' + P + '-r"></section>' +
+        '<div class="' + P + '-gutter" aria-hidden="true"></div>' +
+        '<div class="' + P + '-shadow" aria-hidden="true"></div>' +
+        '<div class="' + P + '-leaf" aria-hidden="true" inert></div>' +
+        '<button type="button" class="' + P + '-corner ' + P + '-back" aria-label="Turn back a leaf"></button>' +
+        '<button type="button" class="' + P + '-corner ' + P + '-fwd" aria-label="Turn the leaf"></button>' +
+      '</div></div></div>' + loft.bottom + '</div>';
+  function $(c) { return root.querySelector('.' + P + '-' + c); }
+  var desk = $('desk'), book = $('book'), pages = $('open-pages'), verso = $('v'), recto = $('r'), leaf = $('leaf'), shadow = $('shadow'), ll = $('ll'), lr = $('lr');
+  var turned = loft.follow;
+
+  // ---- sound: only after a press ----
+  function hit(o) { if (KPiece.sound) KPiece.sound.hit(o); }
+  var snd = {
+    lift: function () { hit({ noise: 1, f: 700, to: 3200, q: .7, gain: .11, attack: .07, decay: .26 }); hit({ noise: 1, f: 5200, q: 1.5, gain: .04, decay: .05, at: .04 }); },
+    drag: function (v) { hit({ noise: 1, f: 1500 + Math.random() * 1800, q: 1.1, gain: Math.min(.09, .02 + v * .5), attack: .02, decay: .09 }); },
+    fall: function (at) { hit({ noise: 1, type: 'lowpass', f: 900, q: .5, gain: .26, decay: .13, at: at }); hit({ f: 105, to: 52, gain: .14, decay: .16, at: at }); hit({ noise: 1, f: 3400, q: 1, gain: .05, decay: .04, at: at + .015 }); },
+    clasp: function () { hit({ type: 'triangle', f: 2350, gain: .07, decay: .05 }); hit({ noise: 1, f: 4200, q: 3, gain: .13, decay: .025 }); hit({ type: 'triangle', f: 1580, gain: .08, decay: .09, at: .09 }); hit({ noise: 1, type: 'lowpass', f: 700, gain: .16, decay: .06, at: .09 }); }
+  };
+
+  // ---- pages ----
+  var cache = {}, at = 0, single = false, busy = null;
+  function subjectAt(p) { return p < 2 ? 0 : ((p - 2) >> 1) + 1; }
+  function fill(el) {
+    // line fillers: the last line of a passage is drawn out to the ruled edge
+    el.querySelectorAll('p.' + P + '-t').forEach(function (p) {
+      var w = document.createRange(), tail = p.lastChild;
+      if (!tail) return;
+      w.selectNodeContents(tail);
+      var r = w.getClientRects(), b = p.getBoundingClientRect();
+      if (!r.length || !b.width) return;
+      var z = r[r.length - 1], k = b.width / p.offsetWidth || 1, x = (z.right - b.left) / k + 9, room = p.offsetWidth - x;
+      if (room < 34) return;
+      var f = document.createElement('i'); f.className = P + '-filler'; f.setAttribute('aria-hidden', 'true');
+      f.style.cssText = 'left:' + x + 'px;top:' + ((z.top - b.top) / k + z.height / k / 2 - 4) + 'px;width:' + room + 'px';
+      p.appendChild(f);
+    });
+  }
+  // the other side of a leaf shows faintly through the parchment
+  function behind(n) { var m = n % 2 ? n + 1 : n - 1; return m >= 0 && m < N ? m : -1; }
+  function html(n) {
+    if (n < 0 || n >= N) return '';
+    if (cache[n] == null) {
+      var m = document.createElement('section');
+      m.className = P + '-pg ' + P + (n % 2 ? '-r' : '-v') + ' ' + P + '-meas';
+      m.innerHTML = '<div class="' + P + '-in">' + raw(n) + '</div>';
+      pages.appendChild(m);
+      var laid = m.offsetWidth > 0;
+      fill(m);
+      var h = m.innerHTML; pages.removeChild(m);
+      if (!laid) return h;
+      cache[n] = h;
+    }
+    return cache[n];
+  }
+  function ghost(n) {
+    var h = n < 0 ? '' : html(n);
+    return h ? '<div class="' + P + '-ghost" aria-hidden="true" inert>' + h.replace(/<a /g, '<span ').replace(/<\/a>/g, '</span>') + '</div>' : '';
+  }
+  function put(el, n, parity) {
+    el.className = P + '-pg ' + P + '-' + parity + (n < 0 ? ' ' + P + '-blank' : '');
+    el.innerHTML = n < 0 ? '' : ghost(behind(n)) + html(n);
+  }
+  function show() {
+    if (single) { at = Math.max(0, Math.min(N - 1, at)); verso.innerHTML = ''; put(recto, at, at % 2 ? 'r' : 'v'); }
+    else { at = Math.max(0, Math.min(N - 2, at - at % 2)); put(verso, at, 'v'); put(recto, at + 1, 'r'); }
+    marks();
+  }
+  function marks() {
+    var frac = at / (N - 2);
+    ll.style.setProperty('--n', 5 + Math.round(frac * 13)); lr.style.setProperty('--n', 5 + Math.round((1 - frac) * 13));
+    $('back').disabled = at <= 0; $('fwd').disabled = at >= (single ? N - 1 : N - 2);
+    if (turned) turned(subjectAt(at));
+  }
+
+  // ---- the turning leaf: ten narrow strips hinged one to the next, so the parchment bends ----
+  var K = 10;
+  function face(n, i, back, w, parity, other) {
+    var f = document.createElement('div'); f.className = P + '-face' + (back ? ' ' + P + '-under' : '');
+    var s = document.createElement('section'); s.className = P + '-pg ' + P + '-' + parity + (n < 0 ? ' ' + P + '-blank' : '');
+    s.style.cssText = 'width:' + w + 'px;left:' + (-(back ? K - 1 - i : i) * w / K) + 'px';
+    s.innerHTML = ghost(other) + html(n);
+    f.appendChild(s);
+    var sh = document.createElement('b'); f.appendChild(sh);
+    return f;
+  }
+  function build(front, back, fp, bp) {
+    var w = recto.offsetWidth, parent = leaf, segs = [];
+    leaf.innerHTML = '';
+    leaf.style.width = w + 'px';
+    for (var i = 0; i < K; i++) {
+      var g = document.createElement('div'); g.className = P + '-seg';
+      g.style.cssText = 'width:' + (w / K) + 'px;left:' + (i ? w / K : 0) + 'px';
+      g.appendChild(face(front, i, false, w, fp, back));
+      g.appendChild(face(back, i, true, w, bp, front));
+      parent.appendChild(g); parent = g; segs.push(g);
+    }
+    leaf.classList.add(P + '-up');
+    return { segs: segs, w: w };
+  }
+  function pose(T, p) {
+    // p: 0 the leaf lies to the right, 1 it lies to the left. The fore edge lags behind the spine.
+    var bend = Math.sin(Math.PI * p), a0 = -180 * p, curl = 62 * bend * (T.dir > 0 ? 1 : -1), prev = 0;
+    for (var i = 0; i < K; i++) {
+      var a = Math.max(-180, Math.min(0, a0 + curl * (i / (K - 1) - .42)));
+      var g = T.segs[i];
+      g.style.transform = 'rotateY(' + (a - prev) + 'deg)' + (i ? '' : ' translateZ(' + (bend * 2 + 1) + 'px)');
+      var tilt = Math.sin(-a * Math.PI / 180);
+      g.style.setProperty('--sh', (tilt * .34).toFixed(3));
+      g.style.setProperty('--hi', (bend * Math.max(0, Math.cos(-a * Math.PI / 180 * 2)) * .10).toFixed(3));
+      prev = a;
+    }
+    var x = Math.cos(Math.PI * p), w = T.w, spine = single ? 0 : w;
+    shadow.style.opacity = (bend * .85).toFixed(3);
+    shadow.style.width = (Math.abs(x) * w * .92 + 40 * bend) + 'px';
+    shadow.style.left = (x >= 0 ? spine : spine - (Math.abs(x) * w * .92 + 40 * bend)) + 'px';
+    shadow.className = P + '-shadow ' + P + (x >= 0 ? '-sr-r' : '-sr-l');
+    T.p = p;
+  }
+  // to: the first page of the place gone to
+  function begin(to) {
+    var dir = to > at ? 1 : -1, T;
+    if (single) {
+      if (dir > 0) { put(recto, to, to % 2 ? 'r' : 'v'); T = build(at, -1, at % 2 ? 'r' : 'v', 'v'); }
+      else T = build(to, -1, to % 2 ? 'r' : 'v', 'v');
+    } else if (dir > 0) { put(recto, to + 1, 'r'); T = build(at + 1, to, 'r', 'v'); }
+    else { put(verso, to, 'v'); T = build(to + 1, at, 'r', 'v'); }
+    T.dir = dir; T.from = at; T.to = to;
+    pose(T, dir > 0 ? 0 : 1);
+    return T;
+  }
+  function end(T, done) {
+    at = done ? T.to : T.from;
+    leaf.classList.remove(P + '-up'); leaf.innerHTML = ''; shadow.style.opacity = 0;
+    busy = null; show();
+    if (focusNext) { var f = focusNext; focusNext = null; f(); }
+  }
+  var focusNext = null;
+  function run(T, goal, ms) {
+    var p0 = T.p, t0 = null, done = goal === (T.dir > 0 ? 1 : 0);
+    T.running = true;
+    (function step(now) {
+      if (busy !== T) return;
+      if (t0 === null) t0 = now;
+      var u = Math.min(1, (now - t0) / ms), k = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      pose(T, p0 + (goal - p0) * k);
+      if (u < 1) requestAnimationFrame(step); else end(T, done);
+    })(performance.now());
+  }
+  function norm(n) { n = Math.max(0, Math.min(N - 1, n)); return single ? n : Math.min(N - 2, n - n % 2); }
+  function go(n) {
+    n = norm(n);
+    if (busy) { var b = busy; busy = null; end(b, true); }
+    if (n === at) return;
+    if (calm) { at = n; show(); if (focusNext) { var f = focusNext; focusNext = null; f(); } snd.fall(0); return; }
+    var many = Math.abs(n - at) > 3, T = busy = begin(n);
+    snd.lift(); if (many) { snd.drag(.1); hit({ noise: 1, f: 2600, q: .9, gain: .08, decay: .1, at: .22 }); }
+    snd.fall(.82);
+    run(T, T.dir > 0 ? 1 : 0, 900);
+  }
+  function step(by) { go(at + by * (single ? 1 : 2)); }
+
+  // ---- hands on the book ----
+  var drag = null;
+  function corner(dir) {
+    var b = $(dir > 0 ? 'fwd' : 'back');
+    b.addEventListener('pointerdown', function (ev) {
+      if (ev.button || b.disabled || calm || busy) return;
+      drag = { dir: dir, x: ev.clientX, y: ev.clientY, T: null, last: ev.clientX, when: 0, moved: false };
+      b.setPointerCapture(ev.pointerId);
+    });
+    b.addEventListener('pointermove', function (ev) { if (drag && drag.dir === dir) pull(ev); });
+    b.addEventListener('pointerup', function () { release(); });
+    b.addEventListener('pointercancel', function () { release(); });
+    b.addEventListener('click', function () { if (b.skip) { b.skip = false; return; } step(dir); });
+    return b;
+  }
+  function pull(ev) {
+    var w = recto.offsetWidth, dx = (drag.x - ev.clientX) * drag.dir;
+    if (!drag.T) {
+      if (Math.abs(dx) < 6) return;
+      drag.T = busy = begin(norm(at + drag.dir * (single ? 1 : 2)));
+      drag.moved = true; snd.lift();
+    }
+    var pr = Math.max(0, Math.min(1, dx / (w * (single ? 1.05 : 1.7)))), now = performance.now();
+    pose(drag.T, drag.dir > 0 ? pr : 1 - pr);
+    drag.pr = pr;
+    if (now - drag.when > 110 && Math.abs(ev.clientX - drag.last) > 3) { snd.drag(Math.abs(ev.clientX - drag.last) / w); drag.when = now; drag.last = ev.clientX; }
+  }
+  function release() {
+    var g = drag; drag = null;
+    if (!g || !g.moved) return;
+    var b = $(g.dir > 0 ? 'fwd' : 'back'); b.skip = true; setTimeout(function () { b.skip = false; }, 60);
+    var done = g.pr > .28, goal = done === (g.dir > 0) ? 1 : 0, ms = 260 + 420 * (done ? 1 - g.pr : g.pr);
+    if (done) snd.fall(ms / 1000 - .05); else snd.fall(ms / 1000 - .03);
+    run(g.T, goal, ms);
+  }
+  corner(1); corner(-1);
+  // a sideways stroke of the finger turns too
+  var sw = null;
+  pages.addEventListener('touchstart', function (ev) { var q = ev.touches[0]; sw = ev.target.closest('.' + P + '-corner, .' + P + '-pal') ? null : [q.clientX, q.clientY]; }, { passive: true });
+  pages.addEventListener('touchend', function (ev) { if (!sw) return; var q = ev.changedTouches[0], dx = q.clientX - sw[0]; if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(q.clientY - sw[1])) step(dx < 0 ? 1 : -1); sw = null; });
+
+  root.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-go]');
+    if (!b || !root.contains(b)) return;
+    focusNext = function () { desk.focus({ preventScroll: true }); };
+    go(2 + +b.getAttribute('data-go') * 2);
   });
-  root.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { held = over = null; paint(); if (document.activeElement) document.activeElement.blur(); } });
-  if (d.show) { held = d.show; paint(); }
+  desk.addEventListener('keydown', function (ev) {
+    var k = ev.key;
+    if ((k === 'Enter' || k === ' ') && ev.target.classList.contains(P + '-lem')) { ev.preventDefault(); focusNext = function () { desk.focus({ preventScroll: true }); }; go(2 + +ev.target.getAttribute('data-go') * 2); return; }
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    if (k === 'ArrowRight') { ev.preventDefault(); step(1); }
+    else if (k === 'ArrowLeft') { ev.preventDefault(); step(-1); }
+    else if (k === 'Home') { ev.preventDefault(); go(0); }
+    else if (k === 'End') { ev.preventDefault(); go(N); }
+  });
+
+  // ---- one page or two ----
+  var wide = 0;
+  function measure() {
+    var w = root.clientWidth; if (!w) return;
+    var one = w <= 860, key = Math.round(w);
+    if (key === wide) return;
+    wide = key; cache = {};
+    if (busy) { var b = busy; busy = null; leaf.classList.remove(P + '-up'); leaf.innerHTML = ''; shadow.style.opacity = 0; at = b.to; }
+    single = one; root.classList.toggle(P + '-single', one); show();
+  }
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(root);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!busy) { cache = {}; show(); } });
+  loft.wire({ turn: function (i) { go(2 * i); } });
+  show(); measure();
+  if (d.show) loft.proof(d.show, function (p) { at = norm(p); show(); });
+  if (d.show && d.show.turn != null) { at = d.show.page; show(); busy = begin(norm(at + (single ? 1 : 2))); pose(busy, d.show.turn); }
 };
+
+/* ---- the loft: mosaic, organ, stops, and the breaking of the window ---- */
+function religionLoft(root, d, t, P) {
+  var e = t.esc, calm = t.calm || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var M = d.mosaic, NAMES = [d.title].concat(d.subjects.map(function (s) { return s.page; }));
+  var seed = 11; function rnd() { return (seed = seed * 16807 % 2147483647) / 2147483647; }
+  function canvas(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+  function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function hit(o) { if (KPiece.sound) KPiece.sound.hit(o); }
+  var api = null, $ = function (c) { return root.querySelector('.' + P + '-' + c); };
+
+  var top = '<div class="' + P + '-gallery"><canvas class="' + P + '-pipes ' + P + '-pl" aria-hidden="true"></canvas>' +
+    '<div class="' + P + '-wall"><canvas class="' + P + '-mosaic" role="img"></canvas></div>' +
+    '<canvas class="' + P + '-pipes ' + P + '-pr" aria-hidden="true"></canvas></div><div class="' + P + '-caption"></div>';
+  var bottom = '<div class="' + P + '-console"><div class="' + P + '-knobs" role="group" aria-label="Stops">' +
+    NAMES.map(function (n, i) { return '<button type="button" class="' + P + '-knob" data-i="' + i + '" aria-pressed="false"><span>' + e(n) + '</span></button>'; }).join('') + '</div>' +
+    '<div class="' + P + '-manuals"><div class="' + P + '-tune" aria-live="polite"></div><canvas class="' + P + '-keys" aria-hidden="true"></canvas>' +
+    '<button type="button" class="' + P + '-ebony"><span>' + e(d.against.page) + '</span></button></div>' +
+    '<div class="' + P + '-foot"><a class="internal-link ' + P + '-way" data-href="' + e(d.against.page) + '" href="' + e(d.against.page) + '" tabindex="-1" aria-hidden="true">' + e(d.against.page) + '</a></div></div>';
+
+  // ================= the mosaic =================
+  var MW = 740, MH = 500, K = 1.5, laid = {}, cur = -1, shownI = -1, wave = 0, cap;
+  var GROUND = [['#b08a3a', '#9a762f', '#c39c48', '#86662a'], ['#1d2f57', '#253a68', '#182744', '#31497a'], ['#2f4a3a', '#3b5b46', '#243a2e', '#4a6c52'], ['#5d2420', '#722c25', '#481a18', '#85382c']];
+  function hexRGB(h) { var n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }
+  function drawTile(g, q, sx, lift) {
+    var c = q.c, hw = q.w / 2, hh = q.h / 2, v = q.v;
+    g.save(); g.translate(q.x, q.y - (lift || 0)); g.rotate(q.a); if (sx != null) g.scale(1, Math.max(.06, sx));
+    g.beginPath(); g.moveTo(-hw + v[0], -hh + v[1]); g.lineTo(hw + v[2], -hh + v[3]); g.lineTo(hw + v[4], hh + v[5]); g.lineTo(-hw + v[6], hh + v[7]); g.closePath();
+    g.fillStyle = 'rgb(' + (c[0] * q.t | 0) + ',' + (c[1] * q.t | 0) + ',' + (c[2] * q.t | 0) + ')'; g.fill();
+    // each cube sits a little askew: one edge catches the light, the other lies in shadow
+    g.lineWidth = .9; g.strokeStyle = 'rgba(255,244,214,' + q.hi + ')'; g.beginPath(); g.moveTo(-hw + v[6], hh + v[7]); g.lineTo(-hw + v[0], -hh + v[1]); g.lineTo(hw + v[2], -hh + v[3]); g.stroke();
+    g.strokeStyle = 'rgba(20,10,0,.38)'; g.beginPath(); g.moveTo(hw + v[2], -hh + v[3]); g.lineTo(hw + v[4], hh + v[5]); g.lineTo(-hw + v[6], hh + v[7]); g.stroke();
+    g.restore();
+  }
+  function tile(x, y, a, w, h, rgb, worn) {
+    var v = []; for (var i = 0; i < 8; i++) v.push((rnd() - .5) * Math.min(w, h) * .24);
+    var tt = worn ? .86 + rnd() * .28 : .93 + rnd() * .2, hi = .12 + rnd() * .38;
+    if (worn && rnd() < .018) { tt *= .55; hi = .05; }
+    return { x: x, y: y, a: a, w: w, h: h, c: rgb, t: tt, hi: hi.toFixed(2), v: v };
+  }
+  // where the picture stands on the wall: whole, never cut, within a border
+  function frameOf(img) {
+    var iw = img.naturalWidth, ih = img.naturalHeight, k = Math.min((MW - 56) / iw, (MH - 40) / ih);
+    var w = Math.round(iw * k), h = Math.round(ih * k); return { x: Math.round((MW - w) / 2), y: Math.round((MH - h) / 2), w: w, h: h };
+  }
+  function surround(tiles, F, pal) {
+    var col = GROUND[pal].map(hexRGB), jewel = [[132, 28, 24], [28, 62, 112], [190, 154, 72], [38, 98, 74], [222, 210, 182]];
+    // the ground is laid in arches that spring from the head of the picture
+    var cx = MW / 2, cy = F.y + F.h * .34, step = 8.4;
+    for (var r = 10; r < 620; r += step) {
+      var n = Math.max(8, Math.floor(2 * Math.PI * r / 8.2));
+      for (var i = 0; i < n; i++) {
+        var a = (i + (rnd() - .5) * .14) / n * 2 * Math.PI, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+        if (x < -4 || y < -4 || x > MW + 4 || y > MH + 4) continue;
+        if (x > F.x - 15 && x < F.x + F.w + 15 && y > F.y - 15 && y < F.y + F.h + 15) continue;
+        var band = Math.floor(r / step) % 9 === 0 ? 2 : Math.floor(rnd() * 4);
+        tiles.push(tile(x, y, a + Math.PI / 2, 7.3, 7.4, col[band], true));
+      }
+    }
+    // two rows of coloured stones about the picture
+    [[3.4, 6.4, 0], [10.8, 7.2, 1]].forEach(function (row) {
+      var o = row[0], s = row[1];
+      function side(x0, y0, dx, dy, len, a) { var n = Math.round(len / (s + 1)); for (var i = 0; i < n; i++) { var u = (i + .5) / n * len, c = row[2] ? jewel[(Math.floor(i / 2) % 2) ? 4 : (Math.floor(i / 4) % 4)] : jewel[2]; tiles.push(tile(x0 + dx * u, y0 + dy * u, a, len / n - .9, s - .6, c, false)); } }
+      side(F.x - o - 3, F.y - o, 1, 0, F.w + 2 * o + 6, 0); side(F.x - o - 3, F.y + F.h + o, 1, 0, F.w + 2 * o + 6, 0);
+      side(F.x - o, F.y - o + 3.5, 0, 1, F.h + 2 * o - 7, Math.PI / 2); side(F.x + F.w + o, F.y - o + 3.5, 0, 1, F.h + 2 * o - 7, Math.PI / 2);
+    });
+  }
+  function box(a, w, h, r) {
+    var out = new Float32Array(w * h), tmp = new Float32Array(w * h), x, y, s, n = 2 * r + 1;
+    for (y = 0; y < h; y++) { s = 0; for (x = -r; x <= r; x++) s += a[y * w + Math.max(0, Math.min(w - 1, x))]; for (x = 0; x < w; x++) { tmp[y * w + x] = s / n; s += a[y * w + Math.min(w - 1, x + r + 1)] - a[y * w + Math.max(0, x - r)]; } }
+    for (x = 0; x < w; x++) { s = 0; for (y = -r; y <= r; y++) s += tmp[Math.max(0, Math.min(h - 1, y)) * w + x]; for (y = 0; y < h; y++) { out[y * w + x] = s / n; s += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x]; } }
+    return out;
+  }
+  // rows of cubes running along the forms: small where much is happening, larger over plain ground
+  function tessellate(img, F, tiles, lines) {
+    var w = F.w, h = F.h, c = canvas(w, h), g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, w, h);
+    var px = g.getImageData(0, 0, w, h).data, n = w * h, lum = new Float32Array(n), i, x, y;
+    for (i = 0; i < n; i++) lum[i] = .3 * px[i * 4] + .59 * px[i * 4 + 1] + .11 * px[i * 4 + 2];
+    var soft = box(lum, w, h, 1), jxx = new Float32Array(n), jyy = new Float32Array(n), jxy = new Float32Array(n), mag = new Float32Array(n);
+    for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) {
+      i = y * w + x; var gx = soft[i + 1] - soft[i - 1], gy = soft[i + w] - soft[i - w];
+      jxx[i] = gx * gx; jyy[i] = gy * gy; jxy[i] = gx * gy; mag[i] = Math.sqrt(gx * gx + gy * gy);
+    }
+    jxx = box(jxx, w, h, 7); jyy = box(jyy, w, h, 7); jxy = box(jxy, w, h, 7);
+    var detail = box(mag, w, h, 12), occ = new Uint8Array(n);
+    function at(x, y) { return Math.max(0, Math.min(h - 1, y | 0)) * w + Math.max(0, Math.min(w - 1, x | 0)); }
+    function dir(x, y) { var k = at(x, y); return .5 * Math.atan2(2 * jxy[k], jxx[k] - jyy[k]) + Math.PI / 2; }
+    function size(x, y) { return 6.4 - 3.5 * clamp((detail[at(x, y)] - 4) / 15); }
+    function free(x, y, a, tw, th) {
+      var ca = Math.cos(a), sa = Math.sin(a), u, v;
+      for (u = -.4; u <= .41; u += .4) for (v = -.4; v <= .41; v += .4) {
+        var qx = x + ca * u * tw - sa * v * th, qy = y + sa * u * tw + ca * v * th;
+        if (qx < 0 || qy < 0 || qx >= w || qy >= h || occ[(qy | 0) * w + (qx | 0)]) return false;
+      }
+      return true;
+    }
+    function lay(x, y, a, tw, th) {
+      var ca = Math.cos(a), sa = Math.sin(a), r = Math.ceil(Math.max(tw, th) * .72), qx, qy, R = 0, G = 0, B = 0, m = 0;
+      for (qy = Math.max(0, (y - r) | 0); qy <= Math.min(h - 1, y + r); qy++) for (qx = Math.max(0, (x - r) | 0); qx <= Math.min(w - 1, x + r); qx++) {
+        var dx = qx + .5 - x, dy = qy + .5 - y, u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
+        if (Math.abs(u) <= tw / 2 + .35 && Math.abs(v) <= th / 2 + .35) { var k = qy * w + qx; occ[k] = 1; R += px[k * 4]; G += px[k * 4 + 1]; B += px[k * 4 + 2]; m++; }
+      }
+      if (!m) return;
+      var rgb = [R / m, G / m, B / m], grey = (rgb[0] + rgb[1] + rgb[2]) / 3;
+      tiles.push(tile(F.x + x, F.y + y, a, tw - .25, th - .25, rgb.map(function (c) { return Math.max(0, Math.min(255, (grey + (c - grey) * 1.22) * 1.07 + 4)); }), false));
+    }
+    var seeds = [];
+    for (y = 4; y < h - 4; y += 5) for (x = 4; x < w - 4; x += 5) { var best = 0, bk = 0; for (var v = 0; v < 5; v += 1) for (var u = 0; u < 5; u += 1) { var k = at(x + u - 2, y + v - 2); if (mag[k] > best) { best = mag[k]; bk = k; } } if (best > 22) seeds.push([bk % w, bk / w | 0, best]); }
+    seeds.sort(function (a, b) { return b[2] - a[2]; });
+    seeds.forEach(function (s) { if (lines.length < 2600) lines.push([F.x + s[0], F.y + s[1], dir(s[0], s[1]), s[2]]); });
+    var queue = seeds, qi = 0;
+    function trace(sx, sy) {
+      var s = size(sx, sy), a = dir(sx, sy);
+      if (!free(sx, sy, a, s, s)) return;
+      lay(sx, sy, a, s, s);
+      queue.push([sx - Math.sin(a) * (s + .5), sy + Math.cos(a) * (s + .5)], [sx + Math.sin(a) * (s + .5), sy - Math.cos(a) * (s + .5)]);
+      [1, -1].forEach(function (sense) {
+        var x = sx, y = sy, pa = a, ps = s;
+        for (var j = 0; j < 90; j++) {
+          var ns = size(x, y), step = (ps + ns) / 2 + .15, nx = x + Math.cos(pa) * step * sense, ny = y + Math.sin(pa) * step * sense, na = dir(nx, ny);
+          while (na - pa > Math.PI / 2) na -= Math.PI; while (pa - na > Math.PI / 2) na += Math.PI;
+          if (Math.abs(na - pa) > .75) na = pa;
+          if (!free(nx, ny, na, ns * .9, ns * .9)) break;
+          lay(nx, ny, na, ns, ns);
+          if (j % 2 === 0) queue.push([nx - Math.sin(na) * (ns + .5), ny + Math.cos(na) * (ns + .5)], [nx + Math.sin(na) * (ns + .5), ny - Math.cos(na) * (ns + .5)]);
+          x = nx; y = ny; pa = na; ps = ns;
+        }
+      });
+    }
+    while (qi < queue.length && qi < 60000) { var q = queue[qi++]; trace(q[0], q[1]); }
+    // the gaps are filled with cut pieces
+    [[1, 3, .92], [.66, 2, .9], [.45, 1.5, .85]].forEach(function (f) {
+      for (var y = 1; y < h; y += f[1]) for (var x = 1; x < w; x += f[1]) { if (occ[at(x, y)]) continue; var s = Math.max(2.4, size(x, y) * f[0]), a = dir(x, y); if (free(x, y, a, s * f[2], s * f[2])) lay(x, y, a, s, s); }
+    });
+  }
+  function grout(g) {
+    g.fillStyle = '#4e463b'; g.fillRect(0, 0, MW, MH);
+    var s = seed; seed = 5;
+    for (var i = 0; i < 2600; i++) { g.fillStyle = rnd() < .5 ? 'rgba(255,240,210,.09)' : 'rgba(0,0,0,.2)'; g.fillRect(rnd() * MW, rnd() * MH, 1 + rnd() * 2, 1 + rnd() * 2); }
+    seed = s;
+  }
+  function light(g) {
+    var gr = g.createRadialGradient(MW * .42, MH * .16, 20, MW * .5, MH * .5, MW * .72);
+    gr.addColorStop(0, 'rgba(255,238,200,.10)'); gr.addColorStop(.55, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(12,6,0,.28)');
+    g.fillStyle = gr; g.fillRect(0, 0, MW, MH);
+  }
+  function load(i, done) {
+    var L = laid[i];
+    if (L) { if (L.ready) done(L); else L.wait.push(done); return; }
+    L = laid[i] = { wait: [done] };
+    var img = new Image(), tries = 0; img.crossOrigin = 'anonymous';
+    function finish(plain) {
+      var c = canvas(MW * K, MH * K), g = c.getContext('2d'); g.setTransform(K, 0, 0, K, 0, 0);
+      var F = img.naturalWidth ? frameOf(img) : { x: 180, y: 20, w: 380, h: 460 };
+      seed = 101 + i * 37; var tiles = [], lines = [];
+      surround(tiles, F, M[i].ground);
+      var ok = false;
+      if (!plain && img.naturalWidth) { try { tessellate(img, F, tiles, lines); ok = true; } catch (x) {} }
+      grout(g);
+      // under the picture the mortar takes the colour of what was drawn on it, as the old setting beds did
+      if (img.naturalWidth) { g.drawImage(img, F.x, F.y, F.w, F.h); g.fillStyle = 'rgba(46,34,20,.34)'; g.fillRect(F.x, F.y, F.w, F.h); }
+      tiles.forEach(function (q) { drawTile(g, q); });
+      if (!ok && img.naturalWidth) g.drawImage(img, F.x, F.y, F.w, F.h);
+      light(g);
+      L.c = c; L.tiles = tiles; L.F = F; L.lines = lines; L.img = img.naturalWidth ? img : null; L.ready = true;
+      var w = L.wait; L.wait = []; w.forEach(function (f) { f(L); });
+    }
+    img.onload = function () { finish(false); };
+    img.onerror = function () { if (++tries === 1) { setTimeout(function () { img.src = M[i].src + '?again'; }, 900); return; } if (tries === 2) { img.removeAttribute('crossorigin'); img.src = M[i].src; return; } finish(true); };
+    img.src = M[i].src;
+  }
+  // the wall re-lays itself: a wave runs out from the foot, and each cube turns over into its new colour
+  function relay(i, still) {
+    if (i === cur) return; cur = i;
+    var cv = $('mosaic');
+    cv.setAttribute('aria-label', M[i].alt);
+    cap.innerHTML = e(M[i].credit) + ' <a class="external-link" href="' + e(M[i].page) + '" target="_blank" rel="noopener">Source</a>';
+    load(i, function (L) {
+      if (cur !== i) return;
+      var g = cv.getContext('2d'), my = ++wave;
+      if (shownI < 0 || still || calm) { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(L.c, 0, 0); shownI = i; return; }
+      var old = laid[shownI], od = old.c.getContext('2d').getImageData !== undefined ? old.c : null, px = null;
+      try { px = old.c.getContext('2d').getImageData(0, 0, old.c.width, old.c.height).data; } catch (x) {}
+      shownI = i;
+      var list = L.tiles.map(function (q) {
+        var k = (Math.max(0, Math.min(old.c.height - 1, q.y * K | 0)) * old.c.width + Math.max(0, Math.min(old.c.width - 1, q.x * K | 0))) * 4;
+        return { q: q, was: px ? [px[k], px[k + 1], px[k + 2]] : q.c, at: Math.hypot(q.x - MW / 2, (q.y - MH - 60) * 1.15) * 1.7 - 90 + rnd() * 60, done: false };
+      }).sort(function (a, b) { return a.at - b.at; });
+      var t0 = performance.now(), first = 0, FL = 330;
+      (function step() {
+        if (wave !== my) return;
+        var now = performance.now() - t0, busy = false;
+        g.setTransform(K, 0, 0, K, 0, 0);
+        for (var j = first; j < list.length; j++) {
+          var it = list[j], u = (now - it.at) / FL;
+          if (u <= 0) { busy = true; break; }
+          if (it.done) { if (j === first) first++; continue; }
+          var q = it.q, s = Math.max(q.w, q.h) + 1.6;
+          g.save(); g.translate(q.x, q.y); g.rotate(q.a); g.fillStyle = '#453d33'; g.fillRect(-s / 2, -s / 2, s, s); g.restore();
+          if (u >= 1) { drawTile(g, q); it.done = true; if (j === first) first++; continue; }
+          busy = true;
+          var lift = Math.sin(Math.PI * u) * 5;
+          drawTile(g, u < .5 ? { x: q.x, y: q.y, a: q.a, w: q.w, h: q.h, c: it.was, t: 1 - u * .5, hi: q.hi, v: q.v } : q, Math.abs(Math.cos(Math.PI * u)), lift);
+        }
+        if (busy) requestAnimationFrame(step); else { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(L.c, 0, 0); }
+      })();
+    });
+  }
+
+  // ================= the organ: what is seen =================
+  var sounding = {}, pipes = [], keysDown = {};
+  function paintPipes(side, time) {
+    var cv = $(side ? 'pr' : 'pl'), g = cv.getContext('2d'), W = 130, H = 500, i;
+    g.setTransform(K, 0, 0, K, 0, 0); g.clearRect(0, 0, W, H);
+    // dark oak case
+    var wood = g.createLinearGradient(0, 0, W, 0); wood.addColorStop(0, '#2a170b'); wood.addColorStop(.5, '#3d2312'); wood.addColorStop(1, '#23130a');
+    g.fillStyle = wood; g.fillRect(0, 0, W, H);
+    var s = seed; seed = 41 + side;
+    for (i = 0; i < 70; i++) { g.strokeStyle = rnd() < .5 ? 'rgba(0,0,0,.25)' : 'rgba(190,130,80,.09)'; g.lineWidth = .6 + rnd() * 1.6; var gx = rnd() * W; g.beginPath(); g.moveTo(gx, 0); g.bezierCurveTo(gx + 5 * rnd(), H * .3, gx - 5 * rnd(), H * .6, gx + 4 * rnd() - 2, H); g.stroke(); }
+    seed = s;
+    var hs = [236, 292, 340, 392, 340, 292, 236]; if (side) hs = hs.slice().reverse();
+    for (i = 0; i < 7; i++) {
+      var w = 14, x = 9 + i * 16.2, len = hs[i], base = 448, mouth = base - 58, id = side * 7 + i;
+      var on = sounding[id % 14] > time, dx = on ? Math.sin(time / 14 + i) * .7 : 0;
+      x += dx;
+      var m = g.createLinearGradient(x, 0, x + w, 0);
+      m.addColorStop(0, '#34373a'); m.addColorStop(.22, '#8e9296'); m.addColorStop(.34, '#d3d5d2'); m.addColorStop(.5, '#9a9c9b'); m.addColorStop(.8, '#55585b'); m.addColorStop(1, '#2b2d30');
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x + 4, mouth - len + 6, w, len + 40);
+      g.fillStyle = m; g.fillRect(x, mouth - len, w, len);                                      // the speaking length
+      g.beginPath(); g.moveTo(x, mouth + 4); g.lineTo(x + w, mouth + 4); g.lineTo(x + w / 2 + 2.5, base); g.lineTo(x + w / 2 - 2.5, base); g.closePath(); g.fill();  // the foot
+      g.fillStyle = '#17120d'; g.beginPath(); g.moveTo(x + 2, mouth - 1); g.lineTo(x + w - 2, mouth - 1); g.lineTo(x + w - 3, mouth + 4); g.lineTo(x + 3, mouth + 4); g.fill();  // the mouth
+      g.fillStyle = m; g.beginPath(); g.moveTo(x + 2, mouth + 5); g.quadraticCurveTo(x + w / 2, mouth + 16, x + w - 2, mouth + 5); g.lineTo(x + w - 2, mouth + 4); g.lineTo(x + 2, mouth + 4); g.fill();
+      g.strokeStyle = 'rgba(25,20,15,.7)'; g.lineWidth = .7; g.strokeRect(x + .3, mouth - len, w - .6, len);
+      g.fillStyle = '#1b1612'; g.beginPath(); g.ellipse(x + w / 2, mouth - len, w / 2, 2.4, 0, 0, 7); g.fill();
+    }
+    // the moulded rail the feet stand in, and the crest
+    function mould(y, h) { var m = g.createLinearGradient(0, y, 0, y + h); m.addColorStop(0, '#73482a'); m.addColorStop(.25, '#4a2b16'); m.addColorStop(.6, '#2b170b'); m.addColorStop(.75, '#55331b'); m.addColorStop(1, '#1b0e06'); g.fillStyle = m; g.fillRect(0, y, W, h); }
+    mould(440, 22); mould(0, 18);
+    for (i = 0; i < 2; i++) { var px = 10 + i * 60; g.fillStyle = '#1d0f07'; g.fillRect(px, 468, 50, 26); g.strokeStyle = '#6b4327'; g.lineWidth = 1; g.strokeRect(px + 3.5, 471.5, 43, 19); }
+    g.strokeStyle = '#1b0e06'; g.lineWidth = 5; for (i = 0; i < 6; i++) { g.beginPath(); g.arc(11 + i * 22, 18, 11, 0, Math.PI); g.stroke(); }
+  }
+  function isBlack(n) { return [1, 3, 6, 8, 10].indexOf(n % 12) >= 0; }
+  function paintKeys() {
+    var cv = $('keys'), g = cv.getContext('2d'), W = 620, H = 112;
+    g.setTransform(K, 0, 0, K, 0, 0); g.clearRect(0, 0, W, H);
+    [[0, 60, 36], [58, 36, 36]].forEach(function (man) {
+      var y = man[0], lo = man[1], count = man[2], whites = [], n;
+      for (n = lo; n < lo + count; n++) if (!isBlack(n)) whites.push(n);
+      var ww = (W - 40) / whites.length;
+      g.fillStyle = '#1a0d06'; g.fillRect(0, y, W, 54);
+      var end = g.createLinearGradient(0, y, 0, y + 54); end.addColorStop(0, '#5a361e'); end.addColorStop(1, '#2a160a'); g.fillStyle = end; g.fillRect(0, y, 19, 54); g.fillRect(W - 19, y, 19, 54);
+      whites.forEach(function (n, i) {
+        var down = keysDown[n], x = 20 + i * ww, m = g.createLinearGradient(0, y + 2, 0, y + 52);
+        m.addColorStop(0, '#b7a988'); m.addColorStop(.2, down ? '#d6c49a' : '#efe6cc'); m.addColorStop(1, down ? '#c9b487' : '#f7f0da');
+        g.fillStyle = m; g.fillRect(x + .5, y + 2 + (down ? 2 : 0), ww - 1.2, 48);
+        g.fillStyle = 'rgba(60,40,15,' + (down ? .2 : .45) + ')'; g.fillRect(x + .5, y + 50 + (down ? 2 : 0), ww - 1.2, down ? 1 : 3);
+      });
+      whites.forEach(function (n, i) {
+        if (!isBlack(n + 1) || n + 1 >= lo + count) return;
+        var down = keysDown[n + 1], x = 20 + (i + 1) * ww - ww * .3;
+        g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x + 2, y + 2, ww * .6, 31);
+        g.fillStyle = down ? '#3a2415' : '#15100c'; g.fillRect(x, y + 1 + (down ? 2 : 0), ww * .6, 29);
+        g.fillStyle = 'rgba(255,240,210,.18)'; g.fillRect(x + 1.5, y + 2 + (down ? 2 : 0), ww * .6 - 3, 22);
+      });
+    });
+  }
+
+  // ================= the organ: what is heard =================
+  var ctx = null, bus = null, run = 0, playingI = -1, anim = 0;
+  var NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  function midi(s) { var m = /^([A-G])(#|b)?(\d)$/.exec(s); return 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); }
+  // "G4 G4:2 F#4" : note, and after the colon its length in beats
+  function line(str) { var at = 0, out = []; str.trim().split(/\s+/).forEach(function (w) { var p = w.split(':'), len = +(p[1] || 1); if (p[0] !== 'r') out.push({ n: midi(p[0]), at: at, len: len }); at += len; }); return out; }
+  function audio() {
+    var A = window.AudioContext || window.webkitAudioContext;
+    if (!A || !KPiece.sound || !KPiece.sound.on) return null;
+    if (!ctx) {
+      ctx = new A();
+      var len = ctx.sampleRate * 2.6, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (var c = 0; c < 2; c++) { var b = ir.getChannelData(c); for (var i = 0; i < len; i++) b[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      ctx.ir = ir;
+      var h = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), hb = h.getChannelData(0); for (i = 0; i < hb.length; i++) hb[i] = Math.random() * 2 - 1; ctx.hiss = h;
+      var wave = function (amps) { var re = new Float32Array(amps.length + 1), im = new Float32Array(amps.length + 1); amps.forEach(function (a, i) { im[i + 1] = a; }); return ctx.createPeriodicWave(re, im); };
+      ctx.w8 = wave([1, .5, .26, .14, .09, .05, .03, .02]); ctx.w4 = wave([1, .34, .14, .06]); ctx.wm = wave([1, .2, .05]);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function hush() {
+    run++; playingI = -1; cancelAnimationFrame(anim); sounding = {}; keysDown = {};
+    var b = bus; bus = null;
+    if (b) { var n = ctx.currentTime; b.g.gain.cancelScheduledValues(n); b.g.gain.setTargetAtTime(0, n, .03); setTimeout(function () { b.g.disconnect(); b.lfo.stop(); }, 260); }
+    paintPipes(0, 0); paintPipes(1, 0); paintKeys();
+    var tn = $('tune'); if (tn) tn.textContent = '';
+  }
+  function openBus(level) {
+    var g = ctx.createGain(), wind = ctx.createGain(), dry = ctx.createGain(), wet = ctx.createGain(), rv = ctx.createConvolver(), lfo = ctx.createOscillator(), depth = ctx.createGain(), comp = ctx.createDynamicsCompressor();
+    g.gain.value = level; rv.buffer = ctx.ir; dry.gain.value = .75; wet.gain.value = .34;
+    lfo.frequency.value = 4.6; depth.gain.value = .035; lfo.connect(depth); depth.connect(wind.gain); lfo.start();
+    wind.connect(dry); wind.connect(rv); rv.connect(wet); dry.connect(g); wet.connect(g); g.connect(comp); comp.connect(ctx.destination);
+    return { g: g, in: wind, lfo: lfo };
+  }
+  function pipeVoice(b, n, at, len, gain, full) {
+    var f = 440 * Math.pow(2, (n - 69) / 12), ranks = [[1, 'w8', 1, 0], [2, 'w4', .42, 3.5], [3, 'wm', .16, -3], [4, 'wm', .09, 5], [6, 'wm', .05, -6]];
+    if (full) ranks.push([.5, 'w8', .7, -2], [8, 'wm', .04, 7]);
+    var env = ctx.createGain(); env.gain.setValueAtTime(0, at); env.gain.linearRampToValueAtTime(gain, at + .05); env.gain.setValueAtTime(gain, at + Math.max(.06, len - .05)); env.gain.linearRampToValueAtTime(0, at + len + .16); env.connect(b.in);
+    ranks.forEach(function (r) {
+      if (f * r[0] > 9000) return;
+      var o = ctx.createOscillator(), a = ctx.createGain(); o.setPeriodicWave(ctx[r[1]]); o.frequency.value = f * r[0]; o.detune.value = r[3]; a.gain.value = r[2];
+      o.connect(a); a.connect(env); o.start(at); o.stop(at + len + .2);
+    });
+    var s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ch = ctx.createGain();   // the chiff as the pipe takes wind
+    s.buffer = ctx.hiss; bp.type = 'bandpass'; bp.frequency.value = Math.min(8000, f * 4); bp.Q.value = 3;
+    ch.gain.setValueAtTime(.0001, at); ch.gain.exponentialRampToValueAtTime(gain * .5, at + .012); ch.gain.exponentialRampToValueAtTime(.0001, at + .08);
+    s.connect(bp); bp.connect(ch); ch.connect(b.in); s.start(at, Math.random() * .8); s.stop(at + .1);
+  }
+  // voices: [{notes, beat, gain}] ; the keys and pipes move with what is scheduled
+  function perform(voices, beat, level, full, lead) {
+    var now = performance.now() + (lead || .06) * 1000, events = [], end = 0;
+    var A = audio(), t0 = 0;
+    if (A) { bus = openBus(level); t0 = A.currentTime + (lead || .06); }
+    voices.forEach(function (v) {
+      v.notes.forEach(function (o) {
+        var at = o.at * beat, len = o.len * beat * (v.hold || .94);
+        if (A) pipeVoice(bus, o.n, t0 + at, len, v.gain, full);
+        events.push({ n: o.n, on: at * 1000, off: (at + len) * 1000 }); end = Math.max(end, at + len);
+      });
+    });
+    var my = run, last = '';
+    (function tick() {
+      if (run !== my) return;
+      if (!root.isConnected) { hush(); return; }
+      var x = performance.now() - now, key = '';
+      keysDown = {};
+      events.forEach(function (ev) { if (x >= ev.on && x < ev.off) { var n = ev.n; while (n < 36) n += 12; while (n > 95) n -= 12; keysDown[n] = 1; key += n + ','; sounding[ev.n % 14] = x + 60; if (full) sounding[(ev.n + 7) % 14] = x + 60; } });
+      if (key !== last) { paintKeys(); last = key; }
+      paintPipes(0, x); paintPipes(1, x);
+      if (x < end * 1000 + 300) anim = requestAnimationFrame(tick); else { playingI = -1; sounding = {}; keysDown = {}; paintKeys(); paintPipes(0, 0); paintPipes(1, 0); }
+    })();
+    return end;
+  }
+  function phrase(i) {
+    var m = d.tunes[i], v = [{ notes: line(m.tune), gain: .11 }];
+    if (m.bass) v.push({ notes: line(m.bass), gain: .085, hold: .99 });
+    playingI = i; perform(v, m.beat, .42, false, .34);
+    $('tune').textContent = m.name;
+  }
+
+  // ================= pulling a stop =================
+  var knobs = [];
+  function mark(i) { knobs.forEach(function (k, j) { var on = j === i; k.classList.toggle(P + '-out', on); k.setAttribute('aria-pressed', on); }); }
+  function follow(i) { if (!cap) return; mark(i); if (i !== cur) { if (playingI >= 0 && playingI !== i) hush(); relay(i); } }
+  function pull(i) {
+    var again = playingI === i;
+    hush();
+    if (again) return;
+    if (KPiece.sound) KPiece.sound.stop();
+    hit({ f: 150, to: 82, gain: .2, decay: .09 }); hit({ noise: 1, f: 950, q: 2, gain: .13, decay: .03 });
+    hit({ noise: 1, type: 'lowpass', f: 420, gain: .09, attack: .22, decay: .45, at: .05 });
+    mark(i); phrase(i); relay(i); api.turn(i);
+  }
+
+  // ================= the stained glass =================
+  var JEWEL = { wall: ['#1f4f9c', '#8c1f1c', '#c98a1e', '#1f7a4c', '#5b2a7a', '#d9b24a', '#2a78a8'], book: ['#f3d998', '#efe2b6', '#e7c98a', '#d9e2cf', '#f0d4a8'], oak: ['#6b2a14', '#8a3a16', '#4d2a5e', '#7a1c22', '#a2631a'], pipe: ['#9fc3d6', '#c3d9d2', '#88a9c4', '#b7c8e0'], key: ['#f1e7c4', '#dfe9df', '#f4dfa8'], knob: ['#f6ecd0', '#e8d6a0'] };
+  var window_ = null, G = null;   // what was made ready, and the run in progress
+  function texture(w, h) {   // glass itself: streaks, seeds, bubbles, uneven thickness
+    var c = canvas(w, h), g = c.getContext('2d'), i, x, y;
+    g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    for (i = 0; i < 260; i++) { x = rnd() * w; y = rnd() * h; var r = 20 + rnd() * 60, gr = g.createRadialGradient(x, y, 0, x, y, r), l = rnd() < .5 ? '255,255,255' : '0,0,0'; gr.addColorStop(0, 'rgba(' + l + ',.2)'); gr.addColorStop(1, 'rgba(' + l + ',0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    for (i = 0; i < 700; i++) { x = rnd() * w; y = rnd() * h; var a = 1.25 + Math.sin(x / 130) * .5 + Math.sin(y / 170) * .4, len = 14 + rnd() * 70; g.strokeStyle = rnd() < .5 ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.13)'; g.lineWidth = .5 + rnd() * 2.2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * len / 2 + 6 * (rnd() - .5), y + Math.sin(a) * len / 2, x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke(); }
+    for (i = 0; i < 1500; i++) { x = rnd() * w; y = rnd() * h; var s = rnd() < .06 ? 1.6 + rnd() * 2.4 : .5 + rnd() * .8; g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(x - s * .3, y - s * .35, s * .55, 0, 7); g.fill(); }
+    return c;
+  }
+  function clip(poly, a, b, c) {   // the part of a polygon where a x + b y <= c
+    var out = [];
+    for (var i = 0; i < poly.length; i++) {
+      var p = poly[i], q = poly[(i + 1) % poly.length], u = a * p[0] + b * p[1] - c, v = a * q[0] + b * q[1] - c;
+      if (u <= 0) out.push(p);
+      if ((u < 0 && v > 0) || (u > 0 && v < 0)) { var k = u / (u - v); out.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]); }
+    }
+    return out;
+  }
+  function cells(rect, size) {   // a rectangle leaded into irregular panes
+    var x0 = rect[0], y0 = rect[1], w = rect[2], h = rect[3], nx = Math.max(1, Math.round(w / size)), ny = Math.max(1, Math.round(h / size)), pts = [], i, j;
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) pts.push([x0 + (i + .12 + rnd() * .76) * w / nx, y0 + (j + .12 + rnd() * .76) * h / ny]);
+    return pts.map(function (p, n) {
+      var poly = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], ci = n % nx, cj = n / nx | 0;
+      for (var dj = -2; dj <= 2; dj++) for (var di = -2; di <= 2; di++) {
+        if ((!di && !dj) || ci + di < 0 || ci + di >= nx || cj + dj < 0 || cj + dj >= ny) continue;
+        var q = pts[(cj + dj) * nx + ci + di], a = q[0] - p[0], b = q[1] - p[1];
+        poly = clip(poly, a, b, (a * (p[0] + q[0]) + b * (p[1] + q[1])) / 2);
+      }
+      return poly;
+    }).filter(function (p) { return p.length > 2; });
+  }
+  function path(g, pts) { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); }
+  function centre(p) { var x = 0, y = 0; p.forEach(function (v) { x += v[0]; y += v[1]; }); return [x / p.length, y / p.length]; }
+  function R(el, base) { var r = el.getBoundingClientRect(); return [r.left - base.left, r.top - base.top, r.width, r.height]; }
+  // the loft as it now stands, drawn onto one sheet (it is only drawn from, never read back)
+  function snapshot(W, H) {
+    var c = canvas(W, H), g = c.getContext('2d'), base = root.getBoundingClientRect();
+    var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2b211a'); bg.addColorStop(1, '#1a120c'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    function solid(sel, col, round) { root.querySelectorAll(sel).forEach(function (el) { var r = R(el, base); if (!r[2]) return; g.fillStyle = col; g.beginPath(); if (round) g.ellipse(r[0] + r[2] / 2, r[1] + r[3] / 2, r[2] / 2, r[3] / 2, 0, 0, 7); else g.rect(r[0], r[1], r[2], r[3]); g.fill(); }); }
+    solid('.' + P + '-book', '#3a2012'); solid('.' + P + '-console', '#321c0e'); solid('.' + P + '-pg', '#e8dab6');
+    solid('.' + P + '-knob', '#efe6cc'); solid('.' + P + '-ebony', '#14100d');
+    root.querySelectorAll('.' + P + '-mosaic, .' + P + '-pipes, .' + P + '-keys').forEach(function (cv) { var r = R(cv, base); if (r[2]) g.drawImage(cv, r[0], r[1], r[2], r[3]); });
+    root.querySelectorAll('.' + P + '-open-pages > .' + P + '-pg > .' + P + '-in figure').forEach(function (f) {
+      var img = f.querySelector('img'), a = R(f, base), b = R(img, base); if (!img.naturalWidth || !a[2]) return;
+      g.save(); g.beginPath(); g.rect(a[0], a[1], a[2], a[3]); g.clip(); g.drawImage(img, b[0], b[1], b[2], b[3]); g.restore();
+    });
+    root.querySelectorAll('.' + P + '-open-pages > .' + P + '-pg > .' + P + '-in, .' + P + '-knob, .' + P + '-ebony, .' + P + '-caption, .' + P + '-tune').forEach(function (box) {
+      var walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), node, range = document.createRange();
+      while ((node = walk.nextNode())) {
+        if (node.parentElement.classList.contains(P + '-sr')) continue;
+        var el = node.parentElement, cs = getComputedStyle(el), re = /\S+/g, m;
+        g.font = cs.fontStyle + ' ' + (cs.fontVariantCaps === 'small-caps' ? 'small-caps ' : '') + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+        g.fillStyle = cs.color; g.textBaseline = 'middle';
+        while ((m = re.exec(node.data))) {
+          range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+          var rc = range.getBoundingClientRect(); if (!rc.width) continue;
+          g.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+          var word = cs.textTransform === 'uppercase' ? m[0].toUpperCase() : m[0];
+          g.fillText(word, rc.left - base.left, rc.top - base.top + rc.height / 2, rc.width + 1);
+        }
+      }
+    });
+    return c;
+  }
+  function prepare() {
+    var W = root.clientWidth, H = root.clientHeight, key = W + ':' + H + ':' + cur + ':' + recto.textContent.length + ':' + (recto.textContent.slice(0, 40));
+    if (window_ && window_.key === key) return window_;
+    if (!W) return null;
+    var base = root.getBoundingClientRect(), L = laid[cur], S = snapshot(W, H), win = canvas(W, H), g = win.getContext('2d'), panes = [];
+    seed = 1234;
+    var tex = texture(W, H);
+    function add(polys, pal, extra) { polys.forEach(function (p) { var c = centre(p); panes.push({ p: p, c: c, col: pal[(rnd() * pal.length) | 0], x: extra }); }); }
+    var wallR = R($('mosaic'), base), F = L && L.F, k = wallR[2] / MW;
+    // the console and its setting first, then what stands upon them
+    add(cells([0, 0, W, H], 105), JEWEL.oak);
+    add(cells(wallR, 54), JEWEL.wall);
+    var fr = null;
+    if (F && L.img) {
+      fr = [wallR[0] + F.x * k, wallR[1] + F.y * k, F.w * k, F.h * k];
+      cells(fr, 82).forEach(function (p) { var c = centre(p), q = null, best = 1e9; L.tiles.forEach(function (o) { var dx = wallR[0] + o.x * k - c[0], dy = wallR[1] + o.y * k - c[1], s = dx * dx + dy * dy; if (s < best) { best = s; q = o.c; } });
+        var mx = Math.max(q[0], q[1], q[2]), mn = Math.min(q[0], q[1], q[2]), v = q.map(function (x) { return Math.max(0, Math.min(255, (x - (mx + mn) / 2) * 2.6 + (mx + mn) / 2 + 40)) | 0; });
+        panes.push({ p: p, c: c, col: 'rgb(' + v.join() + ')', x: 'picture' }); });
+    }
+    ['pl', 'pr'].forEach(function (s) { var r = R($(s), base); if (!r[2]) return; var kx = r[2] / 130, ky = r[3] / 500; add(cells([r[0], r[1], r[2], r[3]], 80), JEWEL.oak);
+      for (var i = 0; i < 7; i++) { var x = r[0] + (9 + i * 16.2) * kx, w = 14 * kx, hs = [236, 292, 340, 392, 340, 292, 236], len = hs[s === 'pl' ? i : 6 - i], y = r[1] + (390 - len) * ky, cut = y + (len * (.35 + rnd() * .3)) * ky;
+        add([[[x, y], [x + w, y], [x + w, cut + 4], [x, cut - 4]], [[x, cut - 4], [x + w, cut + 4], [x + w, r[1] + 394 * ky], [x + w / 2 + 3, r[1] + 448 * ky], [x + w / 2 - 3, r[1] + 448 * ky], [x, r[1] + 394 * ky]]], JEWEL.pipe, 'pipe'); } });
+    root.querySelectorAll('.' + P + '-open-pages > .' + P + '-pg').forEach(function (pg) { var r = R(pg, base); if (r[2]) add(cells(r, 128), JEWEL.book, 'book'); });
+    var kr = R($('keys'), base); add(cells(kr, 46), JEWEL.key, 'book');
+    root.querySelectorAll('.' + P + '-knob, .' + P + '-ebony').forEach(function (b) { var r = R(b, base), p = []; for (var i = 0; i < 14; i++) { var a = i / 14 * 2 * Math.PI; p.push([r[0] + r[2] / 2 + Math.cos(a) * r[2] * .52, r[1] + r[3] / 2 + Math.sin(a) * r[3] * .54]); }
+      add([p], b.classList.contains(P + '-ebony') ? ['#7a1412'] : JEWEL.knob, 'book'); });
+    // each pane: the drawing, coloured, lit from behind, and then the glass of it
+    panes.forEach(function (q) {
+      var pale = q.x === 'book' || q.x === 'pipe';
+      g.save(); path(g, q.p); g.clip();
+      g.drawImage(S, 0, 0);
+      if (q.x === 'picture') { g.filter = 'blur(.6px) saturate(1.9) brightness(1.3) contrast(1.12)'; g.drawImage(L.img, fr[0], fr[1], fr[2], fr[3]); g.filter = 'none'; }
+      var bx = q.c[0], by = q.c[1];
+      g.globalCompositeOperation = 'screen'; g.fillStyle = q.col; g.globalAlpha = pale ? .1 : q.x === 'picture' ? .1 : .46; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'multiply'; g.globalAlpha = q.x === 'picture' ? .42 : pale ? .72 : .66; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'overlay'; g.globalAlpha = q.x === 'picture' ? .6 : .85; g.drawImage(tex, rnd() * 40 - 20, rnd() * 40 - 20);
+      // daylight stands behind, brighter in the middle of each pane
+      g.globalCompositeOperation = 'screen'; g.globalAlpha = 1;
+      var gr = g.createRadialGradient(bx - 8, by - 14, 2, bx, by, 70); gr.addColorStop(0, 'rgba(255,240,205,' + (.16 + rnd() * .2).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,240,205,0)'); g.fillStyle = gr; g.fillRect(bx - 80, by - 80, 160, 160);
+      g.restore();
+    });
+    // painted line, on the glass of the picture
+    if (fr) { g.save(); g.beginPath(); g.rect(fr[0], fr[1], fr[2], fr[3]); g.clip(); g.lineCap = 'round'; g.strokeStyle = '#1d0f08';
+      L.lines.forEach(function (s) { if (s[3] < 52) return; var x = wallR[0] + s[0] * k, y = wallR[1] + s[1] * k, ux = Math.cos(s[2]) * 3.4, uy = Math.sin(s[2]) * 3.4; g.globalAlpha = Math.min(.55, s[3] / 150); g.lineWidth = 1 + Math.min(1.2, s[3] / 90); g.beginPath(); g.moveTo(x - ux, y - uy); g.lineTo(x + ux, y + uy); g.stroke(); });
+      g.restore(); }
+    panes.forEach(function (q) { lead(g, q.p, q.x === 'picture' ? .7 : 1); });
+    window_ = { key: key, W: W, H: H, S: S, win: win, panes: panes };
+    return window_;
+  }
+  function lead(g, p, k) {
+    k = k || 1; g.lineJoin = 'round';
+    path(g, p); g.strokeStyle = '#23211e'; g.lineWidth = 4.6 * k; g.stroke();
+    path(g, p); g.strokeStyle = 'rgba(160,156,144,.55)'; g.lineWidth = 1.1; g.stroke();
+    p.forEach(function (v, i) { if (i % 2) return; g.fillStyle = '#4a4740'; g.beginPath(); g.ellipse(v[0], v[1], 3.6 * k, 3.1 * k, v[0] % 3, 0, 7); g.fill(); g.fillStyle = 'rgba(215,210,190,.5)'; g.beginPath(); g.arc(v[0] - 1, v[1] - 1.1, 1.2, 0, 7); g.fill(); });
+  }
+  // the panes cut into pieces about the point of the blow, each with its own thickness and its own fall
+  // Made a little at a time (step(ms)), so the organ and the glazing never stop for it; step() with no limit finishes the job.
+  function shards(w, P0) {
+    var out = [], bars = [], n = 0, own = 4321; function rnd() { return (own = own * 16807 % 2147483647) / 2147483647; }
+    function one(q) {
+      var near = Math.hypot(q.c[0] - P0[0], q.c[1] - P0[1]), list = [q.p], cuts = near < 170 ? 2 : 1;
+      for (var k = 0; k < cuts; k++) {
+        var next = [];
+        list.forEach(function (p) {
+          var c = centre(p), a = Math.atan2(c[1] - P0[1], c[0] - P0[0]) + (k % 2 ? Math.PI / 2 : 0) + (rnd() - .5) * .9, nx = -Math.sin(a), ny = Math.cos(a), o = nx * (c[0] + (rnd() - .5) * 14) + ny * (c[1] + (rnd() - .5) * 14);
+          [clip(p, nx, ny, o), clip(p, -nx, -ny, -o)].forEach(function (s) { if (s.length > 2) next.push(s); });
+        });
+        list = next;
+      }
+      list.forEach(function (p) {
+        var xs = p.map(function (v) { return v[0]; }), ys = p.map(function (v) { return v[1]; }), x0 = Math.floor(Math.min.apply(0, xs)) - 2, y0 = Math.floor(Math.min.apply(0, ys)) - 2, bw = Math.ceil(Math.max.apply(0, xs)) - x0 + 6, bh = Math.ceil(Math.max.apply(0, ys)) - y0 + 7;
+        if (bw < 9 || bh < 9 || x0 > w.W || y0 > w.H) return;
+        var c = centre(p), s = canvas(bw, bh), g = s.getContext('2d'), local = p.map(function (v) { return [v[0] - x0, v[1] - y0]; });
+        g.save(); g.translate(2.6, 3.4); path(g, local); g.fillStyle = '#2f4a40'; g.fill(); g.restore();        // the thickness of the glass
+        var sx0 = Math.max(0, x0), sy0 = Math.max(0, y0), sw = Math.min(bw, w.W - sx0), sh = Math.min(bh, w.H - sy0);
+        g.save(); path(g, local); g.clip(); if (sw > 0 && sh > 0) g.drawImage(w.win, sx0, sy0, sw, sh, sx0 - x0, sy0 - y0, sw, sh); g.restore();
+        path(g, local); g.strokeStyle = 'rgba(225,255,242,.6)'; g.lineWidth = .9; g.stroke();
+        var dx = c[0] - P0[0], dy = c[1] - P0[1], dist = Math.hypot(dx, dy) || 1, push = 520 * Math.exp(-dist / 300) + 40;
+        out.push({ s: s, ox: c[0] - x0, oy: c[1] - y0, x: c[0], y: c[1], p: local, at: dist / 2600 + (rnd() < .08 ? .35 + rnd() * .55 : rnd() * .05),
+          vx: dx / dist * push * (.5 + rnd()), vy: dy / dist * push * (.4 + rnd() * .8) - 90 - rnd() * 110, z: (rnd() - .35) * .9 * Math.exp(-dist / 500), spin: (rnd() - .5) * 5, flip: 2 + rnd() * 9, ph: rnd() * 6 });
+      });
+    }
+    var job = { list: out, bars: bars, done: false, step: function (ms) {
+      if (job.done) return job;
+      var t1 = performance.now();
+      while (n < w.panes.length) { one(w.panes[n++]); if (ms && performance.now() - t1 > ms) return job; }
+      // some of the lead comes away, twisting
+      w.panes.forEach(function (q) { if (rnd() > .28) return; var i = rnd() * q.p.length | 0, a = q.p[i], b = q.p[(i + 1) % q.p.length], x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 16) return; var dx = x - P0[0], dy = y - P0[1], dist = Math.hypot(dx, dy) || 1;
+      bars.push({ x: x, y: y, l: len / 2, a: Math.atan2(b[1] - a[1], b[0] - a[0]), at: dist / 1800 + rnd() * .25, vx: dx / dist * 90 * rnd(), vy: -40 * rnd(), spin: (rnd() - .5) * 4, bend: (rnd() - .5) * 46 }); });
+      job.done = true; return job;
+    } };
+    return job;
+  }
+  function cracks(w, P0) {
+    seed = 99; var rays = [];
+    for (var i = 0; i < 15; i++) { var a = i / 15 * 6.283 + rnd() * .3, x = P0[0], y = P0[1], pts = [[x, y]], reach = 130 + rnd() * 480, gone = 0; while (gone < reach) { var s = 12 + rnd() * 30; a += (rnd() - .5) * .55; x += Math.cos(a) * s; y += Math.sin(a) * s; gone += s; pts.push([x, y]); } rays.push(pts); }
+    for (i = 0; i < 9; i++) { var r = 30 + i * i * 4, ring = [], a0 = rnd() * 6; for (var j = 0; j < 5; j++) { var b = a0 + j * .22; ring.push([P0[0] + Math.cos(b) * r * (1 + (rnd() - .5) * .14), P0[1] + Math.sin(b) * r * (1 + (rnd() - .5) * .14)]); } rays.push(ring); }
+    return rays;
+  }
+
+  // ---- what glass sounds like ----
+  function breakSound() {
+    hit({ f: 130, to: 48, gain: .34, decay: .22 }); hit({ noise: 1, type: 'lowpass', f: 1100, gain: .3, decay: .14 }); hit({ noise: 1, type: 'highpass', f: 2600, gain: .34, decay: .5 });
+    hit({ noise: 1, type: 'highpass', f: 5200, gain: .14, decay: 1.1, at: .05 });
+    var s = seed; seed = 77;
+    for (var i = 0; i < 46; i++) hit({ type: i % 3 ? 'sine' : 'triangle', f: 1900 + rnd() * 6200, gain: .025 + rnd() * .06, decay: .03 + rnd() * .14, at: rnd() * rnd() * .34 });
+    for (i = 0; i < 42; i++) { var at = .42 + Math.pow(rnd(), 1.3) * 1.7, f = 2300 + rnd() * 5200, v = .045 * (1 - (at - .4) / 2.1); hit({ f: f, gain: v + .006, decay: .05 + rnd() * .1, at: at }); if (i % 3 === 0) { hit({ f: f * 1.51, gain: v * .6, decay: .08, at: at + .012 }); hit({ noise: 1, f: 6200, q: 6, gain: v, decay: .02, at: at }); } }
+    seed = s;
+  }
+  function crackSound() { [0, .07, .12, .2, .24, .31].forEach(function (at, i) { hit({ noise: 1, type: 'highpass', f: 3200 + i * 500, gain: .2 - i * .012, decay: .022, at: at }); hit({ f: 2400 + i * 610, gain: .03, decay: .05, at: at }); }); }
+  function fullOrgan() {
+    // the first line of the Dies irae over a low D, ending on the chord of the fifth, which is left hanging
+    var top = line('F4 E4 F4 D4 E4 C4 D4 D4 E4:3'), low = line('F3 E3 F3 D3 E3 C3 D3 D3 C#4:3'), ped = line('D2:8 A2:3'), mid = line('D3:8 G3:3');
+    return perform([{ notes: top, gain: .085 }, { notes: low, gain: .06 }, { notes: ped, gain: .1, hold: 1 }, { notes: mid, gain: .045, hold: 1 }], .3, .5, true, .03);
+  }
+
+  // ---- the run: stop, window, crack, fall, the page ----
+  var T_CRACK = 3.45, T_BREAK = 4.3, T_OPEN = 6.8;
+  function clearGlass() {
+    var r = G; if (!r) return; G = null;
+    cancelAnimationFrame(r.raf); r.timers.forEach(clearTimeout); document.removeEventListener('keydown', esc, true);
+    r.layer.remove(); root.classList.remove(P + '-broken', P + '-glazing'); hush(); if (KPiece.sound && !r.opened) KPiece.sound.stop();
+  }
+  function esc(ev) { if (ev.key === 'Escape' && G) { ev.preventDefault(); ev.stopPropagation(); clearGlass(); } else if (ev.key === 'Enter' && G) { ev.preventDefault(); ev.stopPropagation(); openPage(); } }
+  function openPage() {
+    var r = G; if (!r || r.opened) return; r.opened = true;
+    if (!root.isConnected || !root.offsetWidth) { clearGlass(); return; }
+    $('way').click();
+    r.timers.push(setTimeout(clearGlass, 600));
+  }
+  function stone(g, W, H, P0) {   // bare ashlar with the daylight on it
+    seed = 31; g.fillStyle = '#6f675a'; g.fillRect(0, 0, W, H);
+    for (var y = 0, row = 0; y < H; y += 74, row++) for (var x = -(row % 2) * 90; x < W;) { var w = 130 + rnd() * 110, l = 112 + rnd() * 46; g.fillStyle = 'rgb(' + (l | 0) + ',' + (l * .94 | 0) + ',' + (l * .83 | 0) + ')'; g.fillRect(x + 2, y + 2, w - 4, 70); g.fillStyle = 'rgba(255,245,215,.2)'; g.fillRect(x + 2, y + 2, w - 4, 2); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 2, y + 70, w - 4, 2); x += w; }
+    for (var i = 0; i < 26000; i++) { g.fillStyle = rnd() < .5 ? 'rgba(255,248,225,.14)' : 'rgba(40,30,15,.17)'; g.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 2.2, 1 + rnd() * 2.2); }
+    var gr = g.createRadialGradient(P0[0], P0[1] - 60, 40, P0[0], P0[1], Math.max(W, 560)); gr.addColorStop(0, 'rgba(255,246,216,.9)'); gr.addColorStop(.35, 'rgba(255,240,200,.45)'); gr.addColorStop(1, 'rgba(20,14,6,.55)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  }
+  function start() {
+    if (G) { openPage(); return; }
+    hush(); if (KPiece.sound) KPiece.sound.stop();
+    var btn = $('ebony'); btn.classList.add(P + '-out'); mark(-1);
+    hit({ f: 120, to: 60, gain: .28, decay: .12 }); hit({ noise: 1, f: 800, q: 2, gain: .16, decay: .035 });
+    var w = prepare(); if (!w) return;
+    var base = root.getBoundingClientRect(), br = R(btn, base);
+    // the blow falls in the middle of what the reader can see
+    var vy = Math.max(0, -base.top), vh = Math.min(w.H, (window.innerHeight || 800) - Math.max(0, base.top)) , P0 = [w.W * .5, Math.max(120, Math.min(w.H - 120, vy + Math.max(200, vh) * .46))];
+    var layer = document.createElement('div'); layer.className = P + '-glass';
+    layer.innerHTML = '<canvas class="' + P + '-behind"></canvas><p class="' + P + '-named" style="top:' + P0[1] + 'px">' + e(d.against.page) + '</p><canvas class="' + P + '-front"></canvas>';
+    root.appendChild(layer);
+    var back = layer.children[0], named = layer.children[1], cv = layer.children[2];
+    cv.width = back.width = w.W; cv.height = back.height = w.H;
+    var g = cv.getContext('2d');
+    var r = G = { layer: layer, raf: 0, timers: [], opened: false, w: w };
+    layer.addEventListener('click', openPage);
+    document.addEventListener('keydown', esc, true);
+    if (calm) { g.drawImage(w.win, 0, 0); r.timers.push(setTimeout(openPage, 1600)); return; }
+    root.classList.add(P + '-glazing');
+    fullOrgan();
+    var src = [br[0] + br[2] / 2, br[1] + br[3] / 2], far = Math.hypot(Math.max(src[0], w.W - src[0]), src[1]) + 100;
+    var order = w.panes.map(function (q) { return { q: q, at: Math.hypot(q.c[0] - src[0], q.c[1] - src[1]) / far * 2.5, done: 0 }; });
+    // the panes nearest the stop turn in this very frame
+    order.sort(function (a, b) { return a.at - b.at; }); var zero = order.length ? order[0].at : 0; order.forEach(function (o) { o.at -= zero; });
+    var t0 = performance.now(), rays = cracks(w, P0), S = shards(w, P0), cracked = false, broke = false;
+    function pane(o, alpha) { g.save(); g.globalAlpha = alpha; path(g, o.q.p); g.clip(); g.drawImage(w.win, 0, 0); g.restore(); if (alpha >= 1) lead(g, o.q.p, o.q.x === 'picture' ? .7 : 1); }
+    function frame() {
+      if (G !== r) return;
+      if (!root.isConnected) { clearGlass(); return; }
+      var x = (performance.now() - t0) / 1000;
+      if (x > .2 && x < T_BREAK) S.step(7);
+      if (x < T_CRACK - .05) {
+        for (var i = 0; i < order.length; i++) { var o = order[i]; if (o.done === 2) continue; var u = (x - o.at) / .28; if (u < 0) break; if (u >= 1) { pane(o, 1); o.done = 2; } else pane(o, .25 + u * .55); }
+      } else if (x < T_BREAK) {
+        if (!cracked) { cracked = true; hush(); crackSound(); g.drawImage(w.win, 0, 0); }
+        var u2 = clamp((x - T_CRACK) / .38);
+        g.lineCap = 'round';
+        rays.forEach(function (pts) { var n = Math.ceil(u2 * (pts.length - 1)); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (var j = 1; j <= n; j++) g.lineTo(pts[j][0], pts[j][1]); g.strokeStyle = 'rgba(12,8,4,.75)'; g.lineWidth = 2.6; g.stroke(); g.save(); g.translate(1, -1); g.strokeStyle = 'rgba(248,255,250,.9)'; g.lineWidth = 1; g.stroke(); g.restore(); });
+        var fl = g.createRadialGradient(P0[0], P0[1], 0, P0[0], P0[1], 16); fl.addColorStop(0, 'rgba(255,255,255,.9)'); fl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = fl; g.fillRect(P0[0] - 16, P0[1] - 16, 32, 32);
+      } else {
+        if (!broke) { broke = true; S.step(); stone(back.getContext('2d'), w.W, w.H, P0); root.classList.add(P + '-broken'); breakSound(); }
+        var tt = x - T_BREAK;
+        g.clearRect(0, 0, w.W, w.H);
+        S.list.forEach(function (s) {
+          var u = Math.max(0, tt - s.at), y = s.y + s.vy * u + 760 * u * u;
+          if (y - 120 > w.H) return;
+          var k = Math.max(.3, 1 + s.z * u), f = Math.cos(s.flip * u), sx = u ? (Math.abs(f) < .1 ? .1 : f) : 1;
+          g.save(); g.translate(s.x + s.vx * u, y); g.rotate(s.spin * u); g.scale(k * sx, k);
+          g.drawImage(s.s, -s.ox, -s.oy);
+          var gl = u ? Math.pow(Math.max(0, Math.cos(s.flip * u * 2 + s.ph)), 14) : 0;
+          if (gl > .08) { g.translate(-s.ox, -s.oy); path(g, s.p); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,250,228,' + (gl * .62).toFixed(2) + ')'; g.fill(); g.strokeStyle = 'rgba(255,255,255,' + gl.toFixed(2) + ')'; g.lineWidth = 1.6; g.stroke(); }
+          g.restore();
+        });
+        S.bars.forEach(function (b) {
+          var u = Math.max(0, tt - b.at), y = b.y + b.vy * u + 520 * u * u; if (y - 80 > w.H) return;
+          g.save(); g.translate(b.x + b.vx * u, y); g.rotate(b.a + b.spin * u);
+          var bend = b.bend * Math.min(1, u * 1.4);
+          g.beginPath(); g.moveTo(-b.l, 0); g.quadraticCurveTo(0, bend, b.l, 0); g.strokeStyle = '#1f1d1a'; g.lineWidth = 3.8; g.stroke(); g.strokeStyle = 'rgba(180,176,160,.6)'; g.lineWidth = 1; g.stroke(); g.restore();
+        });
+        named.style.opacity = clamp((tt - .65) / .5);
+      }
+      if (x < T_OPEN) r.raf = requestAnimationFrame(frame);
+    }
+    frame();
+    r.timers.push(setTimeout(function () { if (G === r) openPage(); }, T_OPEN * 1000));
+  }
+
+  var recto = null;
+  function wire(a) {
+    api = a; cap = $('caption'); recto = $('r');
+    ['pl', 'pr'].forEach(function (s) { var c = $(s); c.width = 130 * K; c.height = 500 * K; });
+    var m = $('mosaic'); m.width = MW * K; m.height = MH * K;
+    var kc = $('keys'); kc.width = 620 * K; kc.height = 112 * K;
+    paintPipes(0, 0); paintPipes(1, 0); paintKeys();
+    knobs = [].slice.call(root.querySelectorAll('.' + P + '-knob'));
+    knobs.forEach(function (b) { b.addEventListener('click', function () { pull(+b.getAttribute('data-i')); }); });
+    var eb = $('ebony'), pressed = 0;
+    function ready() { if (!G) { try { prepare(); } catch (x) {} } }
+    eb.addEventListener('pointerenter', ready); eb.addEventListener('focus', ready);
+    eb.addEventListener('pointerdown', function (ev) { if (ev.button || ev.pointerType !== 'mouse') return; pressed = Date.now(); start(); });
+    eb.addEventListener('click', function (ev) { if (ev.detail && Date.now() - pressed < 1500) return; start(); });
+    if (KPiece.sound && KPiece.sound.toggle) { var tg = KPiece.sound.toggle($('foot')); tg.addEventListener('click', function () { if (!KPiece.sound.on) hush(); }); }
+    var back = function () { clearGlass(); $('ebony').classList.remove(P + '-out'); hush(); mark(cur); };
+    window.addEventListener('pagehide', back); window.addEventListener('pageshow', back);
+    if (window.IntersectionObserver) new IntersectionObserver(function (en) { if (!en[0].isIntersecting) { if (G && !G.opened) clearGlass(); else if (playingI >= 0) hush(); } }).observe(root);
+    follow(0);
+  }
+  function proof(show, setPage) {   // for the proof pictures only
+    var i = show.stop || 0;
+    if (i) { setPage(2 * i); }
+    if (show.keys) { keysDown = {}; show.keys.forEach(function (n) { keysDown[n] = 1; }); paintKeys(); }
+    if (show.glass == null) return;
+    load(i, function () { setTimeout(function () {
+      var w = prepare(), t = show.glass, P0 = [w.W * .5, show.at || w.H * .5];
+      var layer = document.createElement('div'); layer.className = P + '-glass'; layer.innerHTML = '<canvas class="' + P + '-behind"></canvas><p class="' + P + '-named" style="top:' + P0[1] + 'px">' + e(d.against.page) + '</p><canvas class="' + P + '-front"></canvas>';
+      root.appendChild(layer); var cv = layer.children[2]; cv.width = layer.children[0].width = w.W; cv.height = layer.children[0].height = w.H; var g = cv.getContext('2d');
+      if (!t) { g.drawImage(w.win, 0, 0); return; }
+      var S = shards(w, P0).step(); stone(layer.children[0].getContext('2d'), w.W, w.H, P0); root.classList.add(P + '-broken');
+      S.list.forEach(function (s) { var u = Math.max(0, t - s.at), k = Math.max(.3, 1 + s.z * u), f = Math.cos(s.flip * u), sx = u ? (Math.abs(f) < .1 ? .1 : f) : 1; g.save(); g.translate(s.x + s.vx * u, s.y + s.vy * u + 760 * u * u); g.rotate(s.spin * u); g.scale(k * sx, k); g.drawImage(s.s, -s.ox, -s.oy); g.restore(); });
+      S.bars.forEach(function (b) { var u = Math.max(0, t - b.at); g.save(); g.translate(b.x + b.vx * u, b.y + b.vy * u + 520 * u * u); g.rotate(b.a + b.spin * u); g.beginPath(); g.moveTo(-b.l, 0); g.quadraticCurveTo(0, b.bend * Math.min(1, u * 1.4), b.l, 0); g.strokeStyle = '#1f1d1a'; g.lineWidth = 3.8; g.stroke(); g.restore(); });
+      layer.children[1].style.opacity = t > .7 ? 1 : 0;
+    }, 1200); });
+  }
+  return { top: top, bottom: bottom, wire: wire, follow: follow, proof: proof };
+}
 
 /* field-society: an old radio. The subjects of the field are the stations on its glass dial. The needle, the knob,
    the arrow keys and the names all tune it; between stations the neighbours' words are heard over one another.

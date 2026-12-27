@@ -2484,93 +2484,231 @@ body .markdown-preview-view.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.field-re
 }
 
 
-.kpc.kpc-field-religion{--v:186,106,220;--vi:rgb(var(--v));--vl:#d5a6ea;--ink:#e9e0cd;--body:#c9c0ad;--faint:#968d7c;--rule:rgba(var(--v),.34);
-  background:#111;border:0!important;margin:8px 0 46px;padding:0;color:var(--ink);container:fr/inline-size;font-variant-numeric:oldstyle-nums;font-kerning:normal;text-rendering:optimizeLegibility}
-.kpc.kpc-field-religion.kpc-field-religion-vellum{background:#17120f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .5 0 0 0 0 .36 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23n)'/%3E%3C/svg%3E")}
-.kpc.kpc-field-religion p{margin:0!important;padding:0!important;text-indent:0;text-wrap:pretty}
-.kpc.kpc-field-religion a.internal-link,.kpc.kpc-field-religion a.external-link{color:inherit!important;background:none!important;padding:0!important;text-decoration:underline!important;text-decoration-color:rgba(var(--v),.75)!important;text-decoration-thickness:1px!important;text-underline-offset:3px;font-weight:400!important}
+.kpc.kpc-field-religion{--ink:#26180b;--gl:#35230f;--red:#8a170d;--blue:#1d3a78;--rule:rgba(122,70,40,.34);--line:rgba(122,70,40,.17);
+  --skin:#eaddbd;container:fr/inline-size;background:none;border:0!important;margin:8px 0 34px;padding:0;color:var(--ink);font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-variant-numeric:oldstyle-nums;text-rendering:optimizeLegibility;text-align:left}
+.kpc.kpc-field-religion *{box-sizing:border-box}
+.kpc.kpc-field-religion p,.kpc.kpc-field-religion h2,.kpc.kpc-field-religion ol,.kpc.kpc-field-religion li,.kpc.kpc-field-religion figure{margin:0!important;padding:0;text-indent:0}
+.kpc.kpc-field-religion button{font:inherit;cursor:pointer;margin:0;box-shadow:none;height:auto;min-height:0}
+.kpc.kpc-field-religion button:focus-visible,.kpc.kpc-field-religion a:focus-visible,.kpc.kpc-field-religion [tabindex]:focus-visible{outline:2px solid #b0431f;outline-offset:2px}
+.kpc.kpc-field-religion a.internal-link,.kpc.kpc-field-religion a.external-link{color:inherit!important;-webkit-text-fill-color:currentColor!important;background:none!important;padding:0!important;text-shadow:none!important;font-weight:inherit!important;text-decoration:underline!important;text-decoration-thickness:1px!important;text-decoration-color:rgba(138,23,13,.55)!important;text-underline-offset:3px}
 .kpc.kpc-field-religion a::before,.kpc.kpc-field-religion a::after{content:none!important}
-.kpc.kpc-field-religion a:hover{color:var(--vl)!important;text-decoration-color:var(--vl)!important}
-.kpc.kpc-field-religion a:focus-visible,.kpc-field-religion-lem:focus-visible{outline:1px solid var(--vl);outline-offset:3px}
+.kpc.kpc-field-religion a:hover{color:var(--red)!important}
 
-.kpc-field-religion-run{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;padding:8px 26px 13px;border-bottom:1px solid var(--rule);font-size:14px;font-style:italic;color:var(--faint)}
-.kpc-field-religion-name{font-style:normal;font-size:25px;letter-spacing:.46em;margin-right:-.46em;text-transform:uppercase;color:var(--ink)}
-.kpc-field-religion-fol{justify-self:end;font-style:normal;font-variant:small-caps;letter-spacing:.12em;color:var(--vi);font-size:17px}
 
-.kpc-field-religion-sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.04fr) minmax(0,1fr);grid-template-areas:"l m r" "f f f"}
-.kpc-field-religion-text{grid-area:m;position:relative;padding:30px 34px 32px;margin:0;border-left:1px solid var(--rule);border-right:1px solid var(--rule);display:flow-root}
-.kpc-field-religion-text::before,.kpc-field-religion-text::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--rule);pointer-events:none}
-.kpc-field-religion-text::before{left:4px}.kpc-field-religion-text::after{right:4px}
-.kpc-field-religion-left{grid-area:l}.kpc-field-religion-right{grid-area:r}
-.kpc-field-religion-left,.kpc-field-religion-right{display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:30px 20px 30px 12px}
-.kpc-field-religion-left{padding-left:30px}.kpc-field-religion-right{padding-right:18px;padding-left:28px}
-.kpc-field-religion-foot{grid-area:f;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:44px;row-gap:22px;padding:24px 30px 24px 30px;border-top:1px solid var(--rule);position:relative}
-.kpc-field-religion-foot::before{content:"";position:absolute;left:0;right:0;top:3px;height:1px;background:var(--rule)}
+.kpc-field-religion-loft{position:relative;padding:12px 0 0;border-radius:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .72 0 0 0 0 .66 0 0 0 0 .55 .5 0 0 0 -.17'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(#3b342c,#241e18 40%,#1c1611)}
+.kpc-field-religion-gallery{display:flex;justify-content:center;align-items:flex-start;height:500px}
+.kpc.kpc-field-religion canvas{display:block;max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;background:none}
+.kpc.kpc-field-religion canvas.kpc-field-religion-pipes{flex:0 0 130px;width:130px;height:500px}
+.kpc-field-religion-wall{flex:0 1 740px;min-width:0;height:500px;display:flex;align-items:center;justify-content:center;background:#15100b;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000}
+.kpc.kpc-field-religion canvas.kpc-field-religion-mosaic{width:100%;height:auto;aspect-ratio:740/500}
+.kpc-field-religion-caption{height:40px;padding:3px 14px 0;font-size:12.5px;line-height:17px;font-style:italic;text-align:center;color:#cbbd9c;overflow:hidden}
+.kpc-field-religion-desk{position:relative;height:556px;margin:0 40px;outline:0}
+.kpc-field-religion-book{position:relative;height:100%;min-width:0}
+.kpc-field-religion-boards{position:absolute;inset:0;border-radius:5px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.5 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(160deg,#55301d,#341c11 55%,#281409);
+  box-shadow:inset 0 1px 0 #8a5c3c,inset 0 -2px 3px #000a,inset 0 0 0 5px #0000,inset 0 0 0 6px #1a0c05b0,inset 0 0 0 7px #7a4e3240,0 14px 26px -8px #000c,0 2px 5px #0009}
+.kpc-field-religion-boards i{position:absolute;width:38px;height:38px;
+  background:radial-gradient(circle at 10px 10px,#e2c98f 0 1px,#8d7038 2px 3.5px,#3c2d12 4px,transparent 4.5px),linear-gradient(135deg,#b59658 0,#8a6b30 22%,#c3a667 30%,#6d5326 46%,#4b3817 100%);
+  clip-path:polygon(0 0,100% 0,82% 14%,42% 24%,24% 42%,14% 82%,0 100%);filter:drop-shadow(0 1px 1px #000)}
+.kpc-field-religion-boards i:nth-child(1){left:0;top:0}.kpc-field-religion-boards i:nth-child(2){right:0;top:0;transform:scaleX(-1)}
+.kpc-field-religion-boards i:nth-child(3){left:0;bottom:0;transform:scaleY(-1)}.kpc-field-religion-boards i:nth-child(4){right:0;bottom:0;transform:scale(-1)}
+.kpc-field-religion-cord{position:absolute;left:50%;width:34px;height:14px;margin-left:-17px;border-radius:7px 7px 3px 3px;background:repeating-linear-gradient(115deg,#c9b184 0 3px,#8d7349 3px 5px,#5d4a2c 5px 6px);box-shadow:0 1px 3px #000c}
+.kpc-field-religion-c1{top:-7px}.kpc-field-religion-c2{bottom:-7px}
 
-.kpc-field-religion-init{float:left;width:188px;margin:6px 20px 6px 0!important;padding:0;line-height:0;shape-outside:inset(0 -20px -6px 0)}
-.kpc-field-religion-init img{display:block;width:188px;aspect-ratio:3830/4977;height:auto;max-width:none;margin:0!important;border-radius:0!important;
-  clip-path:polygon(3.5% 2.3%,89.9% 2.2%,90% 82.6%,92% 84.6%,96.6% 86%,94.8% 87.8%,89.8% 89.6%,87.4% 93.3%,83.4% 96%,78.6% 97.6%,3.2% 97.6%)}
+.kpc-field-religion-leaves{--n:10;position:absolute;top:13px;bottom:13px;width:calc(var(--n) * 1px + 4px);box-shadow:0 1px 4px #000a;
+  background:repeating-linear-gradient(90deg,#e6d8b4 0 1px,#8f7a54 1px 2px,#d3c197 2px 3px,#a9946a 3px 4px,#eee3c4 4px 5px,#7d6844 5px 6px)}
+.kpc-field-religion-ll{right:calc(100% - 30px);border-radius:3px 0 0 3px}.kpc-field-religion-lr{left:calc(100% - 30px);border-radius:0 3px 3px 0}
+.kpc-field-religion-open-pages{position:absolute;left:30px;right:30px;top:11px;bottom:11px;perspective:2600px;perspective-origin:50% 45%}
+.kpc-field-religion-pg{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;isolation:isolate;color:var(--ink);font-size:18px;line-height:26px;
+  background-color:var(--skin);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .006' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .17 .9 0 0 0 -.34'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .27 0 0 0 0 .12 1.3 0 0 0 -.68'/%3E%3C/filter%3E%3Crect width='520' height='700' filter='url(%23m)'/%3E%3Crect width='520' height='700' filter='url(%23f)' opacity='.55'/%3E%3C/svg%3E")}
+.kpc-field-religion-v{left:0;box-shadow:inset 16px 0 22px -18px #6b3f1499,inset 0 12px 20px -16px #6b3f1466,inset 0 -14px 22px -16px #6b3f1480}
+.kpc-field-religion-r{left:50%;box-shadow:inset -16px 0 22px -18px #6b3f1499,inset 0 12px 20px -16px #6b3f1466,inset 0 -14px 22px -16px #6b3f1480}
+.kpc-field-religion-blank{color:transparent}
+.kpc-field-religion-in{position:absolute;z-index:1;top:14px;bottom:12px;left:34px;right:30px}
+.kpc-field-religion-r .kpc-field-religion-in{left:32px;right:28px}
+
+.kpc-field-religion-pg:not(.kpc-field-religion-blank)::before{content:"";position:absolute;top:44px;bottom:30px;width:5px;left:9px;background:radial-gradient(ellipse 1.3px 2px at 50% 50%,#4a2e14 0 60%,#4a2e1455 80%,transparent) 0 0/5px 27px}
+.kpc-field-religion-r:not(.kpc-field-religion-blank)::before{left:auto;right:8px}
+.kpc-field-religion-pg:not(.kpc-field-religion-blank)::after{content:"";position:absolute;pointer-events:none;top:0;bottom:0;left:24px;right:20px;border:solid var(--rule);border-width:0 1px;box-shadow:inset 3px 0 0 -2px var(--rule),inset -3px 0 0 -2px var(--rule)}
+.kpc-field-religion-r:not(.kpc-field-religion-blank)::after{left:22px;right:18px}
+.kpc-field-religion-gutter{position:absolute;top:0;bottom:0;left:50%;width:74px;margin-left:-37px;pointer-events:none;z-index:2;
+  background:linear-gradient(90deg,transparent,#5a37140f 25%,#4a2c1038 42%,#2a180880 50%,#fff5d830 56%,#4a2c101c 66%,transparent)}
+.kpc-field-religion-gutter::after{content:"";position:absolute;left:36px;width:2px;top:24px;bottom:24px;background:repeating-linear-gradient(#0000 0 120px,#b9a577 120px 146px,#6d5a35 146px 148px,#0000 148px 176px)}
+.kpc-field-religion-ghost{position:absolute;inset:0;z-index:0;transform:scaleX(-1);opacity:.045;filter:blur(.6px);pointer-events:none;user-select:none}
+
+
+.kpc-field-religion-run{display:grid;grid-template-columns:1fr auto 30px;gap:10px;font-size:13.5px;line-height:18px;font-style:italic;color:#4d3517;border-bottom:1px solid var(--rule);padding-bottom:4px}
+.kpc-field-religion-run>span:nth-child(2){text-align:right}
+.kpc-field-religion-fol{text-align:right;font-style:normal;font-variant:small-caps;color:var(--red)}
+.kpc.kpc-field-religion .kpc-field-religion-title{font-size:30px;line-height:36px;letter-spacing:.42em;margin-right:-.42em;text-transform:uppercase;text-align:center;color:var(--red);padding:10px 0 4px}
+.kpc.kpc.kpc.kpc.kpc.kpc-field-religion h2.kpc-field-religion-name{font-family:inherit!important;font-size:28px!important;line-height:33px!important;font-weight:400!important;font-variant:small-caps;letter-spacing:.055em;color:var(--red)!important;-webkit-text-fill-color:currentColor;text-align:center;padding:12px 0 12px!important;border:0!important;background:none!important;text-wrap:balance}
+.kpc.kpc.kpc.kpc.kpc.kpc-field-religion h2.kpc-field-religion-name a{text-decoration-color:rgba(138,23,13,.35)!important}
+.kpc-field-religion-body{display:flow-root}
+.kpc-field-religion-pg .kpc-field-religion-t{position:relative;text-align:justify;hyphens:auto;margin-bottom:13px!important;
+  background:repeating-linear-gradient(transparent 0 20px,var(--line) 20px 21px,transparent 21px 26px)}
+.kpc.kpc-field-religion p.kpc-field-religion-versal{font-size:18px}
+.kpc-field-religion-versal::first-line{font-variant:small-caps;letter-spacing:.035em}
+.kpc-field-religion-filler{position:absolute;height:8px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='8'%3E%3Cpath d='M0 4 Q3.5 0 7 4 T14 4' fill='none' stroke='%238a170d' stroke-width='1.6'/%3E%3Cpath d='M14 4 Q17.5 0 21 4 T28 4' fill='none' stroke='%231d3a78' stroke-width='1.6'/%3E%3Cpath d='M14 2.4 15.6 4 14 5.6 12.4 4Z' fill='%23705120'/%3E%3C/svg%3E") repeat-x}
+.kpc-field-religion-art{position:relative;float:left;overflow:hidden;width:var(--w);height:calc(var(--w) / var(--a));margin:5px 16px 6px 0!important;line-height:0;filter:drop-shadow(0 1px 1.5px #5a381688)}
+.kpc.kpc-field-religion .kpc-field-religion-art img{position:absolute;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;object-fit:fill}
+.kpc-field-religion-art.kpc-field-religion-shaped{clip-path:polygon(3.5% 2.3%,89.9% 2.2%,90% 82.6%,92% 84.6%,96.6% 86%,94.8% 87.8%,89.8% 89.6%,87.4% 93.3%,83.4% 96%,78.6% 97.6%,3.2% 97.6%)}
+.kpc-field-religion-art.kpc-field-religion-strip{margin:3px 22px 4px 4px!important}
+.kpc.kpc-field-religion p.kpc-field-religion-credit{position:absolute;left:0;right:0;bottom:0;font-size:12.5px;line-height:16px;font-style:italic;color:#4d3517;text-align:center;text-wrap:balance}
+
+.kpc.kpc-field-religion p.kpc-field-religion-open{font-size:18px;line-height:26px;text-align:justify;hyphens:auto}
+.kpc-field-religion-inc{font-size:24px;letter-spacing:.16em;text-transform:uppercase}
 .kpc-field-religion-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.kpc.kpc-field-religion p.kpc-field-religion-open{font-size:18.4px;line-height:1.55;text-align:justify;hyphens:auto}
-.kpc-field-religion-inc{font-size:27px;letter-spacing:.2em;text-transform:uppercase;line-height:1.2;color:var(--ink)}
-.kpc.kpc-field-religion p.kpc-field-religion-lead{clear:left;padding-top:24px!important;font-style:italic;font-size:17px;color:var(--faint);text-align:center}
-.kpc.kpc-field-religion p.kpc-field-religion-thesis{font-size:33px;line-height:1.3;text-align:center;text-wrap:balance;padding:6px 0 24px!important;letter-spacing:.004em;border-bottom:1px solid var(--rule)}
-.kpc.kpc-field-religion p.kpc-field-religion-after{font-size:19.5px;line-height:1.55;text-align:justify;hyphens:auto;padding-top:20px!important;position:relative}
-.kpc-field-religion-pil{color:var(--vi);margin-right:.35em;font-size:1.05em}
-
-.kpc-field-religion-lem{cursor:pointer;border-radius:0;transition:background-color .18s,color .18s;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.kpc.kpc-field-religion p.kpc-field-religion-lead{clear:left;font-style:italic;font-size:17px;text-align:center;color:var(--red);padding-top:16px}
+.kpc.kpc-field-religion p.kpc-field-religion-thesis{font-size:23px;line-height:30px;text-align:center;text-wrap:balance;padding-top:4px}
+.kpc-field-religion-lem{cursor:pointer;background:linear-gradient(rgba(138,23,13,.5),rgba(138,23,13,.5)) 0 calc(100% - 2px)/100% 1px no-repeat}
+.kpc-field-religion-lem:hover{color:var(--red);background-color:rgba(138,23,13,.09)}
 .kpc-field-religion-nb{white-space:nowrap}
-.kpc-field-religion-lem sup{font-size:.62em;font-style:italic;color:var(--vl);margin-right:.12em;line-height:0;vertical-align:.62em;letter-spacing:0;text-transform:none}
-.kpc-field-religion-lem.kpc-field-religion-lit{background:rgba(var(--v),.26);box-shadow:0 1px 0 var(--vi);color:#fff}
+.kpc-field-religion-lem sup{font-size:.62em;font-style:italic;color:var(--red);line-height:0;vertical-align:.62em;margin-left:.06em;letter-spacing:0;text-transform:none}
 
-.kpc-field-religion-gl{position:relative;isolation:isolate;transition:opacity .18s}
-.kpc-field-religion-gl::before{content:"";position:absolute;z-index:-1;inset:-9px -9px -9px -21px;background:rgba(var(--v),.15);opacity:0;transition:opacity .18s;pointer-events:none}
-.kpc-field-religion-gl.kpc-field-religion-lit::before{opacity:1}
-.kpc.kpc-field-religion .kpc-field-religion-gl p{font-size:15.3px;line-height:1.47;text-align:left;hyphens:auto;color:var(--body);transition:color .18s}
-.kpc-field-religion-mk{position:absolute;left:-13px;top:0;font-style:italic;color:var(--vl);font-size:14.5px;line-height:1.55}
-.kpc-field-religion-rub{display:inline-block;text-indent:0;font-variant:small-caps;letter-spacing:.075em;color:var(--vi);font-size:1.16em;line-height:1}
-.kpc-field-religion-to{display:block;text-align:right;text-align-last:right;font-style:italic;font-size:14.2px;color:var(--ink);padding-top:3px;hyphens:none}
+.kpc-field-religion-two{display:grid;grid-template-columns:minmax(0,1fr) 124px;column-gap:15px;padding-top:18px}
+.kpc-field-religion-main{min-width:0;padding-left:2px}
+.kpc.kpc-field-religion .kpc-field-religion-main p.kpc-field-religion-t{text-align:left}
+.kpc-field-religion-keyed{grid-template-columns:minmax(0,1fr) 172px;column-gap:11px}
+.kpc.kpc-field-religion .kpc-field-religion-keyed p.kpc-field-religion-t{text-align:left;hyphens:manual}
+.kpc-field-religion-gloss{border-left:1px solid var(--rule);padding-left:9px;font-size:17px;line-height:22px;color:var(--gl);hyphens:auto}
+.kpc-field-religion-rub{display:block;font-variant:small-caps;letter-spacing:.06em;color:var(--red);font-size:18px}
+.kpc-field-religion-hand{position:absolute;left:-27px;margin-top:-1px;font-size:23px;line-height:27px;color:var(--red);font-family:"Segoe UI Symbol",serif;text-indent:0}
+.kpc-field-religion-pressed{color:#1a0f05}
+.kpc-field-religion-pressed::first-letter{color:var(--blue);font-size:1.3em;line-height:0}
+.kpc-field-religion-t::first-letter{color:var(--red)}
+.kpc-field-religion-first+*{clear:both}
+.kpc.kpc-field-religion ol.kpc-field-religion-key{list-style:none;border-left:1px solid var(--rule);padding:0 0 0 8px!important;font-size:16.5px;line-height:18px}
+.kpc.kpc-field-religion .kpc-field-religion-key li{display:grid;grid-template-columns:17px minmax(0,1fr);gap:3px;padding:0 0 5px!important;list-style:none}
+.kpc.kpc-field-religion .kpc-field-religion-key li::marker{content:none}
+.kpc.kpc-field-religion .kpc-field-religion-key button{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;width:17px!important;font-style:italic;font-size:19px;line-height:20px;color:var(--red)!important;align-self:start;text-align:left}
+.kpc.kpc-field-religion p.kpc-field-religion-below{font-size:17px;line-height:25px;padding-top:12px;border-top:3px double var(--rule)}
+.kpc-field-religion-below .kpc-field-religion-rub{font-size:17px}
+.kpc.kpc-field-religion button.kpc-field-religion-catch{position:absolute;right:38px;bottom:0;background:none;border:0;border-radius:0;border-bottom:1px solid var(--rule);padding:0 2px;font-size:17px;line-height:24px;font-style:italic;color:var(--red)}
 
-.kpc-field-religion-on .kpc-field-religion-gl{opacity:.3}
-.kpc-field-religion-on .kpc-field-religion-gl.kpc-field-religion-lit{opacity:1}
-.kpc.kpc-field-religion .kpc-field-religion-gl.kpc-field-religion-lit p{color:#fffaf0}
-.kpc-field-religion-gl.kpc-field-religion-lit .kpc-field-religion-rub{color:var(--vl)}
+.kpc-field-religion-pal{position:absolute;z-index:0;left:36px;right:34px;bottom:58px;transform:rotate(-2.2deg);outline-offset:6px}
+.kpc.kpc-field-religion .kpc-field-religion-pal p{font-size:25px;line-height:36px;font-style:italic;text-align:center;letter-spacing:.015em;text-wrap:balance;color:#7a3f22}
+.kpc.kpc-field-religion .kpc-field-religion-pal p.kpc-field-religion-faint{opacity:.2;filter:blur(.5px)}
+.kpc.kpc-field-religion .kpc-field-religion-pal p.kpc-field-religion-found{position:absolute;inset:0;color:#4b1305;opacity:0;transition:opacity .25s}
+.kpc-field-religion-lit>.kpc-field-religion-pal{z-index:3;pointer-events:none}
+.kpc-field-religion-lit>.kpc-field-religion-pal .kpc-field-religion-found,.kpc.kpc-field-religion .kpc-field-religion-pal:focus-visible p.kpc-field-religion-found{opacity:1}
+.kpc-field-religion-lit>.kpc-field-religion-in{-webkit-mask-image:radial-gradient(circle 150px at calc(var(--x) - 32px) calc(var(--y) - 14px),rgba(0,0,0,.13) 0 62%,#000 100%);mask-image:radial-gradient(circle 150px at calc(var(--x) - 32px) calc(var(--y) - 14px),rgba(0,0,0,.13) 0 62%,#000 100%)}
+.kpc-field-religion-lit::after{opacity:.4}
+.kpc-field-religion-pg:has(.kpc-field-religion-pal:focus-visible)>.kpc-field-religion-in{opacity:.14}
 
-.kpc-field-religion-end{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);text-align:center;padding:12px 30px 11px}
-.kpc.kpc-field-religion .kpc-field-religion-end p{font-size:14.5px;line-height:1.7;color:var(--body)}
-.kpc.kpc-field-religion .kpc-field-religion-end p.kpc-field-religion-credit{font-size:12px;color:var(--faint);padding-top:3px!important}
-.kpc-field-religion-dot{color:var(--vi)}
 
+.kpc-field-religion-leaf{position:absolute;top:0;bottom:0;left:50%;z-index:5;transform-style:preserve-3d;display:none;pointer-events:none}
+.kpc-field-religion-leaf.kpc-field-religion-up{display:block}
+.kpc-field-religion-seg{position:absolute;top:0;bottom:0;transform-style:preserve-3d;transform-origin:0 50%}
+.kpc-field-religion-face{position:absolute;top:0;bottom:0;left:-.4px;right:-.8px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.kpc-field-religion-under{transform:rotateY(180deg)}
+.kpc-field-religion-face>.kpc-field-religion-pg{right:auto;box-shadow:none}
+.kpc-field-religion-face>b{position:absolute;inset:0;z-index:4;background:linear-gradient(rgba(255,244,214,var(--hi,0)),rgba(255,244,214,var(--hi,0))),rgba(58,32,8,var(--sh,0))}
+.kpc-field-religion-face .kpc-field-religion-ghost{opacity:.085}
+.kpc-field-religion-shadow{position:absolute;top:0;bottom:0;left:0;z-index:4;opacity:0;pointer-events:none}
+.kpc-field-religion-sr-r{background:linear-gradient(90deg,#1c0d0266,#1c0d0240 75%,transparent)}
+.kpc-field-religion-sr-l{background:linear-gradient(270deg,#1c0d0266,#1c0d0240 75%,transparent)}
+.kpc.kpc-field-religion button.kpc-field-religion-corner{position:absolute;z-index:6;bottom:0;width:46px;height:46px;border:0;border-radius:0;padding:0;background:none;touch-action:none}
+.kpc.kpc-field-religion button.kpc-field-religion-fwd{right:0;cursor:grab}.kpc.kpc-field-religion button.kpc-field-religion-back{left:0;cursor:grab}
+.kpc-field-religion-corner::after{content:"";position:absolute;bottom:0;width:22px;height:22px;transition:width .18s,height .18s}
+.kpc-field-religion-fwd::after{right:0;background:linear-gradient(315deg,#4a2c14 0 49%,#c9b284 50%,#efe3c2 70%,#cdb88a);box-shadow:-2px -2px 4px #3a200866;clip-path:polygon(0 0,100% 0,0 100%)}
+.kpc-field-religion-back::after{left:0;background:linear-gradient(45deg,#4a2c14 0 49%,#c9b284 50%,#efe3c2 70%,#cdb88a);clip-path:polygon(0 0,100% 0,100% 100%)}
+.kpc-field-religion-corner:hover::after,.kpc-field-religion-corner:focus-visible::after{width:40px;height:40px}
+.kpc.kpc-field-religion button.kpc-field-religion-corner:disabled{display:none}
+
+.kpc-field-religion-console{position:relative;margin:14px 12px 0;padding:14px 12px 4px;border-radius:5px 5px 0 0;
+  background:linear-gradient(#0000,#0004),repeating-linear-gradient(91deg,#3c2212 0 3px,#35190d 3px 9px,#43271a 9px 11px,#37200f 11px 19px);box-shadow:inset 0 2px 0 #7a4c2c,0 -6px 12px #0006!important}
+.kpc-field-religion-knobs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 10px}
+.kpc.kpc-field-religion button.kpc-field-religion-knob,.kpc.kpc-field-religion button.kpc-field-religion-ebony{display:flex;align-items:center;justify-content:center;height:80px!important;padding:4px;border-radius:50%!important;width:100%;max-width:142px;justify-self:center;text-align:center;
+  border:4px solid #2a1408;background:radial-gradient(ellipse at 38% 28%,#fffdf4,#f0e7cf 55%,#cdbd98);box-shadow:0 0 0 1px #0d0602,inset 0 1px 3px #6a4a2a66,0 3px 0 #170a03,0 4px 7px #000b!important;transition:transform .16s cubic-bezier(.3,1.8,.5,1),box-shadow .16s;color:#1d1206}
+.kpc.kpc-field-religion .kpc-field-religion-knob span{font-variant:small-caps;letter-spacing:.03em;font-size:15px;line-height:15px;text-wrap:balance}
+.kpc.kpc-field-religion button.kpc-field-religion-knob.kpc-field-religion-out{transform:translateY(5px) scale(1.07);box-shadow:0 0 0 1px #0d0602,inset 0 0 0 2px #8a170d,0 3px 0 #170a03,0 12px 12px #000c!important;color:#7a0f06}
+.kpc-field-religion-manuals{display:grid;grid-template-columns:minmax(0,1fr) 190px;grid-template-rows:22px auto;column-gap:16px;align-items:center;margin-top:12px}
+.kpc-field-religion-tune{grid-column:1;font-size:13px;line-height:18px;font-style:italic;text-align:center;color:#e6d6ae;height:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.kpc.kpc-field-religion canvas.kpc-field-religion-keys{grid-column:1;width:100%;max-width:620px;height:auto;aspect-ratio:620/112;justify-self:center}
+.kpc.kpc-field-religion button.kpc-field-religion-ebony{border-radius:50%!important;grid-column:2;grid-row:1/3;height:120px!important;max-width:180px;background:radial-gradient(ellipse at 38% 28%,#fbf6e6,#e8dcbc 60%,#bfae86);border:13px solid #17120f;box-shadow:0 0 0 1px #000,0 0 0 4px #3a302a,inset 0 1px 3px #0007,0 5px 0 #000,0 8px 14px #000d!important;font-variant:small-caps;letter-spacing:.02em;font-size:15.5px;line-height:16px;color:#1a0c04}
+.kpc.kpc-field-religion button.kpc-field-religion-ebony:hover{transform:translateY(2px)}
+.kpc.kpc-field-religion button.kpc-field-religion-ebony.kpc-field-religion-out{transform:translateY(8px) scale(1.04)}
+.kpc-field-religion-foot{display:flex;justify-content:flex-end;height:26px}
+.kpc.kpc-field-religion .kpc-sound{background:none;border:0;padding:0 4px;font-size:13px;line-height:22px;font-style:italic;color:#d3c39c}
+.kpc.kpc-field-religion a.kpc-field-religion-way{display:none}
+.kpc-field-religion-meas{visibility:hidden;pointer-events:none}
+
+.kpc-field-religion{position:relative}
+.kpc-field-religion-glass{position:absolute;inset:0;z-index:30;cursor:pointer;overflow:hidden}
+.kpc.kpc-field-religion .kpc-field-religion-glass canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.kpc-field-religion-behind{z-index:0}.kpc-field-religion-front{z-index:2}
+.kpc.kpc-field-religion p.kpc-field-religion-named{position:absolute;z-index:1;left:6%;right:6%;transform:translateY(-50%);opacity:0;text-align:center;font-size:42px;line-height:50px;font-variant:small-caps;letter-spacing:.05em;color:#2a1a08;text-wrap:balance}
+.kpc-field-religion-broken>.kpc-field-religion-loft{visibility:hidden}
+
+
+.kpc-field-religion-single .kpc-field-religion-pg{width:100%;left:0}
+.kpc-field-religion-single .kpc-field-religion-leaf{left:0}
+.kpc-field-religion-single .kpc-field-religion-open-pages{overflow:hidden}
+.kpc-field-religion-single .kpc-field-religion-gutter{left:0;width:48px;margin-left:0;background:linear-gradient(90deg,#2a18086e,#4a2c1022 35%,transparent)}
+.kpc-field-religion-single .kpc-field-religion-gutter::after{left:1px}
+.kpc-field-religion-single .kpc-field-religion-verso,.kpc-field-religion-single .kpc-field-religion-open-pages>.kpc-field-religion-v:empty,.kpc-field-religion-single .kpc-field-religion-ll,.kpc-field-religion-single .kpc-field-religion-cord{display:none}
+.kpc-field-religion-single .kpc-field-religion-open-pages{left:20px;right:26px}
+.kpc-field-religion-single .kpc-field-religion-lr{left:calc(100% - 26px)}
+.kpc-field-religion-single .kpc-field-religion-back::after{display:block}
 @container fr (max-width:860px){
-  .kpc-field-religion-sheet{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"m m" "l r" "f f"}
-  .kpc-field-religion-text{border-width:0 0 1px;border-style:solid;border-color:var(--rule);padding:26px 36px 28px}
-  .kpc-field-religion-text::before,.kpc-field-religion-text::after{display:none}
-  .kpc-field-religion-left,.kpc-field-religion-right{justify-content:flex-start;padding:24px 22px 24px 28px}
-  .kpc-field-religion-left{border-right:1px solid var(--rule)}
-  .kpc-field-religion-foot{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px;padding:22px 22px 22px 28px}
+  .kpc.kpc-field-religion canvas.kpc-field-religion-pipes{flex:0 0 52px;width:52px;height:200px}
+  .kpc-field-religion-gallery,.kpc-field-religion-wall,.kpc.kpc-field-religion canvas.kpc-field-religion-pipes{height:auto}
+  .kpc.kpc-field-religion canvas.kpc-field-religion-pipes{aspect-ratio:130/500}
+  .kpc-field-religion-gallery{height:calc((100cqw - 104px) / 1.48);align-items:center}
+  .kpc-field-religion-desk{height:600px;margin:0 8px}
+  .kpc-field-religion-knobs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kpc-field-religion-manuals{grid-template-columns:minmax(0,1fr) 150px}
 }
-@container fr (max-width:560px){
-  .kpc-field-religion-sheet{grid-template-columns:minmax(0,1fr);grid-template-areas:"m" "l" "r" "f"}
-  .kpc-field-religion-text{padding:22px 20px}
-  .kpc-field-religion-init{width:128px;margin-right:14px!important}.kpc-field-religion-init img{width:128px}
-  .kpc.kpc-field-religion p.kpc-field-religion-thesis{font-size:25px}
-  .kpc-field-religion-left{border:0;padding-bottom:0}
-  .kpc-field-religion-foot{grid-template-columns:minmax(0,1fr);border:0}.kpc-field-religion-foot::before{display:none}
+@container fr (max-width:600px){
+  .kpc.kpc-field-religion canvas.kpc-field-religion-pipes{display:none}
+  .kpc-field-religion-gallery{height:calc((100cqw) / 1.48)}
+  .kpc-field-religion-caption{height:56px;font-size:12px}
+  .kpc-field-religion-desk{height:700px;margin:0 2px}
+  .kpc-field-religion-console{margin:10px 2px 0;padding:10px 6px 4px}
+  .kpc-field-religion-knobs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px}
+  .kpc.kpc-field-religion button.kpc-field-religion-knob{height:68px!important;border-width:4px}
+  .kpc.kpc-field-religion .kpc-field-religion-knob span{font-size:14px;line-height:14px}
+  .kpc-field-religion-manuals{display:block}
+  .kpc.kpc-field-religion button.kpc-field-religion-ebony{margin:10px auto 6px;display:flex;height:96px!important;max-width:240px;border-width:10px}
+  .kpc.kpc-field-religion p.kpc-field-religion-named{font-size:28px;line-height:34px}
+  .kpc-field-religion-single .kpc-field-religion-open-pages{left:13px;right:19px}
+  .kpc-field-religion-single .kpc-field-religion-lr{left:calc(100% - 19px)}
+  .kpc-field-religion-leaves{width:calc(var(--n) * .5px + 3px)}
+  .kpc-field-religion-pg{font-size:17px;line-height:27px}
+  .kpc.kpc-field-religion .kpc-field-religion-pg .kpc-field-religion-in{left:30px;right:24px}
+  .kpc-field-religion-pg.kpc-field-religion-pg:not(.kpc-field-religion-blank)::after{left:20px;right:15px}
+  .kpc-field-religion-pg.kpc-field-religion-pg:not(.kpc-field-religion-blank)::before{left:6px;right:auto}
+  .kpc.kpc-field-religion p.kpc-field-religion-t,.kpc.kpc-field-religion p.kpc-field-religion-open{text-align:left}
+  .kpc.kpc-field-religion p.kpc-field-religion-versal{font-size:18px}
+  .kpc.kpc.kpc.kpc.kpc.kpc-field-religion h2.kpc-field-religion-name{font-size:23px!important;line-height:27px!important;padding:9px 0!important}
+  .kpc.kpc-field-religion .kpc-field-religion-title{font-size:24px}
+  .kpc-field-religion-art{width:calc(var(--w) * .58);height:calc(var(--w) * .58 / var(--a));margin-right:11px!important}
+  .kpc-field-religion-art.kpc-field-religion-strip{width:calc(var(--w) * .7);height:calc(var(--w) * .7 / var(--a));margin:3px 12px 4px 0!important}
+  .kpc-field-religion-inc{font-size:19px;letter-spacing:.1em}
+  .kpc.kpc-field-religion p.kpc-field-religion-thesis{font-size:23px;line-height:31px}
+  .kpc-field-religion-two{display:block;padding-top:12px}
+  .kpc-field-religion-gloss{border:0;border-top:1px solid var(--rule);padding:8px 0 0;margin-top:2px}
+  .kpc-field-religion-gloss .kpc-field-religion-rub{display:inline}
+  .kpc.kpc-field-religion ol.kpc-field-religion-key{columns:2;column-gap:12px;border:0;border-top:1px solid var(--rule);padding:9px 0 0!important;font-size:17px;line-height:19px}
+  .kpc.kpc-field-religion .kpc-field-religion-key li{break-inside:avoid;padding-bottom:5px!important}
+  .kpc.kpc-field-religion p.kpc-field-religion-t{margin-bottom:9px!important}
+  .kpc.kpc-field-religion p.kpc-field-religion-below{margin-bottom:8px!important;font-size:17px;line-height:23px}
+  .kpc-field-religion-hand{left:-23px;font-size:19px}
+  .kpc.kpc-field-religion button.kpc-field-religion-catch{right:44px}
+  .kpc.kpc-field-religion .kpc-field-religion-pal p{font-size:22px;line-height:31px}
 }
-@media (prefers-reduced-motion:reduce){.kpc.kpc-field-religion *{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.kpc.kpc-field-religion *{transition:none!important;animation:none!important}}
 
 @container (min-width:1020px){.markdown-preview-view .kpc.kpc.kpc-field-religion{width:1000px;max-width:none}}
-@container fr (max-width:860px){.kpc.kpc-field-religion .kpc-field-religion-foot p{text-align:left}}
 
-@container fr (min-width:861px) and (max-width:1040px){
-  .kpc.kpc-field-religion .kpc-field-religion-init,.kpc.kpc-field-religion .kpc-field-religion-init img{width:160px}
-  .kpc.kpc-field-religion .kpc-field-religion-init{margin-right:18px!important;shape-outside:inset(0 -18px -6px 0)}
-  .kpc.kpc-field-religion p.kpc-field-religion-open{font-size:18px}
-  .kpc.kpc-field-religion .kpc-field-religion-inc{font-size:25px;letter-spacing:.15em}
-  .kpc.kpc-field-religion p.kpc-field-religion-thesis{font-size:31px}
-  .kpc.kpc-field-religion .kpc-field-religion-gl p{font-size:15px}
-}
-.kpc.kpc-field-religion .kpc-field-religion-init.kpc-field-religion-plain{width:auto;font-size:118px;line-height:1;color:var(--vi);shape-outside:none}
+
+.kpc.kpc.kpc.kpc.kpc-field-religion button.kpc-field-religion-knob, .kpc.kpc.kpc.kpc.kpc-field-religion button.kpc-field-religion-ebony { background:radial-gradient(ellipse at 38% 28%,#fbf6e6,#e8dcbc 60%,#bfae86)!important; color:#1a0c04!important; text-shadow:none!important; border-style:solid!important }
+.kpc.kpc.kpc.kpc.kpc-field-religion button.kpc-field-religion-knob { border-color:#2a1408!important }
+.kpc.kpc.kpc.kpc.kpc-field-religion button.kpc-field-religion-ebony { border-color:#17120f!important }
+.kpc.kpc.kpc.kpc.kpc-field-religion button.kpc-field-religion-knob.kpc-field-religion-out { color:#7a0f06!important }
+.kpc.kpc.kpc.kpc.kpc-field-religion button :is(span) { color:inherit!important }
+.kpc.kpc.kpc.kpc.kpc-field-religion .kpc-field-religion-foot button.kpc-sound { color:#e8dcc0!important; opacity:.85 }
 
 
 body .kms.kms.kms.kms.kms.kms.kms.kms.level-field.hue-15{--rv:186,106,220;--rvl:#d5a6ea}
@@ -2702,6 +2840,17 @@ body .markdown-preview-view.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.field-re
  body .markdown-preview-view.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.field-religion .el-pre:has(.kpc) { margin-left:-20px!important; margin-right:-20px!important }
  body .markdown-preview-view.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.field-religion .el-div:has(>.callout[data-callout="gist"]) { float:none; width:auto; margin:0!important }
  body .markdown-preview-view.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.field-religion .el-h2 h2:is(h2) { font-size:23px!important }
+}
+
+
+
+body .markdown-preview-view.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.field-religion { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .55 0 0 0 0 .45 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='152'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.55' stroke-width='3'%3E%3Cpath d='M0 1.5H360M0 77.5H360M70 1.5V77.5M250 1.5V77.5M160 77.5V152M340 77.5V152'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff0d0' stroke-opacity='.07' stroke-width='1.5'%3E%3Cpath d='M0 4H360M0 80H360'/%3E%3C/g%3E%3C/svg%3E"), #19130f!important }
+body .markdown-preview-view.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.field-religion .markdown-preview-sizer { border-top:10px solid #3d2312!important; background:
+    repeating-linear-gradient(180deg,#c9a44e 0 9px,#2a221a 9px 11px,#9a762f 11px 20px,#2a221a 20px 22px,#d9bd72 22px 30px,#2a221a 30px 32px) left 14px top/9px 100% no-repeat, repeating-linear-gradient(180deg,#24447e 0 8px,#2a221a 8px 10px,#e6dcc0 10px 17px,#2a221a 17px 19px,#8c2b22 19px 28px,#2a221a 28px 30px,#e6dcc0 30px 37px,#2a221a 37px 39px,#2f6248 39px 47px,#2a221a 47px 49px,#e6dcc0 49px 56px,#2a221a 56px 58px) left 26px top/10px 100% no-repeat, repeating-linear-gradient(180deg,#c9a44e 0 9px,#2a221a 9px 11px,#9a762f 11px 20px,#2a221a 20px 22px,#d9bd72 22px 30px,#2a221a 30px 32px) left 39px top/9px 100% no-repeat,
+    repeating-linear-gradient(180deg,#c9a44e 0 9px,#2a221a 9px 11px,#9a762f 11px 20px,#2a221a 20px 22px,#d9bd72 22px 30px,#2a221a 30px 32px) right 14px top/9px 100% no-repeat, repeating-linear-gradient(180deg,#24447e 0 8px,#2a221a 8px 10px,#e6dcc0 10px 17px,#2a221a 17px 19px,#8c2b22 19px 28px,#2a221a 28px 30px,#e6dcc0 30px 37px,#2a221a 37px 39px,#2f6248 39px 47px,#2a221a 47px 49px,#e6dcc0 49px 56px,#2a221a 56px 58px) right 26px top/10px 100% no-repeat, repeating-linear-gradient(180deg,#c9a44e 0 9px,#2a221a 9px 11px,#9a762f 11px 20px,#2a221a 20px 22px,#d9bd72 22px 30px,#2a221a 30px 32px) right 39px top/9px 100% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .55 0 0 0 0 .45 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(90deg,#2a221a 0 56px,#211a15 56px calc(100% - 56px),#2a221a calc(100% - 56px))!important }
+@container pg (max-width:600px) {
+  body .markdown-preview-view.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.field-religion .markdown-preview-sizer { background:repeating-linear-gradient(180deg,#24447e 0 8px,#2a221a 8px 10px,#e6dcc0 10px 17px,#2a221a 17px 19px,#8c2b22 19px 28px,#2a221a 28px 30px,#e6dcc0 30px 37px,#2a221a 37px 39px,#2f6248 39px 47px,#2a221a 47px 49px,#e6dcc0 49px 56px,#2a221a 56px 58px) left 4px top/7px 100% no-repeat, repeating-linear-gradient(180deg,#24447e 0 8px,#2a221a 8px 10px,#e6dcc0 10px 17px,#2a221a 17px 19px,#8c2b22 19px 28px,#2a221a 28px 30px,#e6dcc0 30px 37px,#2a221a 37px 39px,#2f6248 39px 47px,#2a221a 47px 49px,#e6dcc0 49px 56px,#2a221a 56px 58px) right 4px top/7px 100% no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .55 0 0 0 0 .45 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"), #211a15!important }
 }
 
 
