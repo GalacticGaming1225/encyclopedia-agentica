@@ -551,6 +551,7 @@ mark { background: var(--text-highlight-bg, rgba(255,208,0,.4)); color: inherit;
 .article.article.article .callout[data-callout="cards"] ul:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(auto-fit, minmax(max(190px, 34%), 1fr)); }
 
 
+
 .article.article.article .callout[data-callout-metadata~="engraved"] .callout-content p { position: relative; overflow: hidden; line-height: 0; margin: 0; isolation: isolate; filter: var(--engrave); }
 .article.article.article .callout[data-callout-metadata~="engraved"] img { width: 100%; filter: grayscale(1) contrast(1.15); }
 .article.article.article .callout[data-callout-metadata~="engraved"] .callout-content p::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; background: repeating-linear-gradient(-32deg, #000 0, #fff 1.8px, #000 3.6px); mix-blend-mode: overlay; opacity: .8; }

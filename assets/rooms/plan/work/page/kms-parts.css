@@ -70,6 +70,8 @@
 .kms.kms.kms.level-category .callout[data-callout="backdrop"] img { height:250px; }
 .kms.kms.kms.level-core .callout[data-callout="backdrop"] img { height:220px; object-position:50% 55%; }
 .kms.kms.kms.level-subpage .callout[data-callout="backdrop"] img { height:240px; object-position:50% 40%; }
+
+.kms.kms.kms.level-subpage .callout.callout[data-callout="backdrop"] img[src*="/profile_banners/"] { height:auto; aspect-ratio:3/1; }
 .kms.kms.kms.level-subpage .callout[data-callout="backdrop"] .callout-title { font-size:28px; }
 
 
