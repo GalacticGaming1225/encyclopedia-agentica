@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("cz",{"czechoslovakia":[780,73,3039],"czech":[4572],"cz":[6679]});
+window.SEARCH_SHARD("cz",{"czechoslovakia":[780,73,3039],"czech":[4570],"cz":[6677]});

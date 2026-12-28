@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("cq",{"cqdx":[7582]});
+window.SEARCH_SHARD("cq",{"cqdx":[7580]});

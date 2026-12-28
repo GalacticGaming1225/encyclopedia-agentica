@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("tf",{"tflops":[7446],"tf":[7483]});
+window.SEARCH_SHARD("tf",{"tflops":[7444],"tf":[7481]});

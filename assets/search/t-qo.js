@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("qo",{"qorban":[6770]});
+window.SEARCH_SHARD("qo",{"qorban":[6768]});

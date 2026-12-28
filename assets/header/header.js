@@ -4626,7 +4626,7 @@ KPiece.kinds['field-society'] = function (root, d, t) {
   }
   /* ---------- the sound: nothing exists until the left knob is pressed ---------- */
   var live = false, vol = .7, cur = -1, ac = null, master, sg, wg, wosc, songG, hp, lp, el = null, plain = null, usePlain = false,
-    at = [], failed = [], waiting = 0, blocked = false, playing = false, watch = 0, crackle = 0, home = null, lastMark = Math.round(pos);
+    failed = [], waiting = 0, blocked = false, playing = false, watch = 0, crackle = 0, home = null, lastMark = Math.round(pos);
   function click(o) { if (window.KPiece && KPiece.sound) KPiece.sound.hit(o); }
   function ramp(param, v, secs) { param.setTargetAtTime(v, ac.currentTime, secs || .06); }
   function build() {
@@ -4643,9 +4643,10 @@ KPiece.kinds['field-society'] = function (root, d, t) {
   }
   // one element for the whole set; it goes through the filters when the other site allows it, and plays plainly when it does not
   function player(cross) {
-    var a = new Audio(); a.loop = true; a.preload = 'auto';
+    var a = new Audio(); a.preload = 'auto';
     if (cross) { a.crossOrigin = 'anonymous'; try { ac.createMediaElementSource(a).connect(hp); } catch (z) { a.removeAttribute('crossorigin'); } }
-    a.addEventListener('loadedmetadata', function () { if (a.dataset.i && at[+a.dataset.i]) a.currentTime = at[+a.dataset.i]; });
+    a.addEventListener('loadedmetadata', function () { a.currentTime = first(+a.dataset.i); });      // straight to the part people know
+    a.addEventListener('ended', function () { if (live && a === active()) { a.currentTime = first(+a.dataset.i); a.play(); } });
     a.addEventListener('playing', function () { if (a === active()) { playing = true; paint(); } });
     a.addEventListener('error', function () {
       if (a !== active() || cur < 0 || !a.getAttribute('src')) return;
@@ -4655,11 +4656,12 @@ KPiece.kinds['field-society'] = function (root, d, t) {
     });
     return a;
   }
+  function first(i) { return S[i] && S[i].song.from || 0; }
   function active() { return usePlain ? plain : el; }
   function cue(i) {
     clearTimeout(waiting);
     if (!live || i === cur) return;
-    var a = active(); if (a && cur >= 0 && a.currentTime) at[cur] = a.currentTime;
+    var a = active();
     if (el) el.pause(); if (plain) plain.pause();
     if (usePlain && a === plain && plain && plain.dataset.i !== String(i)) usePlain = false;   // each record gets the filtered path first
     cur = i; playing = false; blocked = false;
@@ -4670,7 +4672,7 @@ KPiece.kinds['field-society'] = function (root, d, t) {
   }
   function line(i, state) {
     var s = S[i].song, a = '<a class="external-link" href="' + e(s.page) + '" target="_blank" rel="noopener">' + e(s.title) + '</a>',
-      by = ' \u00b7 ' + e(s.by) + ', ' + e(s.year) + (s.label ? ', ' + e(s.label) : '') + (s.credit ? ' (' + e(s.credit) + ')' : '');
+      by = ' \u00b7 ' + e(s.by) + (s.year ? ', ' + e(s.year) : '') + (s.label ? ', ' + e(s.label) : '') + (s.credit ? ' (' + e(s.credit) + ')' : '');
     return state === 'off' ? 'The set is off. On this station: ' + a + by : state === 'between' ? 'Between stations: static' :
       state === 'failed' ? 'This record would not load, soft static only: ' + a + by : state === 'blocked' ? 'Switch the set off and on again to hear ' + a + by :
       (state === 'wait' ? 'Warming up: ' : 'Playing: ') + a + by;
@@ -4679,17 +4681,17 @@ KPiece.kinds['field-society'] = function (root, d, t) {
   function hear() {
     if (!nowLine) return;
     var near = Math.round(pos), off = Math.abs(pos - near);
-    var g = off <= .03 ? 1 : Math.pow(Math.max(0, 1 - (off - .03) / .42), 1.6);   // how much of the record comes through
+    var g = off <= .12 ? 1 : Math.pow(Math.max(0, 1 - (off - .12) / .38), 1.6);   // how much of the record comes through
     if (live && near !== lastMark) { lastMark = near; click({ noise: 1, f: 3600, q: 2, gain: .09, decay: .012 }); }
-    if (live && cur !== goal) { clearTimeout(waiting); waiting = setTimeout(function () { cue(goal); paint(); }, 240); }   // goal: where the needle is bound
-    var have = live && cur >= 0 ? (function () { var f = Math.abs(pos - cur); return f <= .03 ? 1 : Math.pow(Math.max(0, 1 - (f - .03) / .42), 1.6); })() : 0;
+    if (live && cur !== goal) { clearTimeout(waiting); waiting = setTimeout(function () { cue(goal); paint(); }, 90); }   // goal: where the needle is bound
+    var have = live && cur >= 0 ? (function () { var f = Math.abs(pos - cur); return f <= .12 ? 1 : Math.pow(Math.max(0, 1 - (f - .12) / .38), 1.6); })() : 0;
     var broken = live && cur >= 0 && failed[cur];
     if (live && ac) {
-      ramp(sg.gain, broken && off < .2 ? .03 : .006 + .085 * (1 - g));
+      ramp(sg.gain, broken && off < .2 ? .01 : .0015 + .03 * (1 - g));
       wosc.frequency.setTargetAtTime(90 + Math.min(.5, off) * 2600, ac.currentTime, .03);
-      ramp(wg.gain, .024 * Math.sin(Math.PI * Math.min(1, off / .5)), .05);
-      hp.frequency.value = off <= .03 ? 60 : 380; lp.frequency.value = off <= .03 ? 9000 : 2600;
-      ramp(songG.gain, usePlain ? 0 : have * .9, .08);
+      ramp(wg.gain, .008 * Math.sin(Math.PI * Math.min(1, off / .5)), .05);
+      hp.frequency.value = off <= .12 ? 60 : 380; lp.frequency.value = off <= .12 ? 9000 : 2600;
+      ramp(songG.gain, usePlain ? 0 : have * .9 * (cur >= 0 && S[cur].song.gain || 1), .04);
     }
     var a = active(); if (a) a.volume = usePlain ? have * vol : 1;
     var state = !live ? 'off' : g < .12 ? 'between' : failed[near] ? 'failed' : blocked ? 'blocked' : (cur === near && playing) ? 'on' : 'wait';
@@ -4714,11 +4716,10 @@ KPiece.kinds['field-society'] = function (root, d, t) {
       home = whereAmI(); watch = setInterval(function () { if (gone()) power(false); }, 500);
       crackle = setInterval(function () {
         var far = Math.abs(pos - Math.round(pos));
-        if (Math.random() < .04 + far * .9) click({ noise: 1, f: 900 + Math.random() * 4000, q: 1.5, gain: (.015 + far * .09) * vol, decay: .008 + Math.random() * .02 });
+        if (Math.random() < .01 + far * .4) click({ noise: 1, f: 900 + Math.random() * 4000, q: 1.5, gain: (.006 + far * .04) * vol, decay: .008 + Math.random() * .02 });
       }, 130);
     } else {
       live = false; clearTimeout(waiting); clearInterval(watch); clearInterval(crackle);
-      var a = active(); if (a && cur >= 0 && a.currentTime) at[cur] = a.currentTime;
       if (el) el.pause(); if (plain) plain.pause(); cur = -1; playing = false; usePlain = false;
       if (window.KPiece && KPiece.sound) KPiece.sound.stop();
       click({ noise: 1, f: 1500, q: 2, gain: .45, decay: .022 });
@@ -4760,7 +4761,7 @@ KPiece.kinds['field-society'] = function (root, d, t) {
     i = Math.max(0, Math.min(N - 1, i)); cancelAnimationFrame(raf); goal = i;
     if (t.calm) { pos = i; cue(i); paint(); return; }
     cue(i);
-    var from = pos, ms = 420 + Math.min(5, Math.abs(i - from)) * 170, t0 = null;
+    var from = pos, ms = 260 + Math.min(5, Math.abs(i - from)) * 80, t0 = null;
     raf = requestAnimationFrame(function step(now) {
       if (t0 === null) t0 = now;
       var k = Math.min(1, (now - t0) / ms), q = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;

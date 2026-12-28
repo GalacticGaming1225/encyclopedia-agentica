@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("vk",{"vk35":[8740]});
+window.SEARCH_SHARD("vk",{"vk35":[8738]});
