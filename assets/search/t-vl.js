@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("vl",{"vladimir":[855,422,1981,290],"vlt":[5353]});
+window.SEARCH_SHARD("vl",{"vladimir":[855,422,1981,290]});
