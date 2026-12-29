@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("ek",{"ekeinos":[6317],"ekklesia":[6115,243]});
+window.SEARCH_SHARD("ek",{"ekeinos":[6314],"ekklesia":[6112,243]});

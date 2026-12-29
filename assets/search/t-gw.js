@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("gw",{"gw":[7230,290,123],"gwely":[737],"gwyn":[3846]});
+window.SEARCH_SHARD("gw",{"gw":[7227,290,123],"gwely":[737],"gwyn":[3844]});

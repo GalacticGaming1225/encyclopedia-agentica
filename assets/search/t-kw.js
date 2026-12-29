@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("kw",{"kwakwaka":[2477,4117],"kwazulu":[2931,2481]});
+window.SEARCH_SHARD("kw",{"kwakwaka":[2476,4115],"kwazulu":[2930,2479]});

@@ -1549,7 +1549,6 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoni
 https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/first-fact-that-misfits/
 https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/first-hearers-of-scripture/
 https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/five-standards-for-disposal/
-https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/five-structural-gaps-in-agentia/
 https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/fixed-rules-and-changeable-policy/
 https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/focal-points/
 https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/forecasting-and-prediction/
@@ -3791,7 +3790,6 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-syst
 https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/numbers-as-structured-facts/
 https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/numeric-claim-checking/
 https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/obeying-without-consenting/
-https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/objections-to-agentia/
 https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/objections-to-hysteresis-law/
 https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/objections-to-structural-agentism/
 https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/offline-checks-of-compiled-context/
@@ -4327,7 +4325,6 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-syst
 https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/the-turn-window/
 https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/the-twenty-five-abolitions/
 https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/the-unexplained-claim/
-https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/the-universal-promise-contradiction/
 https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/the-university-as-vessel/
 https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/the-unowned-agent-portrait/
 https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/the-unrepeated-sacrifice/
@@ -8870,3 +8867,6 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/work-property-and-eco
 https://galacticgaming1225.github.io/encyclopedia-agentica/worker-independence/
 https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/empire-of-agentia/
 https://galacticgaming1225.github.io/encyclopedia-agentica/the-music/
+https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/five-comparisons-that-test-agentia/
+https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/agentia-and-its-critics/
+https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/who-the-promise-of-authorship-is-for/

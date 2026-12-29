@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("sj",{"sju":[843],"sjuhundra":[6459],"sjukhus":[4313],"sjwells53":[3358,1440]});
+window.SEARCH_SHARD("sj",{"sju":[843],"sjuhundra":[6456],"sjukhus":[4311],"sjwells53":[3357,1438]});
