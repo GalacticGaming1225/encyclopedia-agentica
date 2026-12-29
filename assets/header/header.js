@@ -13804,5 +13804,36 @@ KPiece.kinds.printshop = function (root, d, t) {
   mountPress(root, d, { open: function (p, e) { if (window.app && window.app.workspace) window.app.workspace.openLinkText(p, '', !!(e && (e.ctrlKey || e.metaKey))); else if (d.ways && d.ways[p]) location.href = d.ways[p]; } });
 };
 /*!design end*/
+/*!design d-0b9dc6d1*/
+/* empirehall: the Great Seal where the piece stands, and each office's seal hung over its own nameplate in the article. Pictures: media/empire-seals. */
+KPiece.kinds.empirehall = function (root, d) {
+  var obs = window.app && window.app.vault ? window.app : null;
+  function src(f) {
+    if (d.base) return d.base + f;
+    if (obs) return obs.vault.adapter.getResourcePath(obs.vault.configDir + "/plugins/encyclopedia-rooms/media/empire-seals/" + f);
+    return (document.body.dataset.root || "") + "assets/header/media/empire-seals/" + f + (d.v ? "?v=" + d.v : "");
+  }
+  function seal(key, name, cls) {
+    var i = document.createElement("img"), s = d.sizes[key];
+    i.className = cls; i.width = s[0]; i.height = s[1]; i.decoding = "async"; i.draggable = false;
+    i.alt = name; i.src = src(key + ".webp");
+    return i;
+  }
+  root.textContent = "";
+  root.appendChild(seal("great", "Great Seal of the Empire of Agentia", "eh-great"));
+  function hang() {
+    var all = document.querySelectorAll('.callout[data-callout^="office-"]');
+    for (var n = 0; n < all.length; n++) {
+      var c = all[n], key = c.getAttribute("data-callout").slice(7);
+      if (d.sizes[key] && !c.querySelector(":scope > .eh-seal")) c.insertBefore(seal(key, "Seal: " + d.names[key], "eh-seal"), c.firstChild);
+    }
+  }
+  hang();
+  if (window.__ehHang) window.__ehHang.disconnect();
+  var waiting = 0;
+  window.__ehHang = new MutationObserver(function () { if (!waiting) waiting = requestAnimationFrame(function () { waiting = 0; hang(); }); });
+  window.__ehHang.observe(document.body, { childList: true, subtree: true });
+};
+/*!design end*/
 
 for(const s of document.querySelectorAll('script.kpc-data')){const r=s.previousElementSibling,D=JSON.parse(s.textContent);KPiece(r,D);const way=()=>{for(const a of r.querySelectorAll('a[data-href]')){const u=(D.ways||{})[a.dataset.href];if(u!=null){a.setAttribute('href',u||'./');a.removeAttribute('data-href')}}};way();r.addEventListener('click',way,true);new MutationObserver(way).observe(r,{childList:true,subtree:true,attributes:true,attributeFilter:['data-href']})}
