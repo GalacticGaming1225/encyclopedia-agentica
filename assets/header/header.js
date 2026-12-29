@@ -4843,6 +4843,12 @@ vec3 env(vec3 r, float rough){ float k=1.0+rough*rough*14.0;
   return c; }
 vec3 bumpN(vec3 N, float h, float amt){ vec3 dpx=dFdx(vP), dpy=dFdy(vP); float hx=dFdx(h), hy=dFdy(h); vec3 r1=cross(dpy,N), r2=cross(N,dpx); float det=dot(dpx,r1);
   vec3 g=sign(det)*(hx*r1+hy*r2); return normalize(abs(det)*N-g*amt); }
+// the same bump from the height's own slope in the thing's space: smooth at every pixel, where screen differences make blocks
+vec3 bumpG(vec3 N, vec3 gh, float amt){ vec3 dpx=dFdx(vP), dpy=dFdy(vP); float hx=dot(gh,dFdx(vL)), hy=dot(gh,dFdy(vL)); vec3 r1=cross(dpy,N), r2=cross(N,dpx); float det=dot(dpx,r1);
+  vec3 g=sign(det)*(hx*r1+hy*r2); return normalize(abs(det)*N-g*amt); }
+float hBub(vec3 q){ return smoothstep(0.58,0.78,N3(q*230.0+vec3(0,-uTime*2.2,0))); }
+float hBl(vec3 q){ mat3 R=mat3(0.00,0.80,0.60,-0.80,0.36,-0.48,-0.60,-0.48,0.64); return smoothstep(0.50,0.76,0.6*N3(R*q*190.0)+0.4*N3(q*410.0+3.0)); }
+#define SLOPE(f,q,h0) (vec3(f((q)+vec3(4e-4,0,0))-h0, f((q)+vec3(0,4e-4,0))-h0, f((q)+vec3(0,0,4e-4))-h0)/4e-4)
 void main(){
   if(uFilm.x>0.0){ vec3 a=uAlb*vC; if((uHas&1)!=0) a*=pow(texture(uMap,vU,uFilm.y).rgb,vec3(2.2)); o=vec4(mix(uFilmBg, a*uFilmBg*1.1, min(uFilm.x*1.1,1.0)),1.0); return; }
   vec3 Vv=normalize(uEye-vP), N=normalize(vN); if(dot(N,Vv)<0.0 && !gl_FrontFacing) N=-N;
@@ -4916,13 +4922,13 @@ void main(){
     if(k==2){ float p=uFront-(vL.x+0.085)/0.17+(n-0.5)*0.45; float grey=smoothstep(-0.2,0.12,p), br=smoothstep(0.18,0.55,p);
       vec3 c0=texture(uMap,vU).rgb; vec3 gc=vec3(dot(c0,vec3(0.3,0.5,0.2)))*vec3(0.80,0.75,0.70);
       alb=uAlb*vC*pow(mix(mix(c0,gc,grey),min(texture(uMap3,vU).rgb*vec3(1.7,1.35,1.05),vec3(1)),br),vec3(2.2)); sss*=1.0-grey; rough=mix(rough,texture(uMR3,vU).g,br);
-      float bub=smoothstep(0.60,0.74,N3(q*230.0+vec3(0,-uTime*2.2,0)))*smoothstep(-0.1,0.1,p)*(1.0-smoothstep(0.9,1.4,p)); rough=mix(rough,0.07,bub); alb=mix(alb,vec3(0.35,0.24,0.13),bub*0.5); N=bumpN(N,bub,0.0035);
+      float bub=smoothstep(0.60,0.74,N3(q*230.0+vec3(0,-uTime*2.2,0)))*smoothstep(-0.1,0.1,p)*(1.0-smoothstep(0.9,1.4,p)); rough=mix(rough,0.07,bub); alb=mix(alb,vec3(0.35,0.24,0.13),bub*0.5); if(bub>0.001){ float m=smoothstep(-0.1,0.1,p)*(1.0-smoothstep(0.9,1.4,p)); vec3 gq=SLOPE(hBub,q,hBub(q))*m; N=bumpG(N,gq*R,0.0035); }
       emit+=vec3(2.0,0.4,0.05)*smoothstep(0.035,0.0,abs(p-0.22))*uBoil*smoothstep(0.45,0.65,n2)*0.7; }
     else { float d=clamp((vL.x+0.112)/0.12,0.0,1.6); float p=uFront-d+(n-0.5)*0.42+(n2-0.5)*0.12;
       float red=smoothstep(-0.3,0.05,p), blist=smoothstep(0.0,0.2,p)*(1.0-smoothstep(0.55,0.8,p)), brown=smoothstep(0.28,0.6,p);
       float edge=1.0-smoothstep(0.0,0.3,d); float ch=smoothstep(0.66,0.86,p+(n2-0.5)*0.5+edge*0.22)*smoothstep(0.36,0.52,n+edge*0.3);
-      alb=mix(alb,vec3(0.36,0.035,0.018),red*0.82); float b=smoothstep(0.54,0.72,0.6*N3(R*q*190.0)+0.4*N3(q*410.0+3.0))*blist; N=bumpN(N,b,0.0035); alb=mix(alb,vec3(0.62,0.27,0.13),b*0.7); rough=mix(rough,0.14,max(b,blist*0.6));
-      alb=mix(alb,vec3(0.11,0.032,0.012),brown*0.85); alb=mix(alb,vec3(0.006,0.004,0.003)+vec3(0.05,0.035,0.028)*smoothstep(0.55,0.75,N3(R*q*260.0)),ch); rough=mix(rough,0.75,ch); N=bumpN(N,ch*fbm(q*240.0),0.0025);
+      alb=mix(alb,vec3(0.36,0.035,0.018),red*0.82); float b=smoothstep(0.54,0.72,0.6*N3(R*q*190.0)+0.4*N3(q*410.0+3.0))*blist; if(blist>0.001){ vec3 gq=SLOPE(hBl,q,hBl(q))*blist; N=bumpG(N,gq*R,0.0035); } alb=mix(alb,vec3(0.62,0.27,0.13),b*0.7); rough=mix(rough,0.14,max(b,blist*0.6));
+      alb=mix(alb,vec3(0.11,0.032,0.012),brown*0.85); alb=mix(alb,vec3(0.006,0.004,0.003)+vec3(0.05,0.035,0.028)*smoothstep(0.55,0.75,N3(R*q*260.0)),ch); rough=mix(rough,0.75,ch); if(ch>0.001){ float h0=fbm(q*240.0); vec3 gq=vec3(fbm((q+vec3(4e-4,0,0))*240.0)-h0, fbm((q+vec3(0,4e-4,0))*240.0)-h0, fbm((q+vec3(0,0,4e-4))*240.0)-h0)/4e-4*ch; N=bumpG(N,gq*R,0.0025); }
       float crack=smoothstep(0.035,0.0,abs(fbm(R*q*95.0)-0.5))*ch; emit+=vec3(1.5,0.22,0.02)*crack*uBoil*smoothstep(0.45,0.7,N3(q*40.0+uTime*0.6)); sss*=1.0-brown;
       float rim=smoothstep(0.075,0.0,abs(p+(n2-0.5)*0.5+edge*0.22-0.69))*smoothstep(0.36,0.5,n+edge*0.3);
       emit+=vec3(4.2,0.85,0.07)*rim*uBoil*(0.55+0.45*sin(uTime*2.3+n*30.0)); } }
@@ -4962,14 +4968,16 @@ precision highp float; uniform vec3 uAlb; out vec4 o; void main(){ o=vec4(uAlb,1
 // ribbons (sparks, arcs) and soft puffs (smoke, dust)
 const PVS = `#version 300 es
 precision highp float; layout(location=0) in vec4 aA; layout(location=1) in vec4 aB; layout(location=2) in vec4 aC;
-uniform mat4 uVP; uniform vec3 uEye; out vec2 q; out vec4 c; out float ty;
+uniform mat4 uVP; uniform vec3 uEye; uniform float uPix; out vec2 q; out vec4 c; out float ty;
 void main(){ vec2 k=vec2(float(gl_VertexID&1), float(gl_VertexID>>1))*2.0-1.0; c=aC; ty=aB.w; vec3 p;
-  if(aB.w<0.5){ vec3 d=aB.xyz-aA.xyz; vec3 s=normalize(cross(d, uEye-aA.xyz)+1e-7); p=mix(aA.xyz,aB.xyz,k.x*0.5+0.5)+s*k.y*aA.w; }
-  else { vec3 f=normalize(uEye-aA.xyz), r=normalize(cross(vec3(0,1,0),f)), u=cross(f,r); p=aA.xyz+(r*k.x+u*k.y)*aA.w; }
+  float least=uPix*distance(uEye,aA.xyz)*1.6, w=max(aA.w,least), thin=aA.w/w;
+  if(aB.w<0.5){ vec3 d=aB.xyz-aA.xyz; vec3 s=normalize(cross(d, uEye-aA.xyz)+1e-7), along=normalize(d+1e-7); p=mix(aA.xyz-along*w,aB.xyz+along*w,k.x*0.5+0.5)+s*k.y*w*1.3; c.rgb*=thin; }
+  else { vec3 f=normalize(uEye-aA.xyz), r=normalize(cross(vec3(0,1,0),f)), u=cross(f,r); p=aA.xyz+(r*k.x+u*k.y)*w; c.a*=thin*thin; if(ty>1.5) c.rgb*=thin; }
   q=k; gl_Position=uVP*vec4(p,1.0); }`;
 const PFS = `#version 300 es
 precision highp float; in vec2 q; in vec4 c; in float ty; out vec4 o;
-void main(){ if(ty<0.5){ float a=1.0-q.y*q.y; o=vec4(c.rgb*a*a,0.0); } else { float a=max(1.0-dot(q,q),0.0); o=vec4(c.rgb*a*a*c.a, a*a*c.a*(ty<1.5?1.0:0.0)); } }`;
+void main(){ if(ty<0.5){ float t=q.x*0.5+0.5, wide=0.35+0.65*sin(3.14159*pow(t,0.7)); float y=q.y/wide; float a=max(1.0-y*y,0.0); a*=a*smoothstep(0.0,0.45,t)*(1.0-smoothstep(0.8,1.0,t)); o=vec4(c.rgb*a*1.35,0.0); }
+  else { float a=max(1.0-dot(q,q),0.0); o=vec4(c.rgb*a*a*c.a, a*a*c.a*(ty<1.5?1.0:0.0)); } }`;
 const QVS = `#version 300 es
 out vec2 uv; void main(){ vec2 p=vec2((gl_VertexID<<1)&2, gl_VertexID&2); uv=p; gl_Position=vec4(p*2.0-1.0,0,1); }`;
 // dusty air: the projector's beam and the glare of the glass and the screen
@@ -5096,11 +5104,11 @@ class Renderer {
         [mt.map,mt.mr,mt.nmap].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t||this.blank)});}
       if(d.cull){gl.enable(gl.CULL_FACE)}else gl.disable(gl.CULL_FACE);
       gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_INT,0)} }
-  targets(W,H){if(this.T&&this.T.W===W&&this.T.H===H)return this.T;const gl=this.gl;if(this.T)for(const k of['hdr','vol','b1','b2'])this.drop(this.T[k]);
+  targets(W,H){if(this.T&&this.T.W===W&&this.T.H===H)return this.T;let vw,bw;const gl=this.gl;if(this.T)for(const k of['hdr','vol','h','b1','b2'])this.drop(this.T[k]);
     if(this.ms){gl.deleteFramebuffer(this.ms.f);gl.deleteRenderbuffer(this.ms.c);gl.deleteRenderbuffer(this.ms.d)}
     const samples=Math.min(4,gl.getParameter(gl.MAX_SAMPLES)), rb=F=>{const r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,F,W,H);return r};
     const ms=this.ms={f:gl.createFramebuffer(),c:rb(gl.RGBA16F),d:rb(gl.DEPTH_COMPONENT32F)}; gl.bindFramebuffer(gl.FRAMEBUFFER,ms.f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,ms.c); gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,ms.d);
-    return this.T={W,H,hdr:this.fbo(W,H,gl.RGBA16F,true),vol:this.fbo(W>>1,H>>1,gl.RGBA16F),b1:this.fbo(W>>2,H>>2,gl.RGBA16F),b2:this.fbo(W>>2,H>>2,gl.RGBA16F)}}
+    return this.T={W,H,hdr:this.fbo(W,H,gl.RGBA16F,true),vol:this.fbo(vw=Math.min(W>>1,720),Math.round(vw*H/W),gl.RGBA16F),h:this.fbo(W>>1,H>>1,gl.RGBA16F),b1:this.fbo(bw=Math.min(W>>2,480),Math.round(bw*H/W),gl.RGBA16F),b2:this.fbo(bw,Math.round(bw*H/W),gl.RGBA16F)}}
   // silhouette of the listed things from the given camera, kept for the burn
   burnMask(list,cam,s,asp){const gl=this.gl,F=this.mask;gl.bindFramebuffer(gl.FRAMEBUFFER,F.f);gl.viewport(0,0,F.w,F.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
     const P=this.msk;gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.uVP,false,M.mul(M.persp(cam.fov*Math.PI/180,asp,0.05,12),M.look(cam.eye,cam.at)));this.draws(P,list.map(d=>({...d,mat:{...d.mat,alb:d.tag==='person'?[1,1,0]:[1,0,0]}})),s,0);gl.bindVertexArray(null);
@@ -5112,10 +5120,11 @@ class Renderer {
     const look=(e,at)=>M.look(e,at,Math.abs(V.norm(V.sub(at,e))[1])>0.98?[0,0,1]:[0,1,0]);
     const sh=[M.mul(persp(s.key.fov,1),look(s.key.p,s.key.at)), M.mul(persp(2.0,1,0.02),look(s.phone.c,V.add(s.phone.c,s.phone.n))), s.pj.m, M.mul(persp(2.2,1,0.02),look(s.screen.c,V.add(s.screen.c,s.screen.n)))];
     // shadows
-    gl.bindFramebuffer(gl.FRAMEBUFFER,this.shadow.f);gl.viewport(0,0,2048,2048);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
+    const at_=performance.now(), fresh=!this.shFresh||at_-(this.drewAt||0)>60; this.shFresh=fresh; this.drewAt=at_;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,this.shadow.f);gl.viewport(0,0,2048,2048);if(fresh)gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
     let P=this.dep;gl.useProgram(P.p);const common=(p)=>{gl.uniform1f(p.u.uTime,s.time);gl.uniform1f(p.u.uBoil,s.boil);gl.uniform1f(p.u.uBurnT,s.threadBurn);gl.uniform4fv(p.u.uDent,s.dents)};common(P);
     const on=[true, s.phone.col[0]>0, s.pj.col[0]>0, s.screen.col[0]>0];
-    for(let i=0;i<4;i++){if(!on[i])continue;gl.viewport((i%2)*1024,(i>>1)*1024,1024,1024);gl.uniformMatrix4fv(P.u.uVP,false,sh[i]);this.draws(P,s.list,s,i+1)}
+    for(let i=0;i<4&&fresh;i++){if(!on[i])continue;gl.viewport((i%2)*1024,(i>>1)*1024,1024,1024);gl.uniformMatrix4fv(P.u.uVP,false,sh[i]);this.draws(P,s.list,s,i+1)}
     gl.disable(gl.POLYGON_OFFSET_FILL);
     const c=s.cam,asp=W/Hh,vp=M.mul(M.persp(c.fov*Math.PI/180,asp,0.05,12),M.look(c.eye,c.at));
     gl.bindFramebuffer(gl.FRAMEBUFFER,this.ms.f);gl.viewport(0,0,W,Hh);gl.clearColor(0.0015,0.0012,0.001,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -5136,7 +5145,7 @@ class Renderer {
     this.draws(P,s.list.filter(d=>!d.mat.glass),s,0);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);this.draws(P,s.list.filter(d=>d.mat.glass),s,0);gl.depthMask(true);gl.disable(gl.BLEND);
     // sparks, smoke, motes
-    if(s.parts.length){const n=Math.min(s.parts.length/12,6000);gl.useProgram(this.part.p);gl.uniformMatrix4fv(this.part.u.uVP,false,vp);gl.uniform3fv(this.part.u.uEye,c.eye);gl.disable(gl.CULL_FACE);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    if(s.parts.length){const n=Math.min(s.parts.length/12,6000);gl.useProgram(this.part.p);gl.uniformMatrix4fv(this.part.u.uVP,false,vp);gl.uniform3fv(this.part.u.uEye,c.eye);gl.uniform1f(this.part.u.uPix,2*Math.tan(c.fov*Math.PI/360)/Hh);gl.disable(gl.CULL_FACE);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
       gl.bindVertexArray(this.pvao);gl.bindBuffer(gl.ARRAY_BUFFER,this.pbuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array(s.parts.slice(0,n*12)));gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);gl.disable(gl.BLEND);gl.depthMask(true)}
     gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER,this.ms.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,T.hdr.f);gl.blitFramebuffer(0,0,W,Hh,0,0,W,Hh,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.blitFramebuffer(0,0,W,Hh,0,0,W,Hh,gl.DEPTH_BUFFER_BIT,gl.NEAREST);
@@ -5149,9 +5158,11 @@ class Renderer {
     for(const[n,v]of[['uEye',c.eye],['uPjP',s.pj.p],['uPjC',s.pj.col],['uPhP',s.phone.c],['uPhC',s.phone.col],['uScP',s.screen.c],['uScC',s.screen.col],['uPhN',s.phone.n],['uScN',s.screen.n]])gl.uniform3fv(P.u[n],v);
     gl.uniform4fv(P.u.uSlideA,[s.pj.a,s.pj.b,0,0]);gl.uniform1f(P.u.uTime,s.time);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindSampler(8,null);
     // glare
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,T.hdr.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,T.h.f);gl.blitFramebuffer(0,0,W,Hh,0,0,W>>1,Hh>>1,gl.COLOR_BUFFER_BIT,gl.LINEAR);
+    const gx=Math.min(W,1440), gy=gx*Hh/W;
     P=this.blur;gl.useProgram(P.p);gl.uniform1i(P.u.uColor,0);gl.viewport(0,0,T.b1.w,T.b1.h);
     const pass=(src,dst,dx,dy,cut)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);tex(0,src);gl.uniform2f(P.u.uStep,dx,dy);gl.uniform1f(P.u.uCut,cut);gl.drawArrays(gl.TRIANGLES,0,3)};
-    pass(T.hdr.t,T.b1,3/W,0,1.2-0.5*(s.glare||0));pass(T.b1.t,T.b2,0,3/Hh,0);pass(T.b2.t,T.b1,9/W,0,0);pass(T.b1.t,T.b2,0,9/Hh,0);pass(T.b2.t,T.b1,24/W,0,0);pass(T.b1.t,T.b2,0,24/Hh,0);
+    pass(T.h.t,T.b1,3/gx,0,1.2-0.5*(s.glare||0));pass(T.b1.t,T.b2,0,3/gy,0);pass(T.b2.t,T.b1,9/gx,0,0);pass(T.b1.t,T.b2,0,9/gy,0);pass(T.b2.t,T.b1,24/gx,0,0);pass(T.b1.t,T.b2,0,24/gy,0);
     P=this.comp;gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,Hh);
     [T.hdr.t,T.hdr.d,T.vol.t,T.b2.t,this.mask.t].forEach((t,i)=>tex(i,t));
     ['uColor','uDepth','uVol','uBloom','uMask'].forEach((n,i)=>gl.uniform1i(P.u[n],i));
@@ -5540,7 +5551,7 @@ class Scene {
     const pcol=!phOn?[0,0,0]: feeding? V.mul([Math.pow(hue[0],2),Math.pow(hue[1],2),Math.pow(hue[2],2)],mix(5.0,9.0,sm(10.5,12.5,R))*sm(0.4,1.0,R)) : V.mul([15,16,19],(0.4+3.0*light)*flick*(1-into*0.6));
     const pright=V.mul(V.norm([pm[0],pm[1],pm[2]]),0.033), pup=V.mul(V.norm([pm[4],pm[5],pm[6]]),0.068);
     const scN=V.norm([scrM[8],scrM[9],scrM[10]]), scR=V.mul(V.norm([scrM[0],scrM[1],scrM[2]]),inRoom?2*RS:0.106), scU=[0,inRoom?1.3*RS:0.126,0];
-    const sc={c:V.add(M.pt(scrM,[0,0,0]),V.mul(scN,0.008)),n:scN,r:scR,u:scU,col:feeding?V.mul([hue[0]*hue[0]+0.12,hue[1]*hue[1]+0.12,hue[2]*hue[2]+0.12],4.2*sm(0.5,1.4,R)):live?V.mul([3.0,3.1,3.45],white*flick*(inRoom?1.6+8*light:0.4+1.6*light)):V.mul([1.9,1.35,0.75],0.12+0.6*ui.sharp)};
+    const sc={c:V.add(M.pt(scrM,[0,0,0]),V.mul(scN,0.008)),n:scN,r:scR,u:scU,col:feeding?V.mul([hue[0]*hue[0]+0.12,hue[1]*hue[1]+0.12,hue[2]*hue[2]+0.12],4.2*sm(0.5,1.4,R)):live?V.mul([3.0,3.1,3.45],white*flick*(inRoom?1.3+3.6*light:0.4+1.6*light)):V.mul([1.9,1.35,0.75],0.12+0.6*ui.sharp)};
     // the projector's picture
     const pjm=M.mul(M.persp(1.36,0.76,0.03,3),M.look(PJ,REST_SCREEN));
     let a=10,b=10,mx=0,blur=4.5,pj=live?0:0.25+0.3*ui.sharp;
@@ -5554,12 +5565,12 @@ class Scene {
     if(live&&T>5.7&&T<8.45){ const asp=ui.asp||1.9, vp=M.mul(M.persp(fov*Math.PI/180,asp,0.05,9),M.look(eyeC,atC)), c=M.pt(HEAD_SCREEN,[0,0,0]);
       const w=vp[3]*c[0]+vp[7]*c[1]+vp[11]*c[2]+vp[15], u=(vp[0]*c[0]+vp[4]*c[1]+vp[8]*c[2]+vp[12])/w*0.5+0.5, v=(vp[1]*c[0]+vp[5]*c[1]+vp[9]*c[2]+vp[13])/w*0.5+0.5;
       swallow=[u,v,Math.pow(sm(5.7,7.36,T),1.35)*(Math.hypot(Math.max(u,1-u)*asp,Math.max(v,1-v))+0.55),1-sm(7.5,8.42,T)]; }
-    const s={ cable:this.cableU, swallow, glare:blare*light*(0.25+0.75*sm(8.3,11,T)), peel:T>23.6&&T<25.5?clamp((T-23.6)/1.8):0, haze:inRoom?0.22+0.25*light:blare?0.3:1, beam:blare?0.5+14*light*light:2.6, envK:lv*black, fill:V.mul([0.11,0.13,0.17],lv*black), rim:V.mul([0.42,0.22,0.10],lv*black), scrInv:M.inv(scrM), scrLum:blare||inRoom?0:live?pj*0.45:0, film:SCREEN_LIT, feedTex:this.feedTex, nerve:NERVE, nerveC: torn?[0,0,0]: t<12.9 ? V.add(V.mul([1.5,0.75,0.28],sig*(1-ruin)),V.mul([1.0,0.6,0.2],pulse2)) : [0,0,0], list:L, parts:P, cam:{eye:eyeC,at:atC,fov}, time:live?(feeding?R:t):ui.now%100, key:key_, lamp,
+    const s={ cable:this.cableU, swallow, glare:blare*light*(0.25+0.75*sm(8.3,11,T))*(inRoom?0.45:1), peel:T>23.6&&T<25.5?clamp((T-23.6)/1.8):0, haze:inRoom?0.16+0.08*light:blare?0.3:1, beam:blare?0.5+14*light*light:2.6, envK:lv*black, fill:V.mul([0.11,0.13,0.17],lv*black), rim:V.mul([0.42,0.22,0.10],lv*black), scrInv:M.inv(scrM), scrLum:blare||inRoom?0:live?pj*0.45:0, film:SCREEN_LIT, feedTex:this.feedTex, nerve:NERVE, nerveC: torn?[0,0,0]: t<12.9 ? V.add(V.mul([1.5,0.75,0.28],sig*(1-ruin)),V.mul([1.0,0.6,0.2],pulse2)) : [0,0,0], list:L, parts:P, cam:{eye:eyeC,at:atC,fov}, time:live?(feeding?R:t):ui.now%100, key:key_, lamp,
       phone:{c:phoneC,n:phoneN,r:pright,u:pup,col:gone?[0,0,0]:pcol}, screen:sc,
       pj:{p:PJ,m:pjm,col:V.mul(blare?[1.1,1.15,1.25]:[1.0,0.86,0.62],gone?0:pj),a,b,mix:mx,blur},
       ambUp:V.add([0.050,0.046,0.048].map(v=>v*(live?mix(1,0.22,blow*(dead?0:1)):1)),V.mul([0.07,0.08,0.10],blare*into*flick)).map(v=>v*black), ambDn:[0.022,0.015,0.010].map(v=>v*(live&&!dead?mix(1,0.35,blow):1)),
       slide:this.slide, cook, boil:t<10.7?boil:0, threadBurn:sm(5,18,T), scorch, crack:sm(9.33,9.37,tp), feed, phoneOn:phOn, dents:new Float32Array(24),
-      exposure:line_(Math.max(T,0),[[0,1.0],[1.5,0.86],[2.45,0.78],[2.8,1.2],[4.2,1.05],[8.3,1.15],[10,1.25],[14,1.5],[15.5,1.25],[18.5,1.5],[21,2.6],[23.5,2.4],[23.6,1.06],[99,1.06]]),
+      exposure:line_(Math.max(T,0),[[0,1.0],[1.5,0.86],[2.45,0.78],[2.8,1.2],[4.2,1.05],[8.3,1.15],[10,1.25],[14,1.5],[15.5,1.25],[18.5,1.22],[20.3,1.35],[21,2.6],[23.5,2.4],[23.6,1.06],[99,1.06]]),
       white:line_(Math.max(T,0),[[18.5,0],[19.8,0.28],[21,1],[25.49,1],[25.5,0],[99,0]]),
       burn:line_(Math.max(T,0),[[21,0],[23.5,1],[25.49,1],[25.5,0.13],[99,0.13]]),
       dof:0.010, cold:blare*(1-0.3*into), shake };
@@ -5587,7 +5598,7 @@ const handleX=asp=>CAMX-Math.max(asp||1.9,1.78)*(CAMZ-0.04)*0.268+0.065;
 const HANDLE=[-0.47,0.052,0.040], SNAP=2.6, DOWN=4.3, SHELF=-0.2655;
 const PLUG0=[-0.180,-0.2645,0.105], CABLE_FROM=[-0.74,-0.268,0.050];
 // the port: on the foot of the phone beside the chain's eye (phone's own measure); PS_: the size of plug and port in the room
-const PORT=[0.019,-0.0802,0], PS_=0.82, LIE=V.norm([1,0,0.16]), TAIL=0.0318*PS_, LOOPS=40;
+const PORT=[0,-0.0802,0], PS_=0.82, LIE=V.norm([1,0,0.16]), TAIL=0.0318*PS_, LOOPS=40;
 // a turned piece: profile of [radius, height] pairs, squeezed front to back if asked
 function lathe(prof,sides=28,flat=1){ const pos=[],nrm=[],uv=[],idx=[];
   for(let i=0;i<prof.length;i++){ const [r,y]=prof[i], a=prof[Math.max(0,i-1)], b=prof[Math.min(prof.length-1,i+1)]; let nx=a[1]-b[1], ny=b[0]-a[0]; const l=Math.hypot(nx,ny)||1; nx/=l; ny/=l; if(nx<0){nx=-nx;ny=-ny}
@@ -5709,7 +5720,8 @@ const makeSound=()=>{
     close(){ if(ac){ ac.close(); ac=null; bed=show=null; began=null; } } }; };
 
 
-// The clips themselves: thirteen little rendered loops of nonsense, each its own small shader, glossy and slightly wrong.
+// The clips themselves: thirteen little loops of nonsense, glossy and slightly wrong: seven drawn live by small shaders, six rendered beforehand (models/feed/make.py).
+const FILMS={};   // name -> a sheet of 24 frames, 6 by 4, 288x576 each
 const CLIP_HEAD=`#version 300 es
 precision highp float; out vec4 o; uniform float T, S; const float W=384.0, H=768.0;
 float smin(float a,float b,float k){ float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0); return mix(b,a,h)-k*h*(1.0-h); }
@@ -5746,29 +5758,10 @@ const CLIP_SET=[
      for(int i=0;i<11;i++){ float x=-0.5+float(i)*0.1; float yy=open*sqrt(max(1.0-(x*x)/0.3,0.0)); vec3 a=vec3(x,-0.12+yy,0.86-x*x*0.6); r=U(r,vec2(cap(q,a,a-vec3(0,0.11+0.04*h1(float(i)),0),0.028),2.0)); vec3 c=vec3(x+0.04,-0.12-yy,0.86-x*x*0.6); r=U(r,vec2(cap(q,c,c+vec3(0,0.09,0),0.028),2.0)); }
      r=U(r,eyes(q,vec3(0,0.5,0.72),0.19)); r=U(r,vec2(ball(q-vec3(0.0,0.82,0.5),0.10),2.0)); return r; }
    vec3 COL(float m,vec3 p){ return m<1.5?vec3(0.25,0.95,0.55)*(0.8+0.3*sin(p.y*9.0+T*3.0)):m<2.5?vec3(0.98,0.96,0.86):m<3.5?vec3(0.02):vec3(0.75,0.05,0.15); }`],
- ['#4dff88',['WAIT','FOR','THE','CUT'],'vec3(0.02,0.05,0.10)','vec3(0.35,0.55,0.75)',
-  `vec2 map(vec3 p){ float c=fract(T*0.55); float open=smoothstep(0.45,0.75,c)*0.55; float ky=mix(1.7,-0.75,smoothstep(0.05,0.6,c));
-     vec3 q=p; q.y+=0.3; q.x=abs(q.x)-open*max(0.0,q.y+0.7)*0.7;
-     float wob=0.05*sin(q.y*9.0+T*11.0)*(0.3+open); float b=ball((q+vec3(wob,0,0))*vec3(0.85,1.15,1.0),0.85); b=smin(b,box(q+vec3(0,0.62,0),vec3(0.9,0.08,0.6),0.1),0.3); b=max(b,-(q.x-0.015*step(0.45,c)));
-     for(int i=0;i<10;i++){ vec3 a=vec3(h1(float(i))*0.7,h1(float(i)+5.0)*1.0-0.55,0.55*h1(float(i)+9.0)+0.2); b=max(b,-ball(q-a,0.07)); }
-     vec2 r=vec2(b,1.0); r=U(r,vec2(box(p-vec3(0,ky+0.45,0.1),vec3(0.025,0.75,0.9),0.008),2.0)); r=U(r,vec2(box(p-vec3(0,ky+1.45,0.1),vec3(0.09,0.3,0.28),0.05),3.0)); r=U(r,vec2(box(p+vec3(0,1.3,0),vec3(1.5,0.12,1.0),0.04),4.0)); return r; }
-   vec3 COL(float m,vec3 p){ return m<1.5?mix(vec3(0.15,0.95,0.3),vec3(0.9,1.0,0.2),0.5+0.5*sin(p.y*6.0+p.x*4.0)):m<2.5?vec3(0.75,0.8,0.86):m<3.5?vec3(0.08):vec3(0.35,0.18,0.08); }`],
- ['#35c8ff',['IT','NEVER','EVER','ENDS'],'vec3(0.01,0.03,0.16)','vec3(0.10,0.50,0.85)',
-  `vec2 map(vec3 p){ vec2 r=vec2(9.0,0.0); float y=p.y+T*0.9;
-     for(int k=0;k<2;k++){ float off=float(k)*3.14; vec3 q=p; q.x-=sin(y*2.2+off)*0.65; q.z-=cos(y*1.6+off)*0.3; r=U(r,vec2(length(vec2(abs(q.x)-0.17,q.z))-0.035,1.0)); float sl=mod(y,0.22)-0.11; r=U(r,vec2(box(vec3(q.x,sl,q.z+0.05),vec3(0.17,0.012,0.012),0.008),2.0)); }
-     for(int i=0;i<6;i++){ float f=float(i); float my=2.1-mod(T*(1.6+0.25*h1(f))+f*0.71,4.4); float off=mod(f,2.0)*3.14; float yy=my+T*0.9; vec3 c=vec3(sin(yy*2.2+off)*0.65,my,cos(yy*1.6+off)*0.3+0.17); r=U(r,vec2(ball(p-c,0.19),10.0+f)); }
-     r.x*=0.7; return r; }
-   vec3 COL(float m,vec3 p){ if(m<1.5)return vec3(0.85,0.87,0.95); if(m<2.5)return vec3(0.95,0.75,0.25); float f=m-10.0; return hue(f*0.17+0.03)*(0.75+0.45*step(0.5,fract(p.y*5.0+p.x*3.0+T*4.0))); }`],
- ['#ffc400',['YOU','WONT','BELIEVE','THIS'],'vec3(0.02,0.25,0.45)','vec3(0.55,0.85,1.0)',
-  `vec2 map(vec3 p){ vec2 r;
-     vec3 m=p-vec3(0,0.95,0); float op=0.08+0.24*abs(sin(T*9.0)*sin(T*2.3+1.0)); vec3 l=m; l.y*=0.55/(0.25+op); r=vec2((ring(l,0.55,0.15))*0.7,1.0);
-     r=U(r,vec2(ball(m*vec3(1.0,0.55/(0.2+op),1.6),0.45)*0.5,4.0));
-     for(int i=0;i<8;i++){ float x=-0.39+float(i)*0.11; r=U(r,vec2(box(m-vec3(x,op*0.62*sqrt(max(0.0,1.0-x*x*5.0)),0.16),vec3(0.038,0.055,0.03),0.015),2.0)); }
-     vec3 g=p; g.y+=1.05; r=U(r,vec2(box(g+vec3(0,0.14,0.0),vec3(1.1,0.06,2.4),0.02),5.0));
-     for(int i=0;i<6;i++){ float f=float(i); float z=mod(T*2.4+f*0.9,5.4)-3.6; float lane=floor(h1(f)*3.0)-1.0; r=U(r,vec2(box(g-vec3(lane*0.62,0.08,z),vec3(0.17,0.15,0.1),0.04),7.0)); r=U(r,vec2(ring(g-vec3(mod(f,3.0)*0.62-0.62,0.35,z+0.45),0.12,0.035),8.0)); }
-     float jx=sin(T*3.1)*0.6, jy=abs(sin(T*5.0))*0.35; vec3 k=g-vec3(jx,0.25+jy,0.9); r=U(r,vec2(ball(k,0.21),6.0)); r=U(r,eyes(k,vec3(0,0.06,0.17),0.06)); return r; }
-   vec3 COL(float m,vec3 p){ return m<1.5?vec3(0.85,0.08,0.18):m<2.5?vec3(0.97,0.95,0.88):m<3.5?vec3(0.02):m<4.5?vec3(0.12,0.0,0.03):m<5.5?mix(vec3(0.2,0.22,0.3),vec3(0.95),step(0.93,abs(fract(p.x*1.6+0.5)-0.5)*2.0)):m<6.5?vec3(1.0,0.5,0.05):m<7.5?vec3(0.9,0.1,0.3):vec3(1.0,0.82,0.1); }`],
- ['#ff8a1f',['WHY','IS','IT','BREATHING'],'vec3(0.30,0.04,0.02)','vec3(1.0,0.62,0.20)',
+ ['#ff7a8c',['SO','SOFT','SO','WRONG'],'','',{film:'slime'}],
+ ['#35c8ff',['IT','NEVER','EVER','ENDS'],'','',{film:'marbles'}],
+ ['#ffa040',['WHY','IS','IT','BREATHING'],'','',{film:'loaf'}],
+ ['#ff8a1f',['WHO','ORDERED','THIS','ONE'],'vec3(0.30,0.04,0.02)','vec3(1.0,0.62,0.20)',
   `vec2 map(vec3 p){ float br=sin(T*4.2); vec3 q=p; q.y+=0.1; q.xz=rot(T*0.6)*q.xz; float sw=1.0+0.11*br;
      float top=ball((q-vec3(0,0.42+0.1*br,0))*vec3(1.0,1.55,1.0)/sw,0.82)*0.6; top=max(top,-(q.y-0.42-0.1*br)); vec2 r=vec2(top,1.0);
      float a=atan(q.z,q.x); r=U(r,vec2(length(vec2(length(q.xz)-0.76*sw,q.y-0.30-0.05*br+0.07*sin(a*9.0)))-0.09,2.0));
@@ -5782,13 +5775,7 @@ const CLIP_SET=[
      vec2 r=vec2(ball(q,0.31),2.0); vec2 look=vec2(sin(T*2.0+s*6.0),cos(T*1.7+s*9.0))*0.11; r=U(r,vec2(ball(q-vec3(look,0.24),0.13),10.0+s)); r=U(r,vec2(ball(q-vec3(look*1.25,0.34),0.06),3.0));
      float lid=max(ball(q,0.335),-(abs(q.y)-0.34*(1.0-blink)*(0.55+0.45*sin(s*30.0+T)))); r=U(r,vec2(lid,4.0)); r.x*=0.75; return r; }
    vec3 COL(float m,vec3 p){ return m<2.5?vec3(0.96,0.94,0.92):m<3.5?vec3(0.01):m<4.5?vec3(0.95,0.5,0.55):hue(m-10.0); }`],
- ['#ffe14a',['OPEN','THE','GOLDEN','BOX'],'vec3(0.10,0.02,0.20)','vec3(0.95,0.55,0.05)',
-  `vec2 map(vec3 p){ float c=fract(T*0.6); float op=smoothstep(0.4,0.6,c); vec3 q=p; q.y+=0.55; q.x+=0.05*sin(T*60.0)*step(c,0.4); q.xz=rot(0.5+sin(T)*0.2)*q.xz;
-     vec2 r=vec2(box(q,vec3(0.6,0.4,0.5),0.06),1.0); r.x=max(r.x,-box(q-vec3(0,0.2,0),vec3(0.52,0.4,0.42),0.0));
-     r=U(r,vec2(box(q,vec3(0.1,0.42,0.53),0.02),2.0)); vec3 l=q-vec3(0,0.45,-0.55); l.yz=rot(-op*2.0)*l.yz; r=U(r,vec2(box(l-vec3(0,0.06,0.55),vec3(0.66,0.1,0.55),0.06),1.0));
-     if(c>0.45) for(int i=0;i<12;i++){ float f=float(i); float u=c-0.45; vec3 v=vec3((h1(f)-0.5)*3.2,2.4+2.0*h1(f+4.0),(h1(f+8.0)-0.3)*1.6); vec3 s=p-vec3(0,-0.3,0)-v*u+vec3(0,3.6*u*u,0); r=U(r,vec2(ball(s,0.13),10.0+f)); }
-     if(c>0.45) r=U(r,vec2(ball(q-vec3(0,0.3+op*0.55,0),0.3*op),3.0)); return r; }
-   vec3 COL(float m,vec3 p){ return m<1.5?vec3(0.35,0.08,0.5):m<2.5?vec3(1.0,0.75,0.1):m<3.5?vec3(1.6,1.2,0.4):hue((m-10.0)*0.13)*1.1; }`],
+ ['#ff5fb0',['HOW','MANY','TEETH','THOUGH'],'','',{film:'teeth'}],
  ['#ff3b4f',['CRUSH','IT','CRUSH','IT'],'vec3(0.03,0.03,0.04)','vec3(0.45,0.45,0.5)',
   `vec2 map(vec3 p){ float c=fract(T*0.65); float py=mix(1.5,-0.55,smoothstep(0.0,0.75,c)); float fl=clamp((0.25-py)/0.8,0.0,1.0);
      vec3 q=p-vec3(0,-0.45-0.35*fl,0); vec3 s=vec3(1.0+fl*0.9,1.0-fl*0.72,1.0+fl*0.5); float f=(ball(q/s,0.58))*min(s.y,1.0); vec2 r=vec2(f*0.8,1.0);
@@ -5796,29 +5783,28 @@ const CLIP_SET=[
      if(c>0.5) for(int i=0;i<14;i++){ float g=float(i), u=c-0.5; float a=h1(g)*6.28; r=U(r,vec2(ball(p-vec3(cos(a)*(0.7+u*2.6*h1(g+2.0)),-0.85+u*(2.4*h1(g+5.0))-u*u*5.0,0.4+sin(a)*0.3),0.09*h1(g+7.0)+0.03),1.0)); }
      return r; }
    vec3 COL(float m,vec3 p){ return m<1.5?vec3(0.95,0.06,0.12):m<2.5?vec3(0.97):m<3.5?vec3(0.01):m<4.5?vec3(0.42,0.45,0.5):vec3(0.95,0.75,0.05)*step(0.5,fract(p.x*2.5+p.y*2.5))+0.04; }`],
- ['#ff74d4',['SO','SOFT','SO','PERFECT'],'vec3(0.55,0.75,0.9)','vec3(1.0,0.85,0.92)',
-  `vec2 map(vec3 p){ vec2 r=vec2(9.0,0.0); float c=fract(T*0.5);
-     for(int i=0;i<12;i++){ float f=float(i); float x=(mod(f,3.0)-1.0)*0.6; float row=floor(f/3.0); float fall=max(0.0,c-h1(f)*0.6-0.1); float y=-1.15+row*0.58-fall*fall*9.0*step(2.0,row); y+=abs(sin(T*7.0+f))*0.03;
-       vec3 q=p-vec3(x+fall*(x*1.5),y,0.0); q.xy=rot(fall*3.0*(h1(f)-0.5)+sin(T*5.0+f)*0.05)*q.xy; q.x*=1.0+0.08*sin(T*9.0+f*2.0); r=U(r,vec2(box(q,vec3(0.19),0.09),10.0+f)); }
-     r.x*=0.85; return r; }
-   vec3 COL(float m,vec3 p){ return mix(hue((m-10.0)*0.083+0.55),vec3(1.0),0.18)*(0.9+0.2*sin(p.y*24.0)); }`],
- ['#3affd0',['WHICH','ONE','ARE','YOU'],'vec3(0.0,0.12,0.14)','vec3(0.05,0.65,0.6)',
-  `vec2 map(vec3 p){ vec2 r=vec2(9.0,0.0); for(int i=0;i<5;i++){ float f=float(i); float a=T*1.6+f*1.2566; vec3 c=vec3(cos(a)*0.78,sin(a*1.0)*1.25,sin(a)*0.55-0.1); vec3 q=p-c; q.xz=rot(T*5.0+f)*q.xz;
-       float head=ball(q*vec3(1.0,0.85,1.0),0.38); head=max(head,-ball(q-vec3(0,-0.14,0.36),0.13+0.06*sin(T*13.0+f))); r=U(r,vec2(head*0.85,10.0+f)); r=U(r,vec2(ball(q-vec3(0,-0.14,0.22),0.11),3.0)); r=U(r,eyes(q,vec3(0,0.1,0.31),0.09)); } return r; }
-   vec3 COL(float m,vec3 p){ return m<2.5?vec3(0.98):m<3.5?vec3(0.08,0.0,0.02):mix(hue((m-10.0)*0.21),vec3(0.9,0.7,0.6),0.45); }`],
+ ['#b8ff60',['SORT','THEM','ALL','NOW'],'','',{film:'hand'}],
+ ['#ffe14a',['OPEN','THE','GOLDEN','BOX'],'vec3(0.10,0.02,0.20)','vec3(0.95,0.55,0.05)',
+  `vec2 map(vec3 p){ float c=fract(T*0.6); float op=smoothstep(0.4,0.6,c); vec3 q=p; q.y+=0.55; q.x+=0.05*sin(T*60.0)*step(c,0.4); q.xz=rot(0.5+sin(T)*0.2)*q.xz;
+     vec2 r=vec2(box(q,vec3(0.6,0.4,0.5),0.06),1.0); r.x=max(r.x,-box(q-vec3(0,0.2,0),vec3(0.52,0.4,0.42),0.0));
+     r=U(r,vec2(box(q,vec3(0.1,0.42,0.53),0.02),2.0)); vec3 l=q-vec3(0,0.45,-0.55); l.yz=rot(-op*2.0)*l.yz; r=U(r,vec2(box(l-vec3(0,0.06,0.55),vec3(0.66,0.1,0.55),0.06),1.0));
+     if(c>0.45) for(int i=0;i<12;i++){ float f=float(i); float u=c-0.45; vec3 v=vec3((h1(f)-0.5)*3.2,2.4+2.0*h1(f+4.0),(h1(f+8.0)-0.3)*1.6); vec3 s=p-vec3(0,-0.3,0)-v*u+vec3(0,3.6*u*u,0); r=U(r,vec2(ball(s,0.13),10.0+f)); }
+     if(c>0.45) r=U(r,vec2(ball(q-vec3(0,0.3+op*0.55,0),0.3*op),3.0)); return r; }
+   vec3 COL(float m,vec3 p){ return m<1.5?vec3(0.35,0.08,0.5):m<2.5?vec3(1.0,0.75,0.1):m<3.5?vec3(1.6,1.2,0.4):hue((m-10.0)*0.13)*1.1; }`],
  ['#ff9bd0',['ALL','THE','NOODLES','WIGGLE'],'vec3(0.18,0.0,0.06)','vec3(0.75,0.12,0.3)',
   `vec2 map(vec3 p){ vec2 r=vec2(9.0,0.0); for(int i=0;i<7;i++){ float f=float(i); vec3 q=p; q.x-=(f-3.0)*0.34+0.22*sin(p.y*3.0+T*(4.0+f*0.3)+f); q.z-=0.25*cos(p.y*2.3+T*3.0+f*2.0); float top=0.3+0.9*h1(f)+0.35*sin(T*2.0+f); float d=max(length(q.xz)-0.115, p.y-top)*0.6;
        d=min(d,ball(q-vec3(0,top,0),0.16)*0.6); r=U(r,vec2(d,10.0+f)); r=U(r,eyes(q,vec3(0,top+0.04,0.13),0.055)); } return r; }
    vec3 COL(float m,vec3 p){ return m<2.5?vec3(0.98):m<3.5?vec3(0.01):mix(vec3(1.0,0.45,0.55),hue((m-10.0)*0.14),0.3)*(0.8+0.35*step(0.5,fract(p.y*5.0-T*3.0))); }`],
- ['#ffd0a0',['BIGGER','BIGGER','BIGGER','??'],'vec3(0.02,0.10,0.30)','vec3(0.30,0.55,1.0)',
-  `vec2 map(vec3 p){ float c=fract(T*0.45); float R=0.35+c*0.75; vec3 q=p-vec3(0,sin(T*9.0)*0.04*c,0); float lum=0.06*c*(sin(q.x*9.0+T*7.0)*sin(q.y*8.0)*sin(q.z*7.0));
-     float b=ball(q,R)+lum; vec2 r=vec2(b*0.8,1.0); r=U(r,eyes(q,vec3(0,R*0.3,R*0.9),R*0.2)); for(int i=0;i<9;i++){ float x=(float(i)-4.0)*R*0.11; r=U(r,vec2(box(q-vec3(x,-R*0.28+x*x*0.7/R,R*0.93),vec3(R*0.04,R*0.075,R*0.05),0.01),2.0)); }
-     for(int s=-1;s<2;s+=2) r=U(r,vec2(cap(q,vec3(float(s)*R*0.9,0,0),vec3(float(s)*(R+0.3),0.35*sin(T*11.0*float(s)),0.1),0.09),1.0)); return r; }
-   vec3 COL(float m,vec3 p){ return m<1.5?vec3(1.0,0.72,0.5):m<2.5?vec3(0.97):vec3(0.02); }`],
- ['#8cff2a',['SATISFYING','OR','NOT','??'],'vec3(0.08,0.02,0.18)','vec3(0.35,0.20,0.75)',
-  `vec2 map(vec3 p){ vec3 q=p; q.y+=0.2; q.xz=rot(T*0.8)*q.xz; q.xy=rot(sin(T*1.7)*0.4)*q.xy; float a=atan(q.y,q.x); float tw=a*3.0+T*4.0; vec2 c=vec2(length(q.xy)-0.75,q.z); c=rot(tw)*c;
-     float d=box(vec3(c,0.0),vec3(0.24,0.11,0.01),0.09); vec2 r=vec2(d*0.55,1.0); for(int i=0;i<6;i++){ float f=float(i); float u=fract(T*0.6+f/6.0); r=U(r,vec2(ball(p-vec3(sin(f*2.4)*0.9,1.9-u*3.8,0.3),0.1),10.0+f)); } return r; }
-   vec3 COL(float m,vec3 p){ return m<1.5?hue(atan(p.y,p.x)*0.318+T*0.5):hue((m-10.0)*0.17)*1.1; }`],
+ ['#ffc400',['YOU','WONT','BELIEVE','THIS'],'vec3(0.02,0.25,0.45)','vec3(0.55,0.85,1.0)',
+  `vec2 map(vec3 p){ vec2 r;
+     vec3 m=p-vec3(0,0.95,0); float op=0.08+0.24*abs(sin(T*9.0)*sin(T*2.3+1.0)); vec3 l=m; l.y*=0.55/(0.25+op); r=vec2((ring(l,0.55,0.15))*0.7,1.0);
+     r=U(r,vec2(ball(m*vec3(1.0,0.55/(0.2+op),1.6),0.45)*0.5,4.0));
+     for(int i=0;i<8;i++){ float x=-0.39+float(i)*0.11; r=U(r,vec2(box(m-vec3(x,op*0.62*sqrt(max(0.0,1.0-x*x*5.0)),0.16),vec3(0.038,0.055,0.03),0.015),2.0)); }
+     vec3 g=p; g.y+=1.05; r=U(r,vec2(box(g+vec3(0,0.14,0.0),vec3(1.1,0.06,2.4),0.02),5.0));
+     for(int i=0;i<6;i++){ float f=float(i); float z=mod(T*2.4+f*0.9,5.4)-3.6; float lane=floor(h1(f)*3.0)-1.0; r=U(r,vec2(box(g-vec3(lane*0.62,0.08,z),vec3(0.17,0.15,0.1),0.04),7.0)); r=U(r,vec2(ring(g-vec3(mod(f,3.0)*0.62-0.62,0.35,z+0.45),0.12,0.035),8.0)); }
+     float jx=sin(T*3.1)*0.6, jy=abs(sin(T*5.0))*0.35; vec3 k=g-vec3(jx,0.25+jy,0.9); r=U(r,vec2(ball(k,0.21),6.0)); r=U(r,eyes(k,vec3(0,0.06,0.17),0.06)); return r; }
+   vec3 COL(float m,vec3 p){ return m<1.5?vec3(0.85,0.08,0.18):m<2.5?vec3(0.97,0.95,0.88):m<3.5?vec3(0.02):m<4.5?vec3(0.12,0.0,0.03):m<5.5?mix(vec3(0.2,0.22,0.3),vec3(0.95),step(0.93,abs(fract(p.x*1.6+0.5)-0.5)*2.0)):m<6.5?vec3(1.0,0.5,0.05):m<7.5?vec3(0.9,0.1,0.3):vec3(1.0,0.82,0.1); }`],
+ ['#c890ff',['SHE','ALWAYS','COMES','BACK'],'','',{film:'doll'}],
 ];
 // the little machine that renders them, on a canvas of its own
 function makeClipper(doc){
@@ -5826,9 +5812,10 @@ function makeClipper(doc){
   gl.getExtension('KHR_parallel_shader_compile');
   const sh=(t,s)=>{ const x=gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x); return x; };
   const vs=sh(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){ gl_Position=vec4(float(gl_VertexID&1)*4.0-1.0,float(gl_VertexID>>1)*4.0-1.0,0,1); }');
-  const progs=CLIP_SET.map(([, ,b1,b2,body])=>{ const fs=sh(gl.FRAGMENT_SHADER,CLIP_HEAD+'const vec3 BG1='+b1+', BG2='+b2+';\n'+body+CLIP_TAIL), p=gl.createProgram(); gl.attachShader(p,vs); gl.attachShader(p,fs); gl.linkProgram(p); return{p,fs}; });
-  return{ canvas:c,
-    draw(i,T,seed){ const x=progs[i]; if(x.bad)return false; if(!x.T){ if(!gl.getProgramParameter(x.p,gl.LINK_STATUS)){ x.bad=true; console.warn('clip '+i+' '+gl.getShaderInfoLog(x.fs)); return false; } x.T=gl.getUniformLocation(x.p,'T'); x.S=gl.getUniformLocation(x.p,'S'); }
+  const progs=CLIP_SET.map(([, ,b1,b2,body])=>{ if(body.film) return{film:body.film}; const fs=sh(gl.FRAGMENT_SHADER,CLIP_HEAD+'const vec3 BG1='+b1+', BG2='+b2+';\n'+body+CLIP_TAIL), p=gl.createProgram(); gl.attachShader(p,vs); gl.attachShader(p,fs); gl.linkProgram(p); return{p,fs}; });
+  const fc=doc.createElement('canvas'); fc.width=288; fc.height=576; const fg=fc.getContext('2d'); let cur=c;
+  return{ get canvas(){ return cur; },
+    draw(i,T,seed){ const x=progs[i]; if(x.film){ const sheet=FILMS[x.film]; if(!sheet) return false; const n=Math.floor(Math.abs(T)*16)%24; fg.drawImage(sheet,(n%6)*288,Math.floor(n/6)*576,288,576,0,0,288,576); cur=fc; return true; } cur=c; if(x.bad)return false; if(!x.T){ if(!gl.getProgramParameter(x.p,gl.LINK_STATUS)){ x.bad=true; console.warn('clip '+i+' '+gl.getShaderInfoLog(x.fs)); return false; } x.T=gl.getUniformLocation(x.p,'T'); x.S=gl.getUniformLocation(x.p,'S'); }
       gl.viewport(0,0,384,768); gl.useProgram(x.p); gl.uniform1f(x.T,T); gl.uniform1f(x.S,seed); gl.drawArrays(gl.TRIANGLES,0,3); return true; },
     close(){ const l=gl.getExtension('WEBGL_lose_context'); if(l)l.loseContext(); } };
 }
@@ -5860,6 +5847,8 @@ function makeFeed(doc,cues){
   const rgbOf=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
   const colourOf=n=>rgbOf(CLIP_SET[which(n)][0]);
   return{ canvas:main, close(){ if(clipper) clipper.close(); },
+    // every clip drawn once before it is needed, so that none stalls the show
+    async warm(breathe){ for(let n=0;n<N;n++){ paint(sg,n,clipStart(n)+0.05); if(n%3===2) await breathe(); } },
     // the phone at R seconds from the pull; near the end the clips run into one another and bleach
     draw(R){ const n=Math.floor(clipAt(R)), u=clipAt(R)-n, merge=sm(8.6,10.6,R);
       if(R<0.5){ mg.fillStyle='#05070c'; mg.fillRect(0,0,FW,FH); if(R>0.08){ mg.strokeStyle='#dfe8f2'; mg.lineWidth=8; mg.strokeRect(102,348,162,78); mg.fillStyle='#dfe8f2'; mg.fillRect(267,369,14,36); mg.fillStyle='#4cd964'; mg.fillRect(113,359,27+R*170,56); } }
@@ -5995,8 +5984,9 @@ function MindPiece(root, D, o){
   await breathe(); const S=new Scene(R,models,D.cues); await breathe(); S.thingPos={};
   const ui={stage:'rest',cord:0,down:0,pull:0,plug:{p:null},now:0,rest:3.0,gaze:[-1,0.02,0.45],blink:0,held:null,seen:null,free:{},swept:{},lane:[2.0,7.5,4.2],sharp:0,asp:1.9};
   const still=doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)');
-  let t=0, running=false, last=performance.now(), active=performance.now()+4000, visible=true, dirty=true, vp=null, state=null, cur=null, opened=false, manual=false, maxW=1440;
-  function size(){ const r=stage.getBoundingClientRect(), k=Math.min(1,maxW/r.width)*1; const w=Math.round(r.width*k), h=Math.round(r.height*k); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;dirty=true;S.maskAsp=0} }
+  let t=0, running=false, last=performance.now(), active=performance.now()+4000, visible=true, dirty=true, vp=null, state=null, cur=null, opened=false, manual=false, maxPx=5.2e6, quick=false, due=0, since=0;
+  // every pixel of the frame at rest; three quarters of them while the show runs
+  function size(){ const r=stage.getBoundingClientRect(); let k=(doc.defaultView.devicePixelRatio||1)*(t>0?0.866:1); const px=r.width*r.height*k*k; if(px>maxPx) k*=Math.sqrt(maxPx/px); const w=Math.round(r.width*k), h=Math.round(r.height*k); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;dirty=true;S.maskAsp=0} }
   function mask(){ const asp=cv.width/cv.height; if(t<25.5||S.maskAsp===asp)return; const s=S.build(25.5,ui); R.burnMask(s.list.filter(d=>d.tag==='couch'||d.tag==='person'),s.cam,s,asp); S.maskAsp=asp; }
   let frames=0;
   function draw(){ frames++; size(); ui.asp=cv.width/cv.height; mask(); state=S.build(t,ui); const a=cv.width/cv.height; if(a<1.78) state.cam.fov=2*Math.atan(Math.tan(state.cam.fov*Math.PI/360)*1.78/a)*180/Math.PI; vp=R.render(state); dirty=false; dom(); }
@@ -6135,13 +6125,14 @@ function MindPiece(root, D, o){
   let gone=0, kept=false;   // once the page has opened, the last chord is left to finish
   function frame(nowMs){ if(dead)return; requestAnimationFrame(frame); if(manual)return;
     if(!root.isConnected){ if(!gone){ gone=nowMs; if(!kept){ if(t>0)reset(); Sound.silence(); } } else if(nowMs-gone>30000) goAway(); return; } gone=0;
-    const dt=Math.min((nowMs-last)/1000,0.1); acc+=dt; last=nowMs; if(acc<1/31)return; const step=Math.min(acc,0.1); acc=0;
+    // 30 pictures a second when something is quick, 24 when things only drift
+    const dt=Math.min((nowMs-last)/1000,0.1); last=nowMs; due+=dt; since+=dt; const every=t>0||quick?1/31:1/24.3; if(due<every)return; due=Math.min(due-every,every); const step=Math.min(since,0.1); since=0;
     if((!visible&&!full)||doc.hidden)return; ui.now=nowMs/1000;
     // the picture follows the sound's own clock
     if(t>0){ if(running){ const s=Sound.time(); t=s===null?t+step:Math.max(0.001,s); if(showT(t)>38&&!opened){ opened=true; kept=true; running=false; draw(); setFull(false); frameState(); o.open(LAST); return; } } if(running||dirty) draw(); return; }
     // things fall while the piece is in view and its window is in front
     const front=doc.hasFocus()||nowMs-active<4000;
-    const busy=works(step); if(t>0)return;
+    const busy=works(step); quick=!!(busy||ui.held||ui.seen||Object.keys(ui.free).length); if(t>0)return;
     const going=busy||ui.stage==='drop'||ui.held||ui.seen||Object.keys(ui.free).length||(front&&!still.matches);
     if(going){ move(step); dirty=true; }
     // the eye follows what is in the hand or before it, else whatever falls nearest
@@ -6156,6 +6147,11 @@ function MindPiece(root, D, o){
   goAway=()=>{ dead=true; off.forEach(f=>f()); Sound.close(); S.feed.close(); const L=R.gl.getExtension('WEBGL_lose_context'); if(L)L.loseContext(); if(window.MIND&&window.MIND.root===root) window.MIND=null;
     // if the block comes back onto the page it is made again
     const again=new IntersectionObserver(en=>{ if(en.some(e=>e.isIntersecting)){ again.disconnect(); MindPiece(root,D,o); } }); again.observe(root); };
+  // before anything can be pulled: the six sheets opened, every clip and every later shape drawn once behind the still
+  await Promise.all(Object.entries(D.strips||{}).map(([n,u])=>{ const i=doc.createElement('img'); i.src=u; return i.decode().then(()=>{ const c=doc.createElement('canvas'); c.width=i.naturalWidth; c.height=i.naturalHeight; c.getContext('2d').drawImage(i,0,0); FILMS[n]=c; }).catch(()=>console.warn('mind film '+n)); }));
+  await S.feed.warm(breathe);
+  for(const at of [0.6,4,9.5,15,20,24,27,34,41]){ if(dead)return; t=at; size(); mask(); R.render(S.build(t,ui)); await breathe(); }
+  t=0; if(dead)return;
   ready=true; size(); draw(); performance.mark('drawn');
   requestAnimationFrame(()=>{ const still=$('.mn-still'); if(still) still.remove(); performance.mark('live'); }); requestAnimationFrame(frame);   // the still stays until the glass has its first picture
   }

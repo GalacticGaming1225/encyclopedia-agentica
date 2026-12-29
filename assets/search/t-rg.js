@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("rg",{"rgb":[3624,4060,922,153],"rgb565":[3624,342]});
+window.SEARCH_SHARD("rg",{"rgb565":[3624,342],"rgb":[3624,4060,922,153]});
