@@ -1229,379 +1229,306 @@ KPiece.kinds['field-body'] = function (root, d, t) {
   }
 };
 
-/* field-ethics: a fitted case of standards. The twelve subjects are twelve turned weights in a velvet tray.
-   A weight lifted out rests on the leather of the lid; two side by side show how they bear on each other. */
+/* field-ethics: the balance from the film, on the page. Twelve brass weights stand in a case in front of it.
+   Every picture was rendered once from the film's own model; here they are only laid together on a flat canvas. */
 KPiece.kinds['field-ethics'] = function (root, d, t) {
-  var P = 'fet', e = t.esc, W = d.weights, N = W.length;
+  var e = t.esc, W = d.weights, N = W.length, G = d.assets.geom, IW = G.W, IH = G.H, doc = root.ownerDocument, win = doc.defaultView || window;
   var slot = (d.show || d.open).slice(), older = 0, last = slot[1] != null ? slot[1] : slot[0];
   while (slot.length < 2) slot.push(null);
-  function link(page, text) { return '<a class="internal-link" data-href="' + e(page) + '" href="' + e(page) + '">' + e(text || page) + '</a>'; }
+  // on the website each page named here has its address in d.ways
+  function link(page, text) { return '<a class="internal-link" data-href="' + e(page) + '" href="' + e(d.ways && d.ways[page] || page) + '">' + e(text || page) + '</a>'; }
+  function pc(v, of) { return (100 * v / of).toFixed(3) + '%'; }
+  function at(b) { return 'left:' + pc(b[0], IW) + ';top:' + pc(b[1], IH) + ';width:' + pc(b[2], IW) + '!important;height:' + pc(b[3], IH) + '!important'; }
   root.className = 'kpc kpc-field-ethics';
-
-  // ---- materials, drawn once and the same every time ----
-  var seed = 7; function r() { return (seed = seed * 16807 % 2147483647) / 2147483647; }
-  function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-  function noise(x, y, px, py) {   // smooth value noise, 0..1; with a period given it tiles without a seam
-    function h(a, b) { if (px) a %= px; if (py) b %= py; var n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); }
-    var i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
-    return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
-  }
-  function paint(w, h, fn) {
-    var c = canvas(w, h), x = c.getContext('2d'); if (!x) return 'none';
-    var im = x.createImageData(w, h), p = im.data;
-    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) { var o = fn(i, j), k = (j * w + i) * 4; p[k] = o[0]; p[k + 1] = o[1]; p[k + 2] = o[2]; p[k + 3] = o.length > 3 ? o[3] : 255; }
-    x.putImageData(im, 0, 0); return 'url(' + c.toDataURL() + ')';
-  }
-  // a turned weight seen from above: chamfered rim, engraved shoulder, raised knob, lit from the upper left
-  function weight(metal, n) {
-    var S = 320, R = S / 2 - 1, L = [-.5, -.62, .6], K = .35, ox = n * 17.3, oy = n * 5.9, rings = [];
-    for (var q = 0; q < 400; q++) rings.push(r() - .5);
-    function z(a) {   // height across the radius
-      if (a > .93) return .09 - (a - .93) / .07 * .085;
-      if (a > K) { var g = 0; [.875, .405].forEach(function (m) { var u = Math.abs(a - m) / .014; if (u < 1) g = Math.max(g, (1 - u * u) * .012); }); return .09 - g; }
-      if (a > K - .07) { var v = (K - a) / .07; return .09 + .11 * Math.sqrt(1 - (1 - v) * (1 - v)); }
-      return .2 + .035 * (1 - a * a / ((K - .07) * (K - .07))) - (a < .035 ? .022 : 0);
-    }
-    return paint(S, S, function (i, j) {
-      var x = (i - S / 2 + .5) / R, y = (j - S / 2 + .5) / R, a = Math.sqrt(x * x + y * y) || 1e-4;
-      var cover = Math.min(1, Math.max(0, (1 - a) * R + .5)); if (!cover) return [0, 0, 0, 0];
-      var dz = (z(Math.min(1, a + .004)) - z(a - .004)) / .008, nx = -dz * x / a, ny = -dz * y / a, l = Math.sqrt(nx * nx + ny * ny + 1);
-      nx /= l; ny /= l; var nz = 1 / l;
-      var lam = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
-      var hx = L[0], hy = L[1], hz = L[2] + 1, hl = Math.sqrt(hx * hx + hy * hy + hz * hz);
-      var spec = Math.pow(Math.max(0, (nx * hx + ny * hy + nz * hz) / hl), 26) * .5;
-      var az = Math.atan2(y, x), bow = Math.pow(Math.abs(Math.cos(az + 2.25)), 5) * .17 * Math.min(1, a * 3) - Math.pow(Math.abs(Math.sin(az + 2.25)), 4) * .07;
-      var turn = rings[Math.floor(a * 380)] * .085 + rings[Math.floor(a * 90)] * .06;
-      var pat = noise(x * 2.6 + ox, y * 2.6 + oy), fine = noise(x * 11 + oy, y * 11 + ox);
-      var tone = .46 + .66 * lam + bow + turn - Math.max(0, pat - .52) * .5 - (fine - .5) * .09;
-      // shadow the knob throws across the shoulder
-      if (a > K) { var sx = x - .075, sy = y - .09, s = Math.sqrt(sx * sx + sy * sy); tone *= 1 - .42 * Math.min(1, Math.max(0, (K + .04 - s) / .08)); }
-      if (Math.abs(a - .875) < .012 || Math.abs(a - .405) < .012) tone *= .74;
-      tone *= 1 - .22 * Math.max(0, (a - .975) / .025);
-      var dull = Math.max(0, pat - .6) * 1.3;   // brown-green tarnish in places
-      return [metal[0] * tone * (1 - dull * .22) + spec * 120, metal[1] * tone * (1 - dull * .08) + spec * 102, metal[2] * tone + spec * 70, 255 * cover];
-    });
-  }
-  var BRASS = [172, 141, 86], BRONZE = [164, 122, 82];
-  var tex = W.map(function (w, i) { return weight((i + Math.floor(i / 6)) % 2 ? BRONZE : BRASS, i); });
-  var wood = paint(640, 256, function (i, j) {
-    var warp = noise(i / 160, j / 64, 4, 4) * 26 + noise(i / 40, j / 16, 16, 16) * 5, y = j + warp;
-    var g = noise(i / 320, y / 3.2, 2, 80), h = noise(i / 80, y / 12.8, 8, 20), f = noise(i / 3.2, j / 1.6, 200, 160);
-    var v = .62 + g * .5 + h * .3 + (f - .5) * .12;
-    return [70 * v, 31 * v, 19 * v];
-  });
-  var velvet = paint(240, 240, function (i, j) { var v = 1 + (r() - .5) * .34 + (noise(i / 30, j / 30, 8, 8) - .5) * .34; return [58 * v, 22 * v, 30 * v]; });
-  var hide = paint(336, 336, function (i, j) {
-    var a = noise(i / 4.2, j / 4.2, 80, 80), b = noise(i / 4.2 + .35, j / 4.2 + .35, 80, 80), c = noise(i / 56, j / 56, 6, 6);
-    var v = .9 + (a - b) * .55 + (c - .5) * .24;
-    return [37 * v, 50 * v, 40 * v];
-  });
-  [['wood', wood], ['velvet', velvet], ['hide', hide]].forEach(function (m) { root.style.setProperty('--' + m[0], m[1]); });
-  tex.forEach(function (u, i) { root.style.setProperty('--m' + i, u); });
-
-  // ---- the weight, with its name engraved round the shoulder ----
-  function face(i) {
-    var a = W[i].arc;
-    function arc(id, rad, sweep) { return '<path id="' + id + '" d="M' + (66 - rad) + ' 66A' + rad + ' ' + rad + ' 0 0 ' + sweep + ' ' + (66 + rad) + ' 66"/>'; }
-    var u = 'fet-' + i + '-' + (face.n = (face.n || 0) + 1) + '-' + d.uid;
-    function text(id, s) { return '<text class="fet-hi" transform="translate(.7 .9)"><textPath href="#' + u + id + '" startOffset="50%">' + e(s) + '</textPath></text><text class="fet-cut"><textPath href="#' + u + id + '" startOffset="50%">' + e(s) + '</textPath></text>'; }
-    return '<span class="fet-w" style="background-image:var(--m' + i + ')"><svg viewBox="0 0 132 132" aria-hidden="true"><defs>' + arc(u + 't', 40, 1) + arc(u + 'b', 52, 0) + '</defs>' + text('t', a[0]) + (a[1] ? text('b', a[1]) : '') + '</svg></span>';
-  }
-  d.uid = Math.floor(Math.random() * 1e6);
-
   root.innerHTML = '<div class="fet-top"><p>' + link(d.up) + '</p><div class="fet-title" role="heading" aria-level="1">' + e(d.title) + '</div><p class="fet-lead">' + e(d.lead) + '</p></div>' +
-    '<div class="fet-wrap"><div class="fet-clip"><div class="fet-case">' +
-      '<div class="fet-lid"><i class="fet-edge" aria-hidden="true"></i><i class="fet-outer" aria-hidden="true"></i><div class="fet-hide"><div class="fet-places"><div class="fet-place"></div><div class="fet-place"></div></div>' +
-        '<div class="fet-slip" aria-live="polite"><p></p></div></div></div>' +
-      '<div class="fet-hinges" aria-hidden="true"><i></i><i></i></div>' +
-      '<div class="fet-base"><div class="fet-tray">' + W.map(function (w, i) {
-          return '<div class="fet-hollow"><button type="button" class="fet-take" data-w="' + i + '" aria-label="' + e(w.page) + '">' + face(i) + '</button><span class="fet-left" aria-hidden="true">' + e(w.page) + '</span></div>'; }).join('') + '</div>' +
-        '<div class="fet-card">' + W.map(function (w) { return link(w.page); }).join('') + '</div></div>' +
-    '</div>' +
-    '<div class="fet-stage" aria-hidden="true"><div class="fet-slab"><div class="fet-slabtop"></div><div class="fet-slabfront"></div></div><div class="fet-scale"></div></div></div>' +
-    '<button type="button" class="fet-clasp" aria-label="' + e(d.shut) + '"><i></i></button></div>';
-  var lid = root.querySelector('.fet-lid'), places = root.querySelectorAll('.fet-place'), slip = root.querySelector('.fet-slip'),
-    takes = root.querySelectorAll('.fet-take');
+    '<div class="fet-room"><div class="fet-view"><div class="fet-stage">' +
+      '<img class="fet-still" alt="A brass balance with two weights in its pans, and the other weights standing in a case before it" src="' + d.assets.still + '">' +
+      '<canvas class="fet-cv" aria-hidden="true"></canvas>' +
+      W.map(function (w, i) { return '<button type="button" class="fet-take" data-w="' + i + '" aria-label="' + e(w.page) + '" style="' + at(G.wells[i]) + '"></button>'; }).join('') +
+      [0, 1].map(function (k) { var b = G.panbox[k]; return '<button type="button" class="fet-back" data-k="' + k + '" style="' + at([b[0] + b[2] * .2, b[1] + b[3] * .62, b[2] * .6, b[3] * .34]) + '"></button>'; }).join('') +
+      '<button type="button" class="fet-clasp">' + e(d.shut) + '</button>' +
+    '</div></div>' +
+    '<div class="fet-place fet-p0" aria-live="polite"></div><div class="fet-place fet-p1" aria-live="polite"></div></div>' +
+    '<div class="fet-tray">' + W.map(function (w, i) { return '<button type="button" class="fet-pick" data-w="' + i + '" aria-label="' + e(w.page) + '"><img alt=""></button>'; }).join('') + '</div>' +
+    '<div class="fet-slip"><p></p></div>' +
+    '<nav class="fet-card">' + W.map(function (w) { return link(w.page); }).join('') + '</nav>';
+  var $ = function (s) { return root.querySelector(s); }, all = function (s) { return [].slice.call(root.querySelectorAll(s)); };
+  var stage = $('.fet-stage'), view = $('.fet-view'), cv = $('.fet-cv'), takes = all('.fet-take'), backs = all('.fet-back'), picks = all('.fet-pick'), places = all('.fet-place'),
+    slip = $('.fet-slip'), clasp = $('.fet-clasp'), snd = KPiece.sound;
+  if (snd) snd.toggle($('.fet-top'));
+  var calm = function () { return t.calm || win.matchMedia('(prefers-reduced-motion:reduce)').matches; };
+
+  // ---- the camera the pictures were taken with, to know where a thing in the air would be seen ----
+  var C = G.cam, se = Math.sin(C.el), ce = Math.cos(C.el), cam = [0, C.tg[1] + C.d * se, C.tg[2] + C.d * ce];
+  function proj(p) { var x = p[0] - cam[0], y = p[1] - cam[1], z = p[2] - cam[2], dep = -y * se - z * ce, up = y * ce - z * se; return [IW / 2 + x / dep / C.fov * IH / 2, IH / 2 - up / dep / C.fov * IH / 2, dep]; }
+  function hang(th, k) { var x = k ? 19 : -19; return [x * Math.cos(th) + 1.3 * Math.sin(th), 44 + x * Math.sin(th) - 1.3 * Math.cos(th), 0]; }
+  function shift(th, k) { var a = proj(hang(th, k)), b = proj(hang(0, k)); return [a[0] - b[0], a[1] - b[1]]; }
+  var wellAt = []; for (var q = 0; q < N; q++) wellAt.push(proj([10.9 * (q - 5.5), 1.55, 23]));
+  function panAt(th, k) { var h = hang(th, k); return proj([h[0], h[1] - 24 - 1.34, 0]); }
+
+  // ---- the pictures ----
+  var M = null, ready = false;
+  function media() {
+    if (d.media) return Promise.resolve(d.media);
+    var app = win.app;
+    if (app && app.vault) return app.vault.adapter.read(app.vault.configDir + '/plugins/encyclopedia-rooms/media/field-ethics.json').then(JSON.parse);
+    return win.fetch((doc.body.dataset.root || '') + 'assets/header/media/field-ethics.json').then(function (r) { return r.json(); });
+  }
+  media().then(function (m) {
+    var names = Object.keys(m), got = {};
+    return Promise.all(names.map(function (n) { var im = new win.Image(); im.src = m[n]; got[n] = im; return im.decode ? im.decode() : new Promise(function (go, no) { im.onload = go; im.onerror = no; }); })).then(function () {
+      M = got; ready = true; picks.forEach(function (b, i) { b.firstChild.src = m['held' + i]; }); size(); wake();
+    });
+  }).catch(function (x) { root.dataset.err = 'pictures: ' + x.message; });   // the still and every link stay
+
+  // ---- what is where ----
+  // shown[k]: the weight drawn resting in pan k. air: weights on their way. away: wells that are empty.
+  var th = 0, om = 0, shown = [slot[0], slot[1]], air = [], run = null, lid = 0, hover = -1, drag = null, raf = 0, prev = 0, swing = [0, 0], tick = 0;
+  function loads() { return (shown[0] != null ? 1 : 0) + (shown[1] != null ? 2 : 0); }
+  function goal() { var l = loads(); return l === 1 ? .157 : l === 2 ? -.157 : 0; }   // a lone weight tips its own side; two, or none, lie level
+  th = goal();
+  function ease(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+
+  // ---- sounds: brass, padded wood, chain ----
+  function rub(when, f, q, gain, decay, type, to, attack) { if (snd) snd.hit({ noise: 1, at: when, f: f, q: q, gain: gain, decay: decay, type: type, to: to, attack: attack }); }
+  function ring(when, f, gain, decay, to) { if (snd) snd.hit({ at: when, f: f, gain: gain, decay: decay, to: to }); }
+  function clink(k) { var f = k ? 740 : 820; rub(0, 4200, 2, .07, .012); ring(0, f, .085, .24); ring(0, f * 2.71, .04, .15); ring(0, f * 4.2, .018, .08); ring(0, f * .31, .07, .07);
+    [.03, .07, .12, .2].forEach(function (x, n) { rub(x, 5200 + (n * 977 % 2300), 7, .045 - n * .008, .014); }); }
+  function seat() { ring(0, 150, .2, .15, 90); rub(0, 1800, 1.4, .09, .04); ring(.006, 1460, .045, .3); ring(.006, 3320, .018, .18); }
+  function lift() { rub(0, 3400, 3, .09, .022); ring(.004, 1850, .03, .035); }
+
+  // ---- drawing, only while something moves ----
+  var X = null, Vx = 0, Vy = 0, Vw = IW, Vh = IH;
+  function narrow() { return root.clientWidth < 900; }
+  function size() {
+    var w = view.clientWidth; if (!w) return;
+    // on a narrow page the balance alone is shown, and the weights stand in rows beneath it
+    if (narrow()) { Vx = IW * .265; Vy = 0; Vw = IW * .47; Vh = IH * .74; } else { Vx = 0; Vy = 0; Vw = IW; Vh = IH; }
+    root.classList.toggle('fet-narrow', narrow());
+    var clasp_ = root.querySelector('.fet-clasp'), home = narrow() ? root.querySelector('.fet-room') : stage;   // on a narrow page the clasp stands under the balance
+    if (clasp_.parentNode !== home) home.appendChild(clasp_);
+    var ph = w * Vh / Vw; view.style.height = ph + 'px';
+    var s = w / Vw; stage.style.cssText = 'width:' + IW * s + 'px;height:' + IH * s + 'px;left:' + (-Vx * s) + 'px;top:' + (-Vy * s) + 'px';
+    var k = Math.min(win.devicePixelRatio || 1, Vw / w), bw = Math.round(w * k), bh = Math.round(ph * k);
+    cv.style.cssText = 'left:' + Vx * s + 'px;top:' + Vy * s + 'px;width:' + w + 'px;height:' + ph + 'px';
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; X = null; }
+  }
+  function img(n, x, y) { X.drawImage(M[n], x, y); }
+  function held(i, cx, cy, s) {   // a weight in the hand; cx, cy is where the middle of its foot is seen
+    var h = G.held[i], w = G.wells[i], f = wellAt[i];
+    X.drawImage(M['held' + i], cx + (w[0] + h[0] - f[0]) * s, cy + (w[1] + h[1] - f[1]) * s, h[2] * s, h[3] * s);
+  }
+  function draw() {
+    if (!ready || !cv.width) return;
+    if (!X) { X = cv.getContext('2d'); if (!X) return; }
+    var k = cv.width / Vw; X.setTransform(k, 0, 0, k, -Vx * k, -Vy * k);
+    img('empty', 0, 0);
+    var away = {}; slot.forEach(function (i) { if (i != null) away[i] = 1; }); air.forEach(function (a) { away[a.i] = 1; }); if (drag && drag.moved) away[drag.i] = 1;
+    var nw = narrow();
+    for (var i = 0; i < N; i++) if (!away[i] && i !== hover) img('well' + i, G.wells[i][0], G.wells[i][1]);
+    if (!nw && hover >= 0 && !away[hover]) held(hover, wellAt[hover][0], wellAt[hover][1] - 26, 1);
+    // chains and pans hang from the two ends of the beam
+    for (var n = 0; n < 2; n++) {
+      var b = G.panbox[n], m = shift(th, n), h = proj(hang(0, n));
+      X.save(); X.translate(h[0] + m[0], h[1] + m[1]); X.rotate(swing[n]); X.translate(-h[0], -h[1]);
+      img('pan' + (n ? 'R' : 'L') + (shown[n] != null && !(drag && drag.moved && drag.from === n) ? shown[n] : ''), b[0], b[1]); X.restore();
+    }
+    var p = G.pivot, bb = G.beambox;
+    X.save(); X.translate(p[0], p[1]); X.scale(1, G.squash); X.rotate(-th); X.scale(1, 1 / G.squash); X.translate(-p[0], -p[1]); img('beam', bb[0], bb[1]); X.restore();
+    if (lid > 0) { var l = G.lidbox; X.globalAlpha = clamp(lid * 3); img('lid', l[0] - (1 - 1 + Math.pow(1 - lid, 3)) * (l[0] + l[2]) , l[1]); X.globalAlpha = 1; }
+    air.forEach(function (a) {
+      var u = ease(clamp(a.t / a.dur)), P = panAt(th, a.k), Wl = wellAt[a.i], A = a.up ? (a.start || Wl) : P, B = a.up ? P : Wl;
+      var x = A[0] + (B[0] - A[0]) * u, y = A[1] + (B[1] - A[1]) * u - Math.sin(u * Math.PI) * IH * .17, dep = A[2] + (B[2] - A[2]) * u;
+      held(a.i, x, y, Wl[2] / dep);
+    });
+    if (drag && drag.moved) held(drag.i, drag.x, drag.y, 1);
+    cv.classList.add('fet-on');
+  }
+  function step(dt) {
+    var busy = false;
+    for (var n = air.length - 1; n >= 0; n--) {
+      var a = air[n]; a.t += dt; busy = true;
+      if (a.t >= a.dur) {
+        air.splice(n, 1);
+        if (a.up) { if (slot[a.k] === a.i) { shown[a.k] = a.i; om += (a.k ? -1 : 1) * (loads() === 3 ? 1.15 : .5); swing[a.k] = a.k ? -.035 : .035; clink(a.k); } }
+        else seat();
+      }
+    }
+    var g = goal(), was = th - g;
+    for (var j = 0; j < 4; j++) { om += (58 * (g - th) - 3.6 * om) * dt / 4; th += om * dt / 4; }
+    if (th > .26) { th = .26; om *= -.3; } if (th < -.26) { th = -.26; om *= -.3; }
+    if (was * (th - g) < 0 && Math.abs(om) > .12) rub(0, 6200, 9, Math.min(.03, Math.abs(om) * .03), .008);   // the needle passes the mark
+    if (Math.abs(th - g) > .0012 || Math.abs(om) > .008) busy = true; else { th = g; om = 0; }
+    tick += dt;
+    for (var k = 0; k < 2; k++) { if (Math.abs(swing[k]) > .0006) { swing[k] *= Math.pow(.12, dt); if (Math.abs(swing[k]) > .0006) busy = true; else swing[k] = 0; } }
+    if (run) {
+      run.t += dt; busy = true;
+      var was_ = lid; lid = clamp((run.t - .1) / .75);
+      if (was_ < 1 && lid >= 1) { ring(0, 118, .34, .2, 66); rub(0, 520, .8, .2, .11, 'lowpass'); rub(.16, 3400, 3, .16, .022); ring(.164, 1850, .05, .035); om += loads() === 3 ? .9 : .4; }
+      if (run.t > 2.7 && !run.opened) open();
+    }
+    return busy;
+  }
+  function frame(now) {
+    raf = 0; if (!root.isConnected) { reset(); return; }
+    var dt = Math.min(.05, prev ? (now - prev) / 1000 : .016); prev = now;
+    var busy = step(dt); if (swing[0] || swing[1]) { swing[0] *= Math.cos(dt * 3); swing[1] *= Math.cos(dt * 3); }
+    draw();
+    if (busy) raf = win.requestAnimationFrame(frame); else prev = 0;
+  }
+  function wake() { if (!raf && ready) { prev = 0; draw(); raf = win.requestAnimationFrame(frame); } }
+
+  // ---- the words ----
   function pair(a, b) { if (a == null || b == null) return ''; for (var i = 0; i < d.pairs.length; i++) { var p = d.pairs[i]; if ((p[0] === a && p[1] === b) || (p[0] === b && p[1] === a)) return p[2]; } return ''; }
-  function show(fresh) {
-    var both = slot[0] != null && slot[1] != null;
-    lid.classList.toggle('fet-two', both);
+  function words() {
     places.forEach(function (el, k) {
       var i = slot[k];
-      if (el.getAttribute('data-has') !== String(i)) {
-        el.setAttribute('data-has', i);
-        el.innerHTML = i == null ? '<span class="fet-ring" aria-hidden="true"></span>' :
-          '<button type="button" class="fet-back" data-w="' + i + '" aria-label="' + e(d.back + ' ' + W[i].page) + '">' + face(i) + '</button><div class="fet-name" role="heading" aria-level="2">' + link(W[i].page) + '</div>' +
-          W[i].words.map(function (s) { return '<p>' + e(s) + '</p>'; }).join('');
-        if (i != null && i === fresh && !t.calm) el.classList.remove('fet-new'), void el.offsetWidth, el.classList.add('fet-new');
-      }
+      if (el.getAttribute('data-has') === String(i)) return;
+      el.setAttribute('data-has', i);
+      el.innerHTML = i == null ? '' : '<div class="fet-name" role="heading" aria-level="2">' + link(W[i].page) + '</div>' + W[i].words.map(function (s) { return '<p>' + e(s) + '</p>'; }).join('');
     });
     var s = pair(slot[0], slot[1]);
     slip.firstChild.textContent = s; slip.classList.toggle('fet-blank', !s);
-    takes.forEach(function (b, i) {
-      var out = slot.indexOf(i) >= 0;
-      b.parentNode.classList.toggle('fet-out', out);
-      b.parentNode.classList.toggle('fet-near', !out && !!pair(last, i));
-      b.setAttribute('aria-pressed', out);
+    takes.concat(picks).forEach(function (b) {
+      var i = +b.getAttribute('data-w'), out = slot.indexOf(i) >= 0;
+      b.setAttribute('aria-pressed', out); b.classList.toggle('fet-out', out); b.classList.toggle('fet-near', !out && !!pair(last, i));
     });
+    backs.forEach(function (b, k) { var i = slot[k]; b.hidden = i == null; if (i != null) b.setAttribute('aria-label', d.back + ' ' + W[i].page); });
   }
-  function put(i, k) {   // lift weight i on to the lid, into place k if one is named
-    var at = slot.indexOf(i);
-    if (at >= 0) { if (k != null && k !== at) { slot[at] = slot[k]; slot[k] = i; } last = i; show(); return; }
+  function fly(i, k, up, from) { air.push({ i: i, k: k, up: up, t: 0, dur: up ? .46 : .4, start: from }); }
+  function settle() {   // no movement asked for, or no pictures yet: put everything where it ends
+    air = []; shown = [slot[0], slot[1]]; th = goal(); om = 0; swing = [0, 0]; draw();
+  }
+  function put(i, k, from) {   // lift weight i into a pan, the named one if one is named
+    var was = slot.indexOf(i);
+    if (was >= 0) { if (k != null && k !== was) { var o = slot[k]; slot[k] = i; slot[was] = o; shown = [slot[0], slot[1]]; clink(k); } last = i; words(); wake(); return; }
     if (k == null) k = slot[0] == null ? 0 : slot[1] == null ? 1 : older;
-    slot[k] = i; older = 1 - k; last = i; show(i);
+    var gone = slot[k];
+    if (gone != null) { air = air.filter(function (a) { return a.i !== gone; }); shown[k] = null; if (!calm()) fly(gone, k, false); }
+    air = air.filter(function (a) { return a.i !== i; });
+    slot[k] = i; older = 1 - k; last = i; lift(); words();
+    if (calm() || !ready) { settle(); clink(k); return; }
+    fly(i, k, true, from); wake();
   }
   function back(i) {
-    var at = slot.indexOf(i); if (at < 0) return;
-    slot[at] = null; older = at; last = slot[1 - at] != null ? slot[1 - at] : null; show();
+    var k = slot.indexOf(i); if (k < 0) return;
+    air = air.filter(function (a) { return a.i !== i; });
+    var was = shown[k] === i; slot[k] = null; shown[k] = null; older = k; last = slot[1 - k]; lift(); words();
+    if (calm() || !ready) { settle(); seat(); return; }
+    if (was) fly(i, k, false); wake();
   }
 
-  // ---- working it: press, drag, keys ----
-  var drag = null, swallow = 0;
+  // ---- press, drag, keys ----
+  var press = null, swallow = 0;
+  function spot(ev) { var r = stage.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * IW, (ev.clientY - r.top) / r.height * IH]; }
   root.addEventListener('pointerdown', function (ev) {
-    var b = ev.target.closest('.fet-take,.fet-back'); if (!b || ev.button) return;
-    var i = +b.getAttribute('data-w'); if (b.classList.contains('fet-take') && slot.indexOf(i) >= 0) return;
-    drag = { i: i, x: ev.clientX, y: ev.clientY, el: b, lid: b.classList.contains('fet-back'), ghost: null };
+    var b = ev.target.closest('.fet-take,.fet-back'); if (!b || ev.button || run || narrow()) return;
+    var from = b.classList.contains('fet-back') ? +b.getAttribute('data-k') : -1, i = from >= 0 ? slot[from] : +b.getAttribute('data-w');
+    if (i == null || (from < 0 && slot.indexOf(i) >= 0)) return;
+    press = { i: i, from: from, cx: ev.clientX, cy: ev.clientY }; if (snd) snd.warm();
     try { b.setPointerCapture(ev.pointerId); } catch (z) {}
   });
   root.addEventListener('pointermove', function (ev) {
-    if (!drag) return;
-    if (!drag.ghost) {
-      if (Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) < 7) return;
-      var g = document.createElement('div'); g.className = 'fet-ghost'; g.innerHTML = face(drag.i); root.appendChild(g); drag.ghost = g; drag.el.classList.add('fet-lifting');
-    }
-    var box = root.getBoundingClientRect(), k = box.width / root.offsetWidth || 1;
-    drag.ghost.style.transform = 'translate(' + ((ev.clientX - box.left) / k - 66) + 'px,' + ((ev.clientY - box.top) / k - 66) + 'px)';
+    if (!press) return;
+    if (!drag && Math.abs(ev.clientX - press.cx) + Math.abs(ev.clientY - press.cy) < 7) return;
+    var p = spot(ev); drag = { i: press.i, from: press.from, moved: true, x: p[0], y: p[1] + G.wells[press.i][3] * .4 }; hover = -1; draw();
   });
   function drop(ev) {
-    var g = drag; if (!g) return; drag = null;
-    if (!g.ghost) return;
-    g.ghost.remove(); g.el.classList.remove('fet-lifting'); swallow = Date.now();
-    if (ev.type !== 'pointerup') return;
-    var b = lid.getBoundingClientRect(), x = ev.clientX, y = ev.clientY;
-    if (x > b.left && x < b.right && y > b.top && y < b.bottom) {
-      var q = places[1].getBoundingClientRect();
-      put(g.i, y > q.bottom ? null : (q.left > places[0].getBoundingClientRect().left + 20 ? x >= q.left : y >= q.top) ? 1 : 0);
-    } else if (g.lid) back(g.i);
+    var g = drag; press = null; drag = null; if (!g) return;
+    swallow = Date.now();
+    var p = spot(ev), up = p[1] < IH * .7 && p[0] > 0 && p[0] < IW && p[1] > 0;
+    if (ev.type === 'pointerup' && up) {
+      var k = p[0] < IW / 2 ? 0 : 1, here = proj([0, 0, 23]);
+      if (g.from === k) { wake(); draw(); return; }
+      put(g.i, k, [g.x, g.y, here[2] * .98]);
+    } else if (ev.type === 'pointerup' && g.from >= 0) back(g.i);
+    draw();
   }
   root.addEventListener('pointerup', drop); root.addEventListener('pointercancel', drop);
   root.addEventListener('click', function (ev) {
-    var a = ev.target.closest('a.internal-link'), b = ev.target.closest('.fet-take,.fet-back');
-    if (a && window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute('data-href'), '', ev.ctrlKey || ev.metaKey); return; }
-    if (!b || (ev.detail && Date.now() - swallow < 250)) return;
-    var i = +b.getAttribute('data-w');
-    if (slot.indexOf(i) >= 0) { var had = b.classList.contains('fet-back'); back(i); if (had) takes[i].focus({ preventScroll: true }); } else put(i);
+    var a = ev.target.closest('a.internal-link');
+    if (a) { if (win.app && win.app.workspace) { ev.preventDefault(); ev.stopPropagation(); win.app.workspace.openLinkText(a.getAttribute('data-href'), '', ev.ctrlKey || ev.metaKey); } return; }
+    var b = ev.target.closest('.fet-take,.fet-back,.fet-pick');
+    if (!b || run || (ev.detail && Date.now() - swallow < 250)) return;
+    var i = b.classList.contains('fet-back') ? slot[+b.getAttribute('data-k')] : +b.getAttribute('data-w');
+    if (i == null) return;
+    if (slot.indexOf(i) >= 0) { var had = b.classList.contains('fet-back'); back(i); if (had) (narrow() ? picks : takes)[i].focus({ preventScroll: true }); } else put(i);
+    hover = -1;
   });
   root.addEventListener('keydown', function (ev) {
-    var b = ev.target.closest('.fet-take'); if (!b) return;
-    var cols = getComputedStyle(root.querySelector('.fet-tray')).gridTemplateColumns.split(' ').length, i = +b.getAttribute('data-w');
+    var b = ev.target.closest('.fet-take,.fet-pick'); if (!b) return;
+    var list = b.classList.contains('fet-pick') ? picks : takes, i = +b.getAttribute('data-w'), cols = list === picks ? (root.clientWidth < 560 ? 3 : 4) : 1;
     var n = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + cols, ArrowUp: i - cols, Home: 0, End: N - 1 }[ev.key];
-    if (n != null && takes[n]) { ev.preventDefault(); ev.stopPropagation(); takes[n].focus({ preventScroll: true }); }
+    if (n != null && list[n]) { ev.preventDefault(); ev.stopPropagation(); list[n].focus({ preventScroll: true }); }
+  });
+  takes.forEach(function (b, i) {
+    function on() { if (hover === i || drag || run) return; hover = i; if (snd) snd.warm(); if (!raf) draw(); }
+    function off() { if (hover !== i) return; hover = -1; if (!raf) draw(); }
+    b.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') on(); }); b.addEventListener('pointerleave', off);
+    b.addEventListener('focus', on); b.addEventListener('blur', off);
   });
 
-  // ---- the clasp: the case shuts, is laid on its side, and becomes the foot of a balance ----
-  var wrap = root.querySelector('.fet-wrap'), box = root.querySelector('.fet-case'), base = root.querySelector('.fet-base'), stage = root.querySelector('.fet-stage'),
-    slab = root.querySelector('.fet-slab'), sTop = root.querySelector('.fet-slabtop'), sFront = root.querySelector('.fet-slabfront'), scale = root.querySelector('.fet-scale'),
-    clasp = root.querySelector('.fet-clasp'), run = null, snd = KPiece.sound;
-  if (snd) snd.toggle(root.querySelector('.fet-top'));
-  function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
-  function span(t, a, b) { return clamp((t - a) / (b - a)); }
-  function ease(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
-  function out(x) { return 1 - Math.pow(1 - x, 3); }
-  // made on the spot and timed with the movement: brass, padded wood, chain, bronze
-  function sounds(still) {
-    if (!snd) return;
-    function rub(at, f, q, gain, decay, type, to, attack) { at = at > LEAD ? at - LEAD : at; snd.hit({ noise: 1, at: at, f: f, q: q, gain: gain, decay: decay, type: type, to: to, attack: attack }); }
-    function ring(at, f, gain, decay, to) { at = at > LEAD ? at - LEAD : at; snd.hit({ at: at, f: f, gain: gain, decay: decay, to: to }); }
-    function clasped(at) { rub(at, 3400, 3, .16, .022); ring(at + .004, 1850, .05, .035); rub(at + .045, 2500, 4, .09, .018); }
-    function clink(at, f) { rub(at, 4200, 2, .07, .012); ring(at, f, .085, .24); ring(at, f * 2.71, .04, .15); ring(at, f * 4.2, .018, .08); ring(at, f * .31, .07, .07); }
-    function seat(at) { ring(at, 150, .2, .15, 90); rub(at, 1800, 1.4, .09, .04); ring(at + .006, 1460, .045, .3); ring(at + .006, 3320, .018, .18); }
-    if (still) { seat(0); clink(.18, 820); clink(.36, 740); return; }
-    clasped(0);
-    rub(.02, 260, 1.2, .035, .7, 'bandpass', 420, .35);                                 // the hinges taking the weight
-    ring(1.04, 118, .34, .2, 66); rub(1.04, 520, .8, .2, .11, 'lowpass');               // the lid meets the case
-    clasped(1.2);
-    rub(1.26, 420, .9, .075, .62, 'bandpass', 250, .18); rub(1.34, 900, 2, .022, .5, 'bandpass', 600, .2); ring(2.0, 170, .2, .13, 105); rub(2.0, 700, 1, .09, .06, 'lowpass');
-    seat(2.54);
-    [2.6, 2.63, 2.67, 2.72, 2.79, 2.81, 2.86, 2.93, 3.02, 3.05, 3.12, 3.22].forEach(function (at, k) { rub(at, 5200 + (k * 977 % 2300), 7, .06 - k * .0035, .014); });
-    clink(2.76, 820); if (run.g.pair[1] != null) clink(2.98, 740);
-    [.41, .82, 1.23].forEach(function (x, k) { rub(2.74 + x, 6200, 9, .03 - k * .009, .008); });   // the pointer passes the middle
-  }
+  // ---- the clasp: the case is shut, the balance is left to swing, and the page it leads to is opened ----
   function chosen() { var s = slot.filter(function (i) { return i != null; }); return s.length === 2 ? s : s.length ? [s[0], null] : d.scale.slice(); }
   function leads(p) {   // two weights open the page where they meet; one opens its own; an untouched case opens the page on deciding
-    if (p[1] == null) return W[p[0]].page;
     if (slot[0] == null && slot[1] == null) return d.opens;
+    if (p[1] == null) return W[p[0]].page;
     return d.meets[Math.min(p[0], p[1]) + '-' + Math.max(p[0], p[1])] || d.opens;
   }
-  var ready = null;
-  function prepare() {   // the balance is built while the pointer is on its way, so the lid can fall the moment the clasp is pressed
-    if (run) return; var k = chosen().join() + ':' + box.offsetWidth + ':' + box.offsetHeight;
-    if (!ready || ready.k !== k) { ready = { k: k, g: setup() }; if (snd && snd.warm) snd.warm(); }
-    return ready.g;
-  }
-  function setup() {   // measure the open case and make the instrument to fit it
-    var Wd = box.offsetWidth, H = box.offsetHeight, narrow = Wd < 620;
-    var g = { pair: chosen(), W: Wd, H: H, T: narrow ? 78 : 108, lidH: lid.offsetHeight, baseH: base.offsetHeight, baseY: base.offsetTop, gap: base.offsetTop - lid.offsetHeight };
-    g.edge = H - g.T - (narrow ? 40 : 46);                  // where the front edge of the lying case comes to rest
-    g.strip = Math.min(130, g.baseH * .17);                 // how much of its top is then seen
-    g.foot = g.edge - g.strip * .5;
-    g.cx = Wd / 2;
-    g.B = Math.min(300, Wd * (narrow ? .25 : .262)); g.Rp = Math.min(132, Wd * (narrow ? .215 : .228)); g.Dw = g.Rp * 1.46;
-    g.L = narrow ? 215 : 268; g.P = g.L + (narrow ? 86 : 118);
-    g.pivot = g.foot - g.P;
-    sTop.style.height = g.baseH + 'px'; sFront.style.height = g.T + 'px';
-    slab.style.cssText = 'top:' + g.baseY + 'px;width:' + Wd + 'px;height:' + g.baseH + 'px';
-    stage.style.perspectiveOrigin = '50% ' + (g.edge - 260) + 'px';
-    box.style.perspectiveOrigin = '50% ' + g.lidH + 'px';
-    g.lift = g.edge + g.T * .5 - (clasp.offsetTop + clasp.offsetHeight / 2);     // the clasp rides to the seam of the lying case
-    draw(g, narrow);
-    return g;
-  }
-  function draw(g, narrow) {
-    var id = 'fets' + d.uid, o = [], cx = g.cx, py = g.pivot, Rp = g.Rp, ry = Rp * .3, r = g.Dw / 2;
-    function grad(n, x2, y2, stops) { return '<linearGradient id="' + id + n + '" x1="0" y1="0" x2="' + x2 + '" y2="' + y2 + '">' + stops.map(function (c, k) { return '<stop offset="' + k / (stops.length - 1) + '" stop-color="' + c + '"/>'; }).join('') + '</linearGradient>'; }
-    function u(n) { return 'url(#' + id + n + ')'; }
-    function turned(y, w, h) { return '<rect x="' + (cx - w / 2) + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + h / 2.6 + '" fill="' + u('c') + '" stroke="#241806" stroke-width=".8"/>' +
-      '<path d="M' + (cx - w / 2 + 3) + ' ' + (y + 1.4) + 'h' + (w - 6) + '" stroke="rgba(255,240,200,.5)" stroke-width="1" fill="none"/>'; }
-    function chain(x1, y1, x2, y2) { var p = 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2;
-      return '<path class="fet-ch0" d="' + p + '"/><path class="fet-ch1" d="' + p + '"/><path class="fet-ch2" d="' + p + '"/>'; }
-    function disc(dy, rx, rh, fill, line) { return '<ellipse cx="' + cx + '" cy="' + (g.foot - dy) + '" rx="' + rx + '" ry="' + rh + '" fill="' + fill + '" stroke="' + (line || '#2a1c08') + '"/>'; }
-    o.push('<svg width="' + g.W + '" height="' + g.H + '" viewBox="0 0 ' + g.W + ' ' + g.H + '"><defs>' +
-      grad('c', 1, 0, ['#3a2a10', '#8a6b35', '#f0d99e', '#b39252', '#6b5027', '#a8884c', '#2e200a']) +
-      grad('v', 0, 1, ['#f1dca4', '#bd9c5a', '#7a5d2d', '#b0904f', '#3d2c10']) +
-      grad('p', 1, 1, ['#f3e0aa', '#a98a4c', '#d9bd7c', '#6f542a', '#ab8d52']) +
-      grad('s', 1, 0, ['#2b1c0a', '#8c6a38', '#c9a562', '#77592b', '#241705']) +
-      '<radialGradient id="' + id + 'sh"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>' +
-      '<ellipse class="fet-shade" cx="' + (cx + 14) + '" cy="' + (g.foot + 6) + '" rx="' + (narrow ? 110 : 170) + '" ry="' + (narrow ? 20 : 28) + '" fill="url(#' + id + 'sh)"/><g class="fet-inst">');
-    // foot and pillar
-    var f = narrow ? .72 : 1;
-    o.push(disc(0, 92 * f, 17 * f, u('s')) + disc(8 * f, 92 * f, 17 * f, u('p')) + disc(9 * f, 74 * f, 12 * f, 'none', 'rgba(50,34,8,.65)') + disc(18 * f, 48 * f, 10 * f, u('s')) + disc(23 * f, 48 * f, 10 * f, u('p')));
-    var top = py + 16, bot = g.foot - 24 * f;
-    o.push('<path d="M' + (cx - 7) + ' ' + top + 'L' + (cx + 7) + ' ' + top + 'L' + (cx + 13 * f) + ' ' + bot + 'L' + (cx - 13 * f) + ' ' + bot + 'Z" fill="' + u('c') + '" stroke="#241806" stroke-width=".8"/>' +
-      turned(bot - 14, 44 * f, 14) + turned(bot - 24, 30 * f, 9) + turned(py + g.P * .42, 27, 8) + turned(py + g.P * .42 + 10, 20, 5) + turned(top + 18, 24, 9) + turned(top + 6, 18, 6));
-    // the small arc the pointer reads against
-    var R = narrow ? 78 : 104, ticks = '';
-    function at(rad, deg) { var a = (deg - 90) * Math.PI / 180; return (cx + rad * Math.cos(a)) + ' ' + (py + rad * Math.sin(a)); }
-    for (var k = -10; k <= 10; k++) ticks += 'M' + at(R - 3, k * 2.2) + 'L' + at(R - 3 - (k % 5 ? 5 : 10), k * 2.2);
-    o.push('<path d="M' + (cx - 5) + ' ' + py + 'L' + at(R - 14, -22) + 'M' + (cx + 5) + ' ' + py + 'L' + at(R - 14, 22) + '" stroke="#80622f" stroke-width="2.4"/>' +
-      '<path d="M' + at(R + 6, -26) + 'A' + (R + 6) + ' ' + (R + 6) + ' 0 0 1 ' + at(R + 6, 26) + 'L' + at(R - 17, 26) + 'A' + (R - 17) + ' ' + (R - 17) + ' 0 0 0 ' + at(R - 17, -26) + 'Z" fill="' + u('p') + '" stroke="#2a1c08" stroke-width="1.2"/><path d="' + ticks + '" stroke="#24180a" stroke-width="1.3"/>');
-    // beam with its pointer, turning on the knife edge
-    var B = g.B;
-    function half(s) { return 'M' + cx + ' ' + (py - 12) + 'C' + (cx + s * B * .3) + ' ' + (py - 11) + ' ' + (cx + s * B * .6) + ' ' + (py - 4) + ' ' + (cx + s * (B - 8)) + ' ' + (py - 4) + 'L' + (cx + s * (B - 8)) + ' ' + (py + 4) + 'C' + (cx + s * B * .6) + ' ' + (py + 5) + ' ' + (cx + s * B * .3) + ' ' + (py + 12) + ' ' + cx + ' ' + (py + 12) + 'Z'; }
-    var beam = '<g class="fet-beam"><path d="M' + (cx - 2.8) + ' ' + py + 'L' + (cx - .8) + ' ' + (py - R + 9) + 'L' + (cx + .8) + ' ' + (py - R + 9) + 'L' + (cx + 2.8) + ' ' + py + 'Z" fill="#161009" stroke="#8a6b35" stroke-width=".5"/>' +
-      '<path d="' + half(-1) + half(1) + '" fill="' + u('v') + '" stroke="#2a1c08" stroke-width=".9"/><path d="M' + (cx - B + 16) + ' ' + py + 'H' + (cx + B - 16) + '" stroke="rgba(58,40,10,.6)" stroke-width="1.4"/>';
-    [-1, 1].forEach(function (s) { beam += '<circle cx="' + (cx + s * B) + '" cy="' + py + '" r="9" fill="' + u('p') + '" stroke="#2a1c08"/><circle cx="' + (cx + s * B) + '" cy="' + py + '" r="3" fill="#2a1c08"/>'; });
-    o.push(beam + '</g><circle cx="' + cx + '" cy="' + py + '" r="15" fill="' + u('p') + '" stroke="#2a1c08"/><circle cx="' + cx + '" cy="' + py + '" r="10" fill="none" stroke="rgba(50,34,8,.6)"/>' +
-      '<path d="M' + (cx - 6) + ' ' + (py - 4) + 'h12L' + cx + ' ' + (py + 6) + 'Z" fill="#8e9094" stroke="#23252a"/>' + turned(py + 15, 30, 8));
-    // the pans, hung from a ring at each end
-    g.pair.forEach(function (wi, n) {
-      var L = g.L, th = g.Dw * .17, k = g.Dw / 132, sq = .68, h = r * sq, cyw = L + ry * .28 - th - h * .5, uid = id + 'w' + n, a = wi == null ? null : W[wi].arc;
-      var p = '<g class="fet-pan"><circle cx="0" cy="12" r="6" fill="none" stroke="#b79a5e" stroke-width="2.6"/>' + chain(0, 18, 0, L - ry) + chain(0, 18, -Rp + 4, L) + chain(0, 18, Rp - 4, L) +
-        '<path d="M' + -Rp + ' ' + L + 'C' + -Rp * .82 + ' ' + (L + Rp * .5) + ' ' + Rp * .82 + ' ' + (L + Rp * .5) + ' ' + Rp + ' ' + L + 'Z" fill="' + u('s') + '" stroke="#1c1205"/>' +
-        '<ellipse cx="0" cy="' + L + '" rx="' + Rp + '" ry="' + ry + '" fill="' + u('p') + '" stroke="#3a2a10" stroke-width="1.4"/>' +
-        '<ellipse cx="0" cy="' + (L + 2) + '" rx="' + (Rp - 9) + '" ry="' + (ry - 4) + '" fill="rgba(52,36,10,.38)" stroke="rgba(255,236,190,.45)"/>';
-      if (wi == null) { o.push(p + '<g class="fet-load"></g></g>'); return; }
-      // the weight: a squat cylinder, its engraved head tipped a little toward the reader
-      function arcp(i2, rad, sweep) { return '<path id="' + uid + i2 + '" d="M' + (66 - rad) + ' 66A' + rad + ' ' + rad + ' 0 0 ' + sweep + ' ' + (66 + rad) + ' 66" fill="none"/>'; }
-      function txt(i2, str) { return '<text class="fet-hi" transform="translate(.7 1)"><textPath href="#' + uid + i2 + '" startOffset="50%">' + e(str) + '</textPath></text><text class="fet-cut"><textPath href="#' + uid + i2 + '" startOffset="50%">' + e(str) + '</textPath></text>'; }
-      var metal = (wi + Math.floor(wi / 6)) % 2 ? ['#2c1a0c', '#8a6036', '#b88a55', '#5d3d20', '#1f1206'] : ['#2e210d', '#8e7240', '#c4a466', '#5f4a22', '#1f1505'];
-      o.push(p + '<g class="fet-load"><defs>' + grad('m' + n, 1, 0, metal) + arcp('t', 40, 1) + arcp('b', 52, 0) + '</defs>' +
-        '<ellipse cx="8" cy="' + (cyw + th + 5) + '" rx="' + r * 1.04 + '" ry="' + h * .9 + '" fill="url(#' + id + 'sh)"/>' +
-        '<path d="M' + -r + ' ' + cyw + 'v' + th + 'A' + r + ' ' + h + ' 0 0 0 ' + r + ' ' + (cyw + th) + 'v' + -th + 'Z" fill="' + u('m' + n) + '" stroke="#170d03"/>' +
-        '<g transform="translate(0 ' + cyw + ') scale(' + k + ' ' + k * sq + ') translate(-66 -66)"><image width="132" height="132" href="' + tex[wi].slice(4, -1) + '"/>' + txt('t', a[0]) + txt('b', a[1] || '') + '</g></g></g>');
-    });
-    o.push('</g></svg>');
-    scale.innerHTML = o.join('');
-  }
-  var REST = 4.3, OPEN = 4.75, LEAD = .25;   // everything after the lid comes LEAD seconds sooner than its own mark
-  function frame(t) {
-    var g = run.g, shut = Math.pow(span(t, 0, .8), 1.5); t += LEAD; var turn = ease(span(t, 1.22, 2.02)), down = out(span(t, 1.85, 2.55));
-    // the lid comes over on its hinges and lands
-    lid.style.transform = 'translateY(' + g.gap * shut + 'px) rotateX(' + -180 * shut + 'deg) scaleY(' + (1 + (g.baseH / g.lidH - 1) * shut) + ')';
-    wrap.classList.toggle('fet-shut', t >= 1.2);
-    // the shut case is laid back until its long side faces the room
-    slab.style.transform = 'translateY(' + (g.edge - g.H) * turn + 'px) rotateX(' + 80 * turn + 'deg) scaleX(' + (1 - .05 * turn) + ')';
-    var drop = span(t, 1.02, 1.22), lifted = t < .12 ? -7 * span(t, 0, .12) : t < 1.02 ? -7 : -7 * (1 - drop * drop);
-    clasp.style.transform = 'translate(-50%,' + (g.lift * turn + lifted) + 'px)';
-    // the balance is let down on to it
-    var seat = t > 2.55 && t < 2.72 ? -5 * Math.sin((t - 2.55) / .17 * Math.PI) : 0;
-    scale.style.visibility = t >= 1.85 ? 'visible' : 'hidden';
-    scale.querySelector('.fet-inst').setAttribute('transform', 'translate(0 ' + (-(g.foot + 20) * (1 - down) + seat) + ')');
-    scale.querySelector('.fet-shade').style.opacity = down * down;
-    // two weights are set in the pans; the beam swings, and each swing is smaller than the last
-    function swing(x) { return x <= 0 ? 0 : Math.exp(-x / .55) * Math.sin(x * 2 * Math.PI / .82) * (1 - span(x, 1.3, 1.75)); }
-    var x = t - 2.74, one = g.pair[1] == null, th = one ? (x <= 0 ? 0 : -9 * (1 - Math.exp(-x / .38) * Math.cos(x * 2 * Math.PI / .82))) : -11.5 * swing(x), a = th * Math.PI / 180;
-    scale.querySelector('.fet-beam').setAttribute('transform', 'rotate(' + th + ' ' + g.cx + ' ' + g.pivot + ')');
-    [].forEach.call(scale.querySelectorAll('.fet-pan'), function (p, n) {
-      var side = n ? 1 : -1, hang = (g.W < 620 ? 3.5 : 6) * swing(x - .16) * (n ? .8 : 1);
-      p.setAttribute('transform', 'translate(' + (g.cx + side * g.B * Math.cos(a)) + ' ' + (g.pivot + side * g.B * Math.sin(a)) + ') rotate(' + hang + ')');
-      var set = span(t, n ? 2.72 : 2.5, n ? 2.98 : 2.76), load = p.querySelector('.fet-load');
-      load.setAttribute('transform', 'translate(0 ' + -150 * (1 - set * set) + ')'); load.style.opacity = clamp(set * 3);
-    });
-  }
   function reset() {
-    var r = run; if (!r) return; run = null;
-    cancelAnimationFrame(r.raf); r.timers.forEach(clearTimeout); if (snd && !r.opened) snd.stop();
-    document.removeEventListener('keydown', esc, true);
-    wrap.classList.remove('fet-run', 'fet-shut'); lid.style.transform = ''; clasp.style.transform = ''; box.style.perspectiveOrigin = ''; scale.innerHTML = '';
-    clasp.setAttribute('aria-label', d.shut);
+    var r = run; if (!r) return; run = null; r.timers.forEach(win.clearTimeout); if (snd && !r.opened) snd.stop();
+    doc.removeEventListener('keydown', esc, true); lid = 0; root.classList.remove('fet-run'); clasp.textContent = d.shut;
+    if (r.lent) { slot = [null, null]; shown = [null, null]; air = []; words(); }
+    wake(); draw();
   }
   function esc(ev) { if (ev.key === 'Escape' && run) { ev.preventDefault(); ev.stopPropagation(); reset(); } }
   function open() {   // the same road as any link on the page, so that going back leads home again
     var r = run; if (!r || r.opened) return;
     if (!root.isConnected || !root.offsetWidth) { reset(); return; }
     r.opened = true;
-    var a = [].filter.call(root.querySelectorAll('.fet-card a'), function (x) { return x.textContent === r.to; })[0];
-    if (!a) { var h = document.createElement('span'); h.hidden = true; h.innerHTML = link(r.to); root.appendChild(h); a = h.querySelector('a'); r.timers.push(setTimeout(function () { h.remove(); }, 900)); }
+    var a = all('.fet-card a').filter(function (x) { return x.textContent === r.to; })[0];
+    if (!a) { var h = doc.createElement('span'); h.hidden = true; h.innerHTML = link(r.to); root.appendChild(h); a = h.querySelector('a'); r.timers.push(win.setTimeout(function () { h.remove(); }, 900)); }
     a.click();
-    r.timers.push(setTimeout(reset, 450));
+    r.timers.push(win.setTimeout(reset, 450));
   }
   function start() {
     if (run) { reset(); return; }
-    var still = t.calm || matchMedia('(prefers-reduced-motion:reduce)').matches;
-    var prepared = prepare(); ready = null;
-    run = { timers: [], raf: 0, opened: false };
-    wrap.classList.add('fet-run'); run.g = prepared; run.to = leads(prepared.pair);
-    clasp.setAttribute('aria-label', d.again);
-    document.addEventListener('keydown', esc, true);
-    if (still) { sounds(true); frame(REST); run.timers.push(setTimeout(open, 1400)); return; }
-    var t0 = performance.now() - 16, mine = run; frame(.016);
-    requestAnimationFrame(function () { if (run === mine) sounds(false); });
-    (function tick() {
-      if (run !== mine) return;
-      if (!root.isConnected) { reset(); return; }
-      var x = (performance.now() - t0) / 1000;
-      frame(Math.min(x, REST));
-      if (x < REST) mine.raf = requestAnimationFrame(tick);
-    })();
-    run.timers.push(setTimeout(function () { if (run === mine) { frame(REST); open(); } }, OPEN * 1000));
+    var p = chosen(), to = leads(p), lent = slot[0] == null && slot[1] == null;
+    run = { timers: [], opened: false, to: to, t: 0, lent: lent };
+    root.classList.add('fet-run'); clasp.textContent = d.again; doc.addEventListener('keydown', esc, true); hover = -1;
+    if (lent) { put(p[0], 0); put(p[1], 1); }
+    lift(); rub(.1, 260, 1.2, .035, .7, 'bandpass', 420, .35);
+    if (calm() || !ready) { lid = 1; settle(); seat(); run.timers.push(win.setTimeout(open, 1400)); return; }
+    var mine = run; run.timers.push(win.setTimeout(function () { if (run === mine) open(); }, 3400));
+    wake();
   }
-  // a mouse sets it going as it goes down; a finger or a key as it is let go
-  var pressed = 0;
-  clasp.addEventListener('pointerenter', prepare); clasp.addEventListener('focus', prepare);
-  clasp.addEventListener('pointerdown', function (ev) { if (ev.button || ev.pointerType !== 'mouse') return; pressed = Date.now(); start(); });
-  clasp.addEventListener('click', function (ev) { if (ev.detail && Date.now() - pressed < 1500) return; start(); });
-  window.addEventListener('pagehide', reset); window.addEventListener('pageshow', reset);
+  clasp.addEventListener('click', start);
+  win.addEventListener('pagehide', reset); win.addEventListener('pageshow', reset);
 
-  // wider than the reading column: up to 1060, centred on the pane. Only the pane's width is watched, and nothing is
-  // written unless the answer changes, so the case can never set itself off.
+  // ---- wider than the reading column, centred on the pane; written only when the answer changes ----
   var was = '';
   function widen() {
-    var view = root.closest('.markdown-preview-view'), col = root.parentElement;
-    if (!view || !col || !col.clientWidth) return;
-    var w = Math.floor(Math.max(col.clientWidth, Math.min(1060, view.clientWidth - 24)));
-    var left = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left);
+    var pane = root.closest('.markdown-preview-view'), col = root.parentElement;
+    if (!pane || !col || !col.clientWidth) return;
+    var room = Math.min(pane.clientWidth - 24, Math.max(900, Math.round(win.innerHeight * 1.5)), 2400);
+    var w = Math.floor(Math.max(col.clientWidth, room));
+    var left = Math.round(pane.getBoundingClientRect().left + (pane.clientWidth - w) / 2 - col.getBoundingClientRect().left);
     if (w + ':' + left === was) return; was = w + ':' + left;
     root.style.width = w + 'px'; root.style.maxWidth = 'none'; root.style.marginLeft = left + 'px';
   }
-  var watched = false, pane = 0;
+  // the pane is often not there yet when the piece is made: it is watched from the first time it is found
+  var watched = false, seen = '', ro = null;
   function watch() {
-    var view = root.closest('.markdown-preview-view');
-    if (!view || watched || !window.ResizeObserver) return;
-    watched = true; new ResizeObserver(function () { if (view.clientWidth !== pane) { pane = view.clientWidth; widen(); } }).observe(view);
+    var pane = root.closest('.markdown-preview-view');
+    if (pane && ro && !watched) { watched = true; ro.observe(pane); }
   }
-  show(); widen(); watch();
-  if (!watched) setTimeout(function () { widen(); watch(); }, 60);
+  function fit() {
+    watch(); widen(); var k = root.clientWidth + ':' + view.clientWidth; if (k === seen) return; seen = k; size(); draw();
+  }
+  if (win.ResizeObserver) { ro = new win.ResizeObserver(function () { if (root.isConnected) win.requestAnimationFrame(fit); }); ro.observe(root); }
+  cv.addEventListener('contextrestored', function () { draw(); });
+  words(); fit(); win.setTimeout(fit, 60);
 };
 
 /* history: a window onto all of time. One dense point; it goes off; the reader is carried forward through every age.
@@ -4091,625 +4018,1009 @@ const open = (p, ev) => { if (app && app.workspace) return app.workspace.openLin
 ZKDoor(root, { subjects: d.subjects, cards: d.cards, title: d.title }, { ask: 'Pull a brass handle, or pull the pin.', up: d.up, poster: POSTER, frame: d.assets.frame, framePhone: d.assets.framePhone, sound: KPiece.sound, music: d.assets.music, href: p => (d.urls && d.urls[p]) || p, open });
 };
 
-/* field-law: the lever voting booth. The handle goes over first: the curtain sweeps shut behind, the lamp comes on,
-   the pointers unlock. One question stands over the eleven names. The same handle, thrown back, casts the marks.
-   The lever voting machine, with the bound volume lying open on its reading shelf. A lever turns the
-   volume to its title; the thumb tab marks the title that lies open. The machine: A steel cabinet in oxblood enamel, eleven pointer levers over printed
-   ballot strips, a ballot card that slides in, a public counter, and a red master handle that draws the heavy
-   curtain, lets the levers drop back behind it, counts one on, rings, and opens on the page of democracy. */
-KPiece.kinds['field-law'] = function (root, d, t) {
-  var e = t.esc, calm = t.calm || matchMedia('(prefers-reduced-motion:reduce)').matches, S = d.titles, N = S.length, DPR = 2;
-  var QUESTION = 'Which of these must stay open to contest and correction?';
-  var NUM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-  function link(page, text, cls) { return '<a class="internal-link vm-link' + (cls ? ' ' + cls : '') + '" data-href="' + e(page) + '" href="' + e(page) + '">' + e(text || page) + '</a>'; }
-  function words(s) { return e(s).split(' ').map(function (w) { return '<span class="vm-w">' + w + '</span>'; }).join(' '); }
+/* The courtroom as the piece that opens Law and government. A still of the room is under it; the court is mounted when the
+   element is in the page and has a width, and destroyed when the element has been taken out for good (it comes back if the
+   element does). Media in media/field-law/. Put together by plan/work/fields/law-court/install/build.py. */
+;KPiece.kinds["field-law"] = function (root, d, t) {
+  var P = "kpc-field-law", e = t.esc;
+  var obs = window.app && window.app.vault ? window.app : null;
+  function whole(u) { return new URL(u, document.baseURI).href; }
+  var base = obs
+    ? obs.vault.adapter.getResourcePath(obs.vault.configDir + "/plugins/encyclopedia-rooms/media/field-law/still.webp").split("?")[0].replace(/still\.webp$/, "")
+    : whole((document.body.dataset.root || "") + "assets/header/media/field-law/");
+  var inApp = !!(window.app && window.app.workspace);
+  function href(page) { return inApp ? page : (d.ways && d.ways[page]) || "#"; }
+  function enter(page, tab) {
+    if (inApp) { window.app.workspace.openLinkText(page, "", !!tab); return; }
+    var u = href(page);
+    if (tab) window.open(u, "_blank");
+    else location.href = location.protocol === "file:" && u.charAt(0) !== "#" ? u.replace(/(^|\/)(#.*)?$/, function (m, a, f) { return a + "index.html" + (f || ""); }) : u;
+  }
+  function list(names) {
+    return "<ul>" + names.map(function (n) { return '<li><a data-name="' + e(n) + '" href="' + e(href(n)) + '">' + e(n) + "</a></li>"; }).join("") + "</ul>";
+  }
+  root.setAttribute("aria-label", "The People against a Law: a short courtroom game");
+  root.innerHTML = '<div class="' + P + '-room"><img class="' + P + '-still" alt="A courtroom, waiting for the gavel"></div>' +
+    '<div class="' + P + '-pages">' + list(d.doors) + list(d.also) + "</div>";
+  var room = root.querySelector("." + P + "-room"), still = root.querySelector("." + P + "-still");
+  still.src = base + "room.webp";
 
-  // ---- the bound volume on the reading shelf ----
-  function volume(root, d) {
-  var e = t.esc, T = d.titles, N = T.length, at = 0, leaf = null, settle = null;
-  var ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
-  function link(page, words) { return '<a class="internal-link" href="' + e(page) + '" data-href="' + e(page) + '">' + e(words || page) + "</a>"; }
-  var sec = 0, first = [];
-  function run(a, b, c) { return '<div class="lw-run"><span>' + a + "</span><span>" + b + "</span><span>" + c + "</span></div>"; }
-  function turn() { return ""; }   // the levers are the only way to a title
-  // one page of a title: its sections, then the authorities they cite at the foot
-  function page(i, side) {
-    var x = T[i - 1], list = side ? x.right : x.left, before = side ? x.left.reduce(function (n, s) { return n + s.n.length; }, 0) : 0, mark = before, notes = [];
-    var body = list.map(function (s) {
-      var sups = s.n.map(function (k) { notes.push(x.notes[k]); return "<sup>" + (++mark) + "</sup>"; }).join("<sup>,</sup>");
-      return '<div class="lw-sec"><p class="lw-catch">' + e(s.c) + '</p><p class="lw-t"><b>§ ' + (++sec) + ".</b> " + e(s.t) + sups + "</p></div>";
-    }).join("");
-    var no = i * 2 + side, head = side ? run("", "Title " + ROMAN[i - 1] + " · " + e(x.page), no) : run(no, "", "");
-    var top = side ? "" : '<div class="lw-head"><span>Title ' + ROMAN[i - 1] + '</span><p role="heading" aria-level="2">' + link(x.page) + "</p></div>";
-    var foot = notes.length ? '<ol class="lw-notes">' + notes.map(function (n, k) { return '<li><sup>' + (before + k + 1) + "</sup> " + link(n.page) + (n.page.indexOf(n.words) < 0 ? ", " + e(n.words) : "") + ".</li>"; }).join("") + "</ol>" : "";
-    return top + body + '<div class="lw-foot">' + foot + "</div>" + (side ? (i < N ? turn(i + 1, "Title " + ROMAN[i] + " →", "lw-on") : turn(0, "Title page →", "lw-on")) : turn(i - 1, i > 1 ? "← Title " + ROMAN[i - 2] : "← Title page", "lw-back")) + head;
+  // every page link, the court's own and the list's: the name is read from the link itself, so nothing depends on its address
+  function follow(ev) {
+    var a = ev.target.closest ? ev.target.closest("a") : null;
+    if (!a || !root.contains(a) || (ev.type === "auxclick" && ev.button !== 1)) return;
+    ev.preventDefault(); ev.stopPropagation();
+    enter(a.getAttribute("data-name") || a.getAttribute("title") || a.textContent.trim(), ev.button === 1 || ev.ctrlKey || ev.metaKey);
   }
-  var left = [], right = [];
-  left[0] = '<div class="lw-title"><p class="lw-small">' + link(d.up) + '</p><p class="lw-lead">' + e(d.lead[0]) + "</p></div>";
-  right[0] = '<div class="lw-title">' + d.lead.slice(1).map(function (s) { return '<p class="lw-lead">' + e(s) + "</p>"; }).join("<i></i>") + "</div>" + turn(1, "Title I →", "lw-on");
-  for (var i = 1; i <= N; i++) { first[i] = sec + 1; left[i] = page(i, 0); right[i] = page(i, 1); }
-  function side(list, cls) { return '<div class="lw-side ' + cls + '">' + list.map(function (h, i) { return '<div class="lw-pg" data-s="' + i + '">' + h + "</div>"; }).join("") + "</div>"; }
-  root.innerHTML = '<div class="lw-wrap"><div class="lw-board"><div class="lw-edge lw-el" aria-hidden="true"></div><div class="lw-spread">' + side(left, "lw-v") + side(right, "lw-r") +
-    '</div><div class="lw-edge lw-er" aria-hidden="true"></div></div><div class="lw-index" aria-hidden="true">' + T.map(function (x, i) {
-      return '<span class="lw-tab" data-go="' + (i + 1) + '"><i>' + ROMAN[i] + "</i></span>"; }).join("") +
-    '</div></div>';
+  root.addEventListener("click", follow, true);
+  root.addEventListener("auxclick", follow, true);
 
-  var board = root.querySelector(".lw-board"), spread = root.querySelector(".lw-spread"), V = root.querySelectorAll(".lw-v>.lw-pg"), Rr = root.querySelectorAll(".lw-r>.lw-pg");
-  function show(list, i) { list.forEach(function (p, k) { p.classList.toggle("lw-cur", k === i); }); }
-  function mark(i) {
-    // the leaves already turned lie to the left, those still to come to the right
-    board.style.setProperty("--l", (4 + i * 2) + "px"); board.style.setProperty("--r", (4 + (N - i) * 2) + "px");
-    root.querySelectorAll(".lw-tab").forEach(function (b) { b.classList.toggle("lw-cur", +b.dataset.go === i); });
-  }
-  // sound: struck and rubbed things, made on the spot; only 10 at once, each a little different
-  var snd = KPiece.sound, ringing = [];
-  function hit(o) {
-    if (!snd || !snd.on) return;
-    var now = performance.now() / 1000, a = now + (o.at || 0), b = a + (o.attack || .002) + (o.decay || .05), p = .93 + Math.random() * .14;
-    ringing = ringing.filter(function (v) { return v[1] > now; });
-    if (ringing.filter(function (v) { return v[0] < b && v[1] > a; }).length >= 10) return;
-    ringing.push([a, b]); o.f *= p; if (o.to) o.to *= p; o.gain *= 1.5 * (.8 + Math.random() * .4);
-    snd.hit(o);
-  }
-  function rub(at, f, q, gain, decay, type, to, attack) { hit({ noise: 1, at: at, f: f, q: q, gain: gain, decay: decay, type: type, to: to, attack: attack }); }
-  function ring(at, f, gain, decay, to) { hit({ at: at, f: f, gain: gain, decay: decay, to: to }); }
-  // the leather tab under the thumb, then paper: n leaves go over together, so a far title is a thicker fall of pages
-  function thumb() { rub(0, 900, 1.2, .16, .025); rub(.004, 2600, 2, .04, .01); }
-  function sweep(n, len) {
-    var g = .8 + Math.min(.5, n / 12);
-    rub(.03, 2100, .9, .06 * g, len * .3, "bandpass", 3800, len * .15);
-    rub(len * .34, 3600, .7, .075 * g, len * .42, "bandpass", 1600, len * .2);
-    for (var i = 0; i < Math.min(6, n); i++) rub(.05 + i * .045 + Math.random() * .015, 4600, 1.2, .08, .014);
-  }
-  function settled(n) { var g = .8 + Math.min(.6, n / 10); rub(0, 1100, .6, .2 * g, .05, "lowpass"); rub(0, 2900, 1.2, .08 * g, .03); ring(0, 130, .08 * g, .07, 85); }
-  function land() { if (leaf) { leaf.remove(); leaf = null; } if (settle) { var f = settle; settle = null; f(); } }
-  function go(i) {
-    if (i === at || i < 0 || i > N) return;
-    land();
-    var from = at, on = i > from; at = i; mark(i); thumb();
-    if (t.calm || !spread.animate || spread.clientWidth < 700) { show(V, i); show(Rr, i); rub(.03, 3400, .8, .11, .09, "bandpass", 1800, .03); return; }
-    sweep(Math.abs(i - from), 1.0);
-    // one leaf lifts from one side and comes down on the other: its face is the page left behind, its back the page arrived at
-    function face(node, cls) { var c = node.cloneNode(true); c.className = "lw-pg lw-cur"; var f = document.createElement("div"); f.className = "lw-face " + cls; f.appendChild(c); return f; }
-    leaf = document.createElement("div"); leaf.className = "lw-leaf " + (on ? "lw-fwd" : "lw-bwd"); leaf.setAttribute("aria-hidden", "true"); leaf.setAttribute("inert", "");
-    var a = face((on ? Rr : V)[from], on ? "lw-r" : "lw-v"), b = face((on ? V : Rr)[i], (on ? "lw-v" : "lw-r") + " lw-under");
-    leaf.appendChild(a); leaf.appendChild(b); spread.appendChild(leaf);
-    if (on) show(Rr, i); else show(V, i);
-    settle = function () { show(V, i); show(Rr, i); };
-    var deg = on ? -180 : 180, me = leaf;
-    leaf.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(" + deg * .12 + "deg)", offset: .24 }, { transform: "rotateY(" + deg * .72 + "deg)", offset: .64 }, { transform: "rotateY(" + deg + "deg)" }],
-      { duration: 1050, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" }).onfinish = function () { if (leaf === me) { land(); settled(Math.abs(i - from)); } };
-  }
-  show(V, 0); show(Rr, 0); mark(0);
-  function jump(i) { land(); at = i; mark(i); show(V, i); show(Rr, i); }
-  return { go: go, jump: jump, at: function () { return at; }, board: board };
+  // the sounds, once for the whole window: a script on the website, read from the plugin folder in Obsidian
+  function sounds() {
+    if (window.COURT_SOUNDS) return Promise.resolve();
+    if (window.COURT_SOUNDS_WAIT) return window.COURT_SOUNDS_WAIT;
+    var got = obs
+      ? obs.vault.adapter.read(obs.vault.configDir + "/plugins/encyclopedia-rooms/media/field-law/sounds.js").then(function (s) {
+          window.COURT_SOUNDS = JSON.parse(s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1)); })
+      : new Promise(function (ok, no) {
+          var s = document.createElement("script"); s.src = base + "sounds.js"; s.onload = ok; s.onerror = function () { s.remove(); no(); };
+          document.head.appendChild(s); });
+    return (window.COURT_SOUNDS_WAIT = got.catch(function () { window.COURT_SOUNDS_WAIT = null; }));   // without sound it still runs
   }
 
-  // ---- materials, drawn once ----
-  var seed = 7; function rnd() { return (seed = seed * 16807 % 2147483647) / 2147483647; }
-  function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-  function speckle(g, w, h, n, a, b, s) { for (var i = 0; i < n; i++) { g.fillStyle = rnd() < .5 ? a : b; var r = .5 + rnd() * (s || 1.4); g.fillRect(rnd() * w, rnd() * h, r, r); } }
-  function tiled(g, w, h, f) { [[0, 0], [-w, 0], [0, -h], [-w, -h]].forEach(function (o) { g.save(); g.translate(o[0], o[1]); f(); g.restore(); }); }
-  function enamel() {
-    var c = canvas(480, 480), g = c.getContext('2d'); seed = 11;
-    g.fillStyle = '#3b1210'; g.fillRect(0, 0, 480, 480);
-    for (var i = 0; i < 46; i++) { var x = rnd() * 480, y = rnd() * 480, r = 30 + rnd() * 90, col = rnd() < .5 ? '110,38,28' : '14,4,4', al = .05 + rnd() * .1; (function (x, y, r, col, al) { tiled(g, 480, 480, function () { var q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(' + col + ',' + al + ')'); q.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }); })(x, y, r, col, al); }
-    speckle(g, 480, 480, 9000, 'rgba(255,190,160,.06)', 'rgba(0,0,0,.16)', 1.6);
-    g.lineCap = 'round';
-    for (i = 0; i < 42; i++) { x = rnd() * 430; y = rnd() * 460; var a = -.25 + rnd() * .5, l = 6 + rnd() * rnd() * 50; g.strokeStyle = 'rgba(235,196,170,' + (.06 + rnd() * .12) + ')'; g.lineWidth = .5 + rnd() * .5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
-    return c.toDataURL();
-  }
-  function paper() {
-    var c = canvas(320, 320), g = c.getContext('2d'); seed = 23;
-    g.fillStyle = '#e8dfc6'; g.fillRect(0, 0, 320, 320);
-    speckle(g, 320, 320, 5200, 'rgba(255,252,238,.5)', 'rgba(120,92,52,.13)', 1.6);
-    for (var i = 0; i < 380; i++) { var x = rnd() * 312, y = rnd() * 312; g.strokeStyle = rnd() < .5 ? 'rgba(110,80,45,.13)' : 'rgba(255,250,232,.5)'; g.lineWidth = .7; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + rnd() * 6 - 3, y + rnd() * 6 - 3, x + rnd() * 10 - 5, y + rnd() * 10 - 5); g.stroke(); }
-    return c.toDataURL();
-  }
-  // the pointer lever: black enamelled steel arrow, brass finger knob, one screw
-  function lever() {
-    var c = canvas(52 * DPR, 82 * DPR), g = c.getContext('2d'); g.scale(DPR, DPR); seed = 5;
-    function body() { g.beginPath(); g.moveTo(14, 16); g.bezierCurveTo(14, 8, 38, 8, 38, 16); g.lineTo(36, 46); g.lineTo(42, 52); g.lineTo(26, 80); g.lineTo(10, 52); g.lineTo(16, 46); g.closePath(); }
-    var q = g.createLinearGradient(10, 0, 42, 0); q.addColorStop(0, '#9a948a'); q.addColorStop(.18, '#e7e1d2'); q.addColorStop(.36, '#8d877d'); q.addColorStop(.62, '#4b4640'); q.addColorStop(.8, '#77716a'); q.addColorStop(1, '#24211d');
-    body(); g.fillStyle = q; g.fill(); g.save(); body(); g.clip(); speckle(g, 52, 82, 420, 'rgba(255,255,255,.22)', 'rgba(30,18,8,.3)', 1);
-    g.strokeStyle = 'rgba(255,252,235,.55)'; g.lineWidth = 2.4; body(); g.stroke(); g.restore();
-    g.strokeStyle = '#141210'; g.lineWidth = 1; body(); g.stroke();
-    // black enamel tip, worn bright at the point
-    g.save(); g.beginPath(); g.moveTo(14.4, 54); g.lineTo(37.6, 54); g.lineTo(26, 74); g.closePath(); g.fillStyle = '#5d1511'; g.fill(); g.clip(); g.fillStyle = 'rgba(255,200,170,.28)'; g.fillRect(16, 54, 6, 22); speckle(g, 52, 82, 200, 'rgba(255,220,200,.25)', 'rgba(0,0,0,.4)', 1.2); g.restore();
-    function knob(x, y, r) { var k = g.createRadialGradient(x - r * .4, y - r * .45, 1, x, y, r); k.addColorStop(0, '#fff0c4'); k.addColorStop(.3, '#c49a52'); k.addColorStop(.75, '#7a5a28'); k.addColorStop(1, '#33230d'); g.fillStyle = k; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
-    knob(26, 22, 14.5);
-    g.strokeStyle = 'rgba(40,25,8,.55)'; g.lineWidth = .9; for (var i = 0; i < 30; i++) { var a = i / 30 * 6.283; g.beginPath(); g.moveTo(26 + Math.cos(a) * 11, 22 + Math.sin(a) * 11); g.lineTo(26 + Math.cos(a) * 14.2, 22 + Math.sin(a) * 14.2); g.stroke(); }
-    knob(26, 22, 7); knob(26, 45, 4); g.strokeStyle = '#2a1c0a'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(23.6, 46.6); g.lineTo(28.4, 43.4); g.stroke();
-    return c.toDataURL();
-  }
-  // the master arm: a steel shank, a brass ferrule and a thick turned grip in red
-  function armArt(A) {
-    var K = 1.55, a = A / K, w = 60, h = a + 34, c = canvas(Math.round(w * K * DPR), Math.round(h * K * DPR)), g = c.getContext('2d'); g.scale(DPR * K, DPR * K); seed = 9;
-    function round(stops, x0, x1) { var q = g.createLinearGradient(x0, 0, x1, 0); stops.forEach(function (s, i) { q.addColorStop(i / (stops.length - 1), s); }); return q; }
-    var steel = ['#2b2823', '#bdb6a6', '#f6f1e2', '#8b857a', '#4a463f', '#77716a', '#1d1a16'], red = ['#3a0604', '#b8301d', '#ff9b7a', '#b42717', '#7a120c', '#8f1c12', '#240302'];
-    var gy = a - 52;
-    g.beginPath(); g.moveTo(19, 22); g.lineTo(41, 22); g.lineTo(37, gy); g.lineTo(23, gy); g.closePath(); g.fillStyle = round(steel, 19, 41); g.fill(); g.strokeStyle = '#141210'; g.lineWidth = 1; g.stroke();
-    g.beginPath(); g.arc(30, 22, 19, 0, 7); g.fillStyle = round(steel, 11, 49); g.fill(); g.stroke();
-    g.fillStyle = round(['#3a2809', '#d9b56a', '#fff0c0', '#a98440', '#5e4417', '#2c1d06'], 17, 43); g.fillRect(17, gy - 4, 26, 16); g.fillStyle = '#0006'; g.fillRect(17, gy + 3, 26, 2);
-    // the grip, turned: a swelling barrel with cut rings, and a domed end
-    g.beginPath(); g.moveTo(20, gy + 12); g.bezierCurveTo(19, gy + 24, 6, gy + 30, 7, gy + 46); g.bezierCurveTo(8, gy + 62, 15, gy + 68, 13, gy + 74); g.quadraticCurveTo(14, gy + 85, 30, gy + 85);
-    g.quadraticCurveTo(46, gy + 85, 47, gy + 74); g.bezierCurveTo(45, gy + 68, 52, gy + 62, 53, gy + 46); g.bezierCurveTo(54, gy + 30, 41, gy + 24, 40, gy + 12); g.closePath();
-    g.fillStyle = round(red, 7, 53); g.fill(); g.save(); g.clip();
-    [22, 27, 63, 68].forEach(function (y) { g.fillStyle = '#1c0201b0'; g.fillRect(0, gy + y, w, 2.4); g.fillStyle = '#ffb49a55'; g.fillRect(0, gy + y + 2.4, w, 1.2); });
-    var sh = g.createLinearGradient(0, gy + 12, 0, gy + 86); sh.addColorStop(0, '#0006'); sh.addColorStop(.3, '#0000'); sh.addColorStop(.75, '#0000'); sh.addColorStop(1, '#000a'); g.fillStyle = sh; g.fillRect(0, gy, w, 90);
-    speckle(g, w, h, 260, 'rgba(255,190,160,.2)', 'rgba(20,0,0,.3)', 1.2); g.restore();
-    g.strokeStyle = '#1c0302'; g.stroke();
-    return c.toDataURL();
-  }
-  // the quadrant the arm sweeps: a brass rack with its notches, and a heavy stop at each side
-  var swing = 68, long = 150, armFor = 0;
-  function quadrant() {
-    var W = master.offsetWidth, H = master.offsetHeight; if (!W) return;
-    long = H - 62; swing = Math.min(58, Math.asin(Math.min(1, (W / 2 - 52) / long)) * 57.3);
-    if (armFor !== long) { armFor = long; root.style.setProperty('--arm', 'url(' + armArt(long) + ')'); }
-    var tall = (long / 1.55 + 34) * 1.55; handle.style.setProperty('height', tall + 'px', 'important'); shade.style.height = tall + 'px';
-    var cv = $('quad'); cv.width = W * DPR; cv.height = H * DPR; var g = cv.getContext('2d'); g.scale(DPR, DPR); seed = 13;
-    var cx = W / 2, cy = 36, R = long * .6, a = swing / 57.3;
-    function arc(r, wid, col) { g.beginPath(); g.arc(cx, cy, r, 1.5708 - a - .1, 1.5708 + a + .1); g.lineWidth = wid; g.strokeStyle = col; g.stroke(); }
-    g.save(); g.translate(5, 8); arc(R, 26, '#0009'); g.restore();
-    var br = g.createLinearGradient(cx - R, 0, cx + R, 0); br.addColorStop(0, '#f1d99c'); br.addColorStop(.35, '#a98844'); br.addColorStop(.6, '#cfae68'); br.addColorStop(1, '#5a421b');
-    arc(R, 26, '#2e1f0a'); arc(R, 23, br); arc(R, 7, '#120a05'); arc(R - 12.5, 1.5, '#fff3c466');
-    for (var i = -8; i <= 8; i++) { var t_ = 1.5708 + i / 8 * a; g.beginPath(); g.moveTo(cx + Math.cos(t_) * (R + 4), cy + Math.sin(t_) * (R + 4)); g.lineTo(cx + Math.cos(t_) * (R + 11), cy + Math.sin(t_) * (R + 11)); g.lineWidth = i % 4 ? 1.5 : 3; g.strokeStyle = '#3a2708'; g.stroke(); }
-    [-1, 1].forEach(function (side) {
-      var r = long * .78, th = side * (a + Math.atan2(52, r));
-      g.save(); g.translate(cx - Math.sin(th) * r, cy + Math.cos(th) * r); g.rotate(th);
-      g.fillStyle = '#000a'; g.fillRect(-10, -15, 28, 46);
-      var q = g.createLinearGradient(-14, -22, 14, 22); q.addColorStop(0, '#d8d2c2'); q.addColorStop(.35, '#77716a'); q.addColorStop(1, '#1f1c18');
-      g.fillStyle = q; g.fillRect(-14, -22, 28, 44); g.strokeStyle = '#0d0b09'; g.lineWidth = 1.5; g.strokeRect(-14, -22, 28, 44);
-      g.fillStyle = '#17120e'; g.fillRect(side > 0 ? 8 : -14, -18, 6, 36);   // the leather buffer the arm strikes
-      [-12, 12].forEach(function (y) { g.fillStyle = '#2b2620'; g.beginPath(); g.arc(-side * 3, y, 5.5, 0, 7); g.fill(); g.fillStyle = '#d5cdb8'; g.beginPath(); g.arc(-side * 3 - 1, y - 1, 3.4, 0, 7); g.fill(); g.fillStyle = '#3a342b'; g.fillRect(-side * 3 - 4, y - .8, 7, 1.6); });
-      g.restore();
-      var label = $(side > 0 ? 'end-o' : 'end-c'), th2 = side * (a + Math.atan2(52, long * .78)), sx = cx - Math.sin(th2) * long * .78;
-      label.style.left = Math.max(2, Math.min(W - label.offsetWidth - 2, sx - label.offsetWidth / 2)) + 'px'; label.style.top = Math.max(2, cy + Math.cos(th2) * long * .78 - 46) + 'px';
+  var court = null, mount = null, busy = false, away = 0, watch = 0;
+  function there() { return root.isConnected && room.clientWidth > 0; }
+  function up() {
+    if (court || busy || !there()) return;
+    busy = true;
+    sounds().then(function () {
+      busy = false;
+      if (court || !there()) return;
+      var links = {};
+      d.doors.concat(d.also).forEach(function (n) { if (inApp || (d.ways && d.ways[n])) links[n] = href(n); });
+      mount = document.createElement("div"); room.appendChild(mount);
+      court = window.CourtRoom.mount(mount, { base: base, links: links, open: function (n) { enter(n); } });
+      root.court = court;
+      var mine = court;
+      mine.ready.then(function () { if (court === mine) still.style.visibility = "hidden"; });
+      away = 0; watch = setInterval(look, 2000);
     });
   }
-  // paint rubbed away under a lever, where thumbs have dragged on it for years
-  function rubbed(n) {
-    var c = canvas(200, 172), g = c.getContext('2d'); seed = 101 + n * 37;
-    function patch(x, y, rx, ry, col, al) { g.save(); g.translate(x, y); g.scale(rx, ry); var q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, 'rgba(' + col + ',' + al + ')'); q.addColorStop(.6, 'rgba(' + col + ',' + al * .5 + ')'); q.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore(); }
-    var mx = 100 + (rnd() - .5) * 22;
-    patch(mx, 142, 66, 34, '168,82,56', .75); patch(mx + (rnd() - .5) * 30, 150, 34, 20, '186,160,140', .55);
-    for (var i = 0; i < 150; i++) { var x = mx + (rnd() - .5) * rnd() * 130, y = 148 + (rnd() - .5) * rnd() * 56; g.strokeStyle = rnd() < .65 ? 'rgba(214,190,170,' + (.12 + rnd() * .4) + ')' : 'rgba(30,8,4,.5)'; g.lineWidth = .7 + rnd(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - .5) * 5, y + 3 + rnd() * 13); g.stroke(); }
-    for (i = 0; i < 16; i++) { x = mx + (rnd() - .5) * 74; y = 152 + rnd() * 18; g.fillStyle = 'rgba(168,162,150,' + (.35 + rnd() * .5) + ')'; g.beginPath(); g.ellipse(x, y, 1 + rnd() * 4, 1 + rnd() * 2, rnd() * 3, 0, 7); g.fill(); }
-    return c.toDataURL();
+  // taken out of the page: Obsidian lifts a part out while it is far off the screen and puts it back, so wait before ending it
+  function look() {
+    if (root.isConnected) { away = 0; return; }
+    if (++away < 10) return;
+    clearInterval(watch);
+    court.destroy(); court = null; root.court = null; mount.remove(); mount = null;
+    still.style.visibility = "";
   }
-  // the heavy cloth: folds lit from the left, a weave, a stitched hem
-  function cloth(cv, flip) {
-    var W = cv.width, H = cv.height, g = cv.getContext('2d'), F = 7; seed = flip ? 41 : 31;
-    var ph = []; for (var i = 0; i < 4; i++) ph.push(rnd() * 6);
-    for (var y0 = 0; y0 < H; y0 += 6) {
-      var k = y0 / H;
-      for (var x = 0; x < W; x += 3) {
-        var u = x / W * F * 6.283 + Math.sin(x / 83 + ph[0]) * 1.1 + Math.sin(x / 41 + ph[1] + k * 2.2) * .35 * k, slope = -Math.sin(u), deep = Math.cos(u);
-        var L = .5 + deep * .34 + slope * .3 + Math.sin(k * 3 + x / 97 + ph[2]) * .05 - k * .12;
-        L = Math.max(.04, Math.min(1, L));
-        g.fillStyle = 'rgb(' + (16 + L * L * 108 | 0) + ',' + (4 + L * L * 22 | 0) + ',' + (5 + L * L * 20 | 0) + ')'; g.fillRect(x, y0, 3, 6);
+  new ResizeObserver(up).observe(room);
+  up();
+};
+
+/* assets/manifest.js */
+;window.COURT_ART={"justice_brow":{"w":1600,"h":1200,"box":[0.205,0.0975,0.7681,1.0],"from":"justice_brow.png"},"justice_page":{"w":1600,"h":1200,"box":[0.205,0.0975,0.7681,1.0],"from":"justice_page.png"},"justice_point":{"w":1600,"h":1200,"box":[0.1725,0.1258,0.8369,1.0],"from":"justice_point.png"},"justice_shout":{"w":1600,"h":1600,"box":[0.1544,0.1294,0.8363,1.0],"from":"justice_shout.png"},"stamp_puff":{"w":1600,"h":1166,"box":[0.2981,0.0926,0.7119,0.9528],"from":"stamp_puff.png"},"stamp_shrink":{"w":1600,"h":1166,"box":[0.2981,0.0926,0.7119,0.9528],"from":"stamp_shrink.png"},"stamp_flood":{"w":1600,"h":1166,"box":[0.2981,0.0926,0.7119,0.9528],"from":"stamp_flood.png"},"crown":{"w":1423,"h":1554,"box":[0.3514,0.1197,0.9888,0.9981],"from":"cast_crown.png"},"statute":{"w":1600,"h":1445,"box":[0.0296,0.0,0.9855,0.9998],"from":"cast_statute.png"},"bench":{"w":1261,"h":1554,"box":[0.0,0.0315,0.82,0.9968],"from":"cast_bench.png"},"room":{"w":2600,"h":1100,"from":"sheet-room.png"},"wall_door":{"w":1600,"h":684},"wall_panels":{"w":1600,"h":681},"wall_two":{"w":1600,"h":514},"gavel":{"w":1200,"h":780},"x1":{"w":624,"h":824,"box":[0,0,1,1]},"x2":{"w":600,"h":800,"box":[0,0,1,1]},"x3":{"w":600,"h":800,"box":[0,0,1,1]},"x4":{"w":600,"h":800,"box":[0,0,1,1]},"x6":{"w":720,"h":560,"box":[0,0,1,1]},"x8":{"w":660,"h":880,"box":[0,0,1,1]},"lease":{"w":600,"h":800,"box":[0,0,1,1]},"gazette":{"w":660,"h":840,"box":[0,0,1,1]},"gal0":{"w":445,"h":655,"box":[0,0,1,1]},"gal1":{"w":364,"h":552,"box":[0,0,1,1]},"gal2":{"w":409,"h":505,"box":[0,0,1,1]},"gal3":{"w":328,"h":509,"box":[0,0,1,1]},"gal4":{"w":463,"h":486,"box":[0,0,1,1]},"gal5":{"w":382,"h":514,"box":[0,0,1,1]},"gal6":{"w":427,"h":503,"box":[0,0,1,1]},"gal7":{"w":292,"h":524,"box":[0,0,1,1]},"gal_lit":{"w":364,"h":552,"box":[0,0,1,1]},"x5":{"w":486,"h":452,"box":[0,0,1,1]},"x7":{"w":512,"h":212,"box":[0,0,1,1]},"pen":{"w":594,"h":40,"box":[0,0,1,1]},"justice_throw":{"w":1600,"h":1200,"box":[0.205,0.0975,0.7681,1.0],"from":"justice_throw.png"},"justice_slam":{"w":1600,"h":1200,"box":[0.205,0.0975,0.7681,1.0],"from":"justice_slam.png"},"justice_weary":{"w":1600,"h":1200,"box":[0.205,0.0975,0.7681,1.0],"from":"justice_weary.png"},"justice_scales":{"w":1600,"h":1200,"box":[0.205,0.0975,0.7681,1.0],"from":"justice_scales.png"},"crown_sweep":{"w":1423,"h":1554,"box":[0.3514,0.1197,0.9888,0.9981],"from":"crown_sweep.png"},"crown_slam":{"w":1423,"h":1554,"box":[0.3514,0.1197,0.9888,0.9981],"from":"crown_slam.png"},"crown_still":{"w":1423,"h":1554,"box":[0.3514,0.1197,0.9888,0.9981],"from":"crown_still.png"},"crown_lean":{"w":1423,"h":1554,"box":[0.3514,0.1197,0.9888,0.9981],"from":"crown_lean.png"},"bench_gavel":{"w":1261,"h":1554,"box":[0.0,0.0315,0.82,0.9968],"from":"bench_gavel.png"},"bench_tilt":{"w":1261,"h":1554,"box":[0.0,0.0315,0.82,0.9968],"from":"bench_tilt.png"},"statute_open":{"w":1600,"h":1445,"box":[0.0296,0.0,0.9855,0.9998],"from":"statute_open.png"},"gallery_stand":{"w":1600,"h":694,"box":[0.0,0.0,1.0,1.0002],"from":"gallery_stand.png"},"end_justice":{"w":582,"h":700,"box":[0.0,0.0,1.0,1.0],"from":"justice_brow.png"},"end_crown":{"w":465,"h":700,"box":[0.0,0.0,1.0,1.0],"from":"cast_crown.png"},"end_stamp":{"w":462,"h":700,"box":[0.0,0.0,1.0,1.0],"from":"stamp_puff.png"},"end_bench":{"w":483,"h":700,"box":[0.0,0.0,1.0,1.0],"from":"cast_bench.png"},"end_statute":{"w":700,"h":661,"box":[0.0,0.0,1.0,1.0],"from":"cast_statute.png"}};
+/* page/lines.js, as it is */
+;/* What drives the page (SCRIPT.md): 27 lines, the three exhibits, the eight further objections, the cast and the doors.
+     at, dur   seconds, as music.json score-92 line_starts
+     fx        [[seconds after the line starts, effect]]
+     loop, hit music.json "lines": what an objection plays when it breaks this line
+     voice     false for the three exhibits and the shout
+     shot      room  : from/to boxes on the 2600x1100 room plate
+               close : wall, cast, desk {kind bar|top|rail, y, under}, push, origin, shake [[time, strength]],
+                       dim, dust, ink, flood, rise, doors, chips
+               shout : img, cuts [[time, size]]
+               cuts  : list [[time, shot]]
+     cast      img, h (height of the figure, or of Justice's canvas, as a share of the stage), x and base (shares),
+               or focus [in the picture] + at [on the stage]; anim; tall {..} for narrow screens            */
+(function () {
+'use strict';
+const close = (wall, cast, more) => Object.assign({ type: 'close', wall, cast }, more);
+const jus = (img, h, x, base, anim, more) => Object.assign({ img, canvas: true, h, x, base, anim: anim || 'breathe' }, more);
+const at = (img, h, focus, pos, anim, more) => Object.assign({ img, h, focus, at: pos, anim }, more);
+const on = (img, h, x, base, anim, more) => Object.assign({ img, h, x, base, anim }, more);
+/* pose: the render (build/<who>_<pose>.png) that replaces the stand-in when it is there; posed: how it is framed then,
+   by the head and not by marks on the stand-in */
+const pose = (name, posed) => ({ pose: name, posed });
+const whole = (h, head, pos, more) => Object.assign({ h, focus: head, focusTo: null, at: pos, anim: 'breathe', tall: null }, more);
+/* the people: eight dark heads and shoulders along the bottom, a smaller row behind */
+const people = (h, base, more) => [2, 6, 0, 4, 7, 3, 5, 1].map((k, i) => Object.assign({ img: 'gal' + k, id: 'f' + i, row: true, h: h * (.92 + .16 * ((k * 5) % 7) / 7), x: .075 + i * .122 + (i % 2) * .008, base: base + .02 * (i % 3), anim: 'still' }, more));
+const back = (h, base, more) => [4, 1, 6, 3, 0, 7, 2].map((k, i) => Object.assign({ img: 'gal' + k, id: 'b' + i, row: true, h, x: .13 + i * .125, base: base + .015 * (i % 2), anim: 'still', far: true }, more));
+
+window.COURT_EXHIBITS = {
+  amendment: { img: 'sheet', page: 'Thirteenth Amendment exception', label: 'The Thirteenth Amendment, 1865', how: 'thrown', tag: 'Drag the paper onto the desk', offer: 10, line: 11, land: .7, fly: .5, fx: 'paper-thrown', rest: [.66, .44, .64, 3] },
+  lease: { img: 'lease', page: 'Convict leasing', label: 'A convict lease', how: 'flat', tag: 'Drag the lease onto the desk', offer: 13, line: 14, land: .5, fly: .42, fx: 'paper-flat', rest: [.5, .4, .62, 0] },
+  gazette: { img: 'gazette', page: 'Lawful and just', label: 'A law gazette', how: 'laid', tag: 'Drag the gazette onto the desk', offer: 15, line: 16, land: .6, fly: .6, fx: 'gazette-laid', rest: [.67, .45, .62, -2], restTall: [.68, .52, .27, -2] }
+};
+
+window.COURT_EXTRAS = [
+  { words: '1857: the Court ruled Black Americans could not be citizens.', img: 'x1', page: 'Dred Scott v. Sandford', fx: 'paper-thrown' },
+  { words: '1935: a law shut Jews out of Reich citizenship.', img: 'x2', page: 'Lawful and just', fx: 'gazette-laid' },
+  { words: '1938: a decree let officials order Jewish businesses sold.', img: 'x3', page: 'Aryanization and its beneficiaries', fx: 'slam-oak' },
+  { words: '1876: the Court struck down parts of a law guarding the vote.', img: 'x4', page: 'Disfranchisement after Reconstruction', fx: 'page-turn' },
+  { words: '1890: Mississippi wrote in poll taxes and literacy tests.', img: 'x5', page: 'Jim Crow era', fx: 'slam-oak' },
+  { words: "1989: a county knew of a boy's abuse. The Court: not liable.", img: 'x6', page: 'Police duty to protect', fx: 'paper-flat' },
+  { words: 'Since 1973, at least 202 on death row have been cleared.', img: 'x7', page: 'Death row exonerations', fx: 'pen-down' },
+  { words: 'Today most prison workers surveyed say: work, or be punished.', img: 'x8', page: 'Thirteenth Amendment exception', fx: 'paper-flat' }
+];
+
+window.COURT_CAST = [
+  { who: 'justice', img: 'end_justice', words: 'One standard, whoever the case belongs to. Mine included.', page: 'Justice and fairness' },
+  { who: 'crown', img: 'end_crown', words: 'Unseat me, by all means. Then tell me who holds the sword tomorrow.', page: 'Sovereignty and final authority' },
+  { who: 'stamp', img: 'end_stamp', words: 'Source, competence, procedure. There is no box marked good.', page: 'Legal validity' },
+  { who: 'bench', img: 'end_bench', words: 'Everyone gets a hearing in front of me. Nobody gets one on me.', page: 'Courts and due process' },
+  { who: 'statute', img: 'end_statute', words: "In force, yes. Please don't mistake that for being right.", page: 'Law and legal order' },
+  { who: 'gallery', img: 'gal_lit', words: 'We are the ones it binds. We want a hand on it.', page: 'Democracy and elections' }
+];
+
+/* the eleven pages of the field, in the order of Law and government */
+window.COURT_DOORS = ['Law and legal order', 'State and political authority', 'Courts and due process', 'Crime and punishment',
+  'Constitutions and institutional design', 'Democracy and elections', 'Parties and political ideas', 'Executive and legislative power',
+  'Public policy and administration', 'Revolution and political transition', 'Regimes and world order'];
+
+window.COURT_HIT = { type: 'shout', img: 'justice_shout', cuts: [[0, 1.06], [.3, 1.24]], shake: [[0, 36], [.3, 20]] };
+window.COURT_THROW = close('wall_panels', [jus('justice_brow', .78, .28, .73, 'breathe', pose('justice_throw'))], { desk: { kind: 'top', y: .45 }, push: [1, 1.05], origin: [.62, .55] });
+
+window.COURT_LINES = [
+  { n: 1, at: 0.0, dur: 3.0, who: 'bench', words: "Be seated. No, not there. That's me.", fx: [[0, 'gavel'], [0.35, 'oak-creak']], loop: null, hit: 'cm',
+    shot: close('wall_panels', [at('bench', 1.62, [.3, .46], [.43, .42], 'creak')], { push: [1, 1.07], shake: [[0, 7]] }) },
+  { n: 2, at: 3.0, dur: 2.8, who: 'bench', words: 'The People against this Law. The charge: it is unjust.', fx: [[0, 'gavel']], loop: 'loop-low', hit: 'cm',
+    shot: { type: 'room', from: { x: 0, y: 0, w: 2600, h: 1100 }, to: { x: 130, y: 45, w: 2340, h: 990 }, shake: [[0, 9]] } },
+  { n: 3, at: 5.8, dur: 2.8, who: 'statute', words: 'I have had three readings. Some listeners were awake.', fx: [[0.1, 'pages-riffle']], loop: 'loop-statute', hit: 'cm',
+    shot: close('wall_door', [on('statute', .66, .5, .74, 'bow')], { push: [1, 1.1], desk: { kind: 'bar', y: .66, under: true } }) },
+  { n: 4, at: 8.6, dur: 4.2, who: 'crown', words: 'Recognised source. Proper procedure. Competent office. And my sword.', phrases: [0, 1.05, 2.1, 3.15], fx: [], loop: 'loop-crown', hit: 'cm',
+    shot: close('wall_two', [on('crown', 1.02, .5, 1.05, 'steps')], { shake: [[0, 8], [1.05, 8], [2.1, 9], [3.15, 14]] }) },
+  { n: 5, at: 12.8, dur: 2.5, who: 'stamp', words: 'I stamped it! A proper stamp! I did the little twist!', fx: [[0.3, 'ink-drip']], loop: 'loop-stamp', hit: 'cm',
+    shot: close('wall_panels', [on('stamp_puff', .6, .5, .735, 'hop')], { push: [1.02, 1.08], desk: { kind: 'bar', y: .65, under: true }, ink: .3 }) },
+  { n: 6, at: 15.3, dur: 4.2, who: 'crown', words: 'Unloved law is still law. If each obeys only what they like, you get feud.', fx: [[2.6, 'steel-scratch']], loop: 'loop-crown', hit: 'cm',
+    shot: close('wall_door', [at('crown', 1.85, [.3, .52], [.43, .42], 'sweep', { focusTo: [.24, .3], tall: { focus: [.45, .45], focusTo: [.4, .28], at: [.5, .36] }, pose: 'crown_sweep', posed: whole(1.45, [.4, .34], [.46, .43], { focusTo: [.3, .3], anim: 'sweep', tall: { h: .68, focus: [.4, .34], focusTo: [.38, .34], at: [.6, .4] } }) })]) },
+  { n: 7, at: 19.5, dur: 2.8, who: 'crown', words: 'So prove this one wrong. The burden is yours.', fx: [[0, 'slam-bronze']], loop: 'loop-crown', hit: 'g',
+    shot: close('wall_two', [on('crown', 1.18, .53, 1.19, 'slam', pose('crown_slam', { h: 1.1, base: 1.24, tall: { h: .78, x: .62, base: 1.04 } }))], { push: [1, 1.04], shake: [[.12, 34]], desk: { kind: 'bar', y: .71 }, chips: [.12, .46, .73] }) },
+  { n: 8, at: 22.3, dur: 3.8, who: 'justice', words: 'No. Whoever would bind must show why. The burden is yours.', fx: [[0.2, 'stone-scrape']], loop: 'loop-justice', hit: 'cm',
+    shot: close('wall_panels', [jus('justice_brow', 1.0, .5, 1.01)], { push: [1, 1.13], origin: [.5, .2] }) },
+  { n: 9, at: 26.1, dur: 2.0, who: 'justice', words: 'Stamp. Is everything you stamp right?', fx: [[0.1, 'page-turn']], loop: 'loop-held', hit: 'cm',
+    shot: close('wall_door', [jus('justice_page', 1.02, 0, 0, 'breathe', { focus: [.65, .7], at: [.53, .61] })], { push: [1, 1.06], origin: [.52, .5] }) },
+  { n: 10, at: 28.1, dur: 3.0, who: 'stamp', words: 'Everything I stamp is right! Even my lunch!', fx: [[1.4, 'slam-oak']], loop: 'loop-stamp', hit: 'cm',
+    shot: close('wall_two', [on('stamp_puff', .62, .46, .74, 'swell')], { push: [1, 1.09], origin: [.5, .7], shake: [[1.4, 14]], desk: { kind: 'bar', y: .65, under: true } }) },
+  { n: 11, at: 31.1, dur: 4.0, who: 'justice', words: '1865. Slavery is abolished, except as punishment for crime.', fx: [[0.7, 'paper-thrown']], voice: false, loop: 'loop-held', hit: 'g',
+    shot: close('wall_panels', [jus('justice_brow', .78, .3, .73, 'breathe', pose('justice_throw'))], { push: [1, 1.06], origin: [.62, .55], desk: { kind: 'top', y: .45 } }) },
+  { n: 12, at: 35.1, dur: 1.5, who: 'justice', words: 'OBJECTION!', fx: [[0, 'marble-crack']], voice: false, loop: null, hit: 'cm',
+    shot: { type: 'shout', img: 'justice_shout', cuts: [[0, 1.0], [.34, 1.22], [.68, 1.46]], shake: [[0, 36], [.34, 24], [.68, 24]] } },
+  { n: 13, at: 36.6, dur: 3.5, who: 'justice', words: 'So Southern states made crimes. Being out of work was one.', fx: [], loop: null, hit: 'cm',
+    shot: close('wall_panels', [jus('justice_page', 1.0, .5, 1.02, 'still', pose('justice_slam', { h: .86, base: .84, tall: { h: .62, base: .69 } }))], { desk: { kind: 'bar', y: .74 }, dust: true, shake: [[0, 10]] }) },
+  { n: 14, at: 40.1, dur: 4.8, who: 'justice', words: 'Prisoners were leased to private bosses. Many were worked to death.', fx: [[0.5, 'paper-flat']], voice: false, loop: null, hit: 'cm',
+    shot: close('wall_two', back(.34, .66, { tall: { base: .5 } }).concat(people(.46, .86, { tall: { base: .63 } })), { dim: .56 }) },
+  { n: 15, at: 44.9, dur: 4.2, who: 'crown', words: 'The clause allowed it. I do not call that good. I call it law.', fx: [], loop: 'loop-held', hit: 'cm',
+    shot: close('wall_door', [at('crown', 2.0, [.55, .25], [.5, .37], 'still', pose('crown_still', whole(1.45, [.5, .24], [.5, .34], { anim: 'still' })))]) },
+  { n: 16, at: 49.1, dur: 4.8, who: 'justice', words: 'The Nazi state made genocide lawful. Passed, upheld, carried out.', fx: [[0.6, 'gazette-laid']], voice: false, loop: null, hit: 'cm',
+    shot: close('wall_panels', [on('justice_scales', .54, .3, .63, 'still')], { push: [1, 1.08], origin: [.6, .55], desk: { kind: 'top', y: .45 }, dim: .8 }) },
+  { n: 17, at: 53.9, dur: 2.5, who: 'justice', words: 'Have you a stamp that says JUST?', fx: [], loop: null, hit: 'cm',
+    shot: { type: 'cuts', list: [
+      [0, close('wall_panels', [jus('justice_page', 2.0, 0, 0, 'still', { focus: [.52, .24], at: [.5, .38] })], { push: [1, 1.05], origin: [.5, .4] })],
+      [1.4, close('wall_two', [on('stamp_shrink', .62, .5, .75, 'tremble')], { desk: { kind: 'bar', y: .65, under: true } })]] } },
+  { n: 18, at: 56.4, dur: 3.0, who: 'stamp', words: '...They never issued me one.', fx: [[0.2, 'ink-drip'], [0.9, 'ink-flood']], loop: null, hit: 'cm',
+    shot: close('wall_two', [on('stamp_flood', .66, .5, .8, 'burst')], { push: [1, 1.22], origin: [.5, .6], desk: { kind: 'bar', y: .68, under: true }, flood: 1.0, shake: [[.9, 16]] }) },
+  { n: 19, at: 59.4, dur: 2.2, who: 'crown', words: 'Then who judges the Law? You?', fx: [], loop: 'loop-tense-1', hit: 'cm',
+    shot: close('wall_two', [at('crown', 2.2, [.52, .26], [.5, .4], 'lean', { tall: { at: [.66, .4] }, pose: 'crown_lean', posed: whole(1.9, [.52, .24], [.5, .3], { tall: { h: 1.05, at: [.62, .33] } }) })]) },
+  { n: 20, at: 61.6, dur: 4.5, who: 'crown', words: 'Whatever can overrule me sits above me. That is only a new Crown.', fx: [], loop: 'loop-tense-2', hit: 'ab',
+    shot: close('wall_door', [at('crown', 1.5, [.5, .3], [.56, .4], 'lean', pose('crown_lean', whole(1.5, [.52, .26], [.56, .32], { tall: { h: 1.05, at: [.62, .33] } })))], { push: [1, 1.18], origin: [.55, .4] }) },
+  { n: 21, at: 66.1, dur: 3.8, who: 'justice', words: 'Him? Courts have been gravely wrong with full formal authority.', fx: [[0, 'marble-crack']], loop: 'loop-tense-3', hit: 'cm',
+    shot: { type: 'cuts', list: [
+      [0, close('wall_panels', [jus('justice_point', 1.16, .42, 1.02, 'breathe')], { shake: [[0, 30]] })],
+      [1.5, close('wall_door', [on('bench', .96, .5, .99, 'whip')], { whip: true, push: [1, 1.06] })]] } },
+  { n: 22, at: 69.9, dur: 3.4, who: 'justice', words: 'And me? I stood on that roof while it was lawful.', fx: [], loop: 'loop-justice', hit: 'cm',
+    shot: close('wall_panels', [jus('justice_brow', 1.75, 0, 0, 'breathe', { focus: [.44, .27], at: [.48, .4], pose: 'justice_weary', posed: { h: 1.22, focus: [.47, .42], at: [.48, .39], tall: { h: .85, at: [.5, .36] } } })], { push: [1, 1.07], origin: [.5, .35] }) },
+  { n: 23, at: 73.3, dur: 5.0, who: 'justice', words: 'If it can bind you, it must be able to lose. Even me.', fx: [[0.15, 'strike'], [1.45, 'strike'], [2.75, 'strike']], loop: null, hit: 'g',
+    shot: { type: 'cuts', list: [
+      [0, close('wall_two', [at('crown', 1.5, [.52, .3], [.5, .4], 'still', pose('crown_still', whole(1.3, [.5, .24], [.5, .33], { anim: 'still' })))], { shake: [[.15, 26]] })],
+      [1.45, close('wall_door', [at('bench', 1.3, [.5, .36], [.5, .4], 'still')], { shake: [[0, 26]] })],
+      [2.75, close('wall_panels', [jus('justice_brow', 1.12, .5, 1.02, 'still')], { shake: [[0, 30]], push: [1, 1.05], origin: [.5, .3] })]] } },
+  { n: 24, at: 78.3, dur: 2.8, who: 'bench', words: 'The court finds the Law... valid.', fx: [[1.95, 'gavel']], loop: null, hit: 'g',
+    shot: close('wall_door', [at('bench', 1.9, [.17, .43], [.46, .42], 'still', pose('bench_gavel', whole(1.7, [.4, .56], [.46, .45], { anim: 'still' })))], { push: [1, 1.12], origin: [.46, .42], shake: [[1.95, 30]] }) },
+  { n: 25, at: 81.1, dur: 4.5, who: 'bench', words: 'Validity was never the charge. Not burned. Not cleared. Returned, open.', fx: [[1.2, 'pages-riffle']], loop: 'loop-gallery', hit: 'c',
+    shot: { type: 'cuts', list: [
+      [0, close('wall_panels', [on('bench', .98, .5, 1.0, 'tilt', pose('bench_tilt', { anim: 'breathe' }))], { push: [1, 1.12] })],
+      [2.3, close('wall_door', [on('statute', .66, .5, .74, 'open', { tall: { h: .4, base: .67 }, pose: 'statute_open', posed: { anim: 'breathe' } })], { push: [1, 1.08], desk: { kind: 'bar', y: .66, under: true }, rise: [0, .5] })]] } },
+  { n: 26, at: 85.6, dur: 3.2, who: 'bench', words: 'I cannot change a word of it. I am a chair. They can.', fx: [[1.4, 'pen-down']], loop: 'loop-gallery', hit: 'c',
+    shot: close('wall_two', back(.42, .75, { tall: { base: .64 } }).concat([{ img: 'pen', h: .04, x: .5, base: .568, anim: 'setdown', row: true }]), { desk: { kind: 'rail', y: .55 }, rise: [.2, 1], push: [1, 1.06], origin: [.5, .55] }) },
+  { n: 27, at: 88.8, dur: 3.8, who: 'gallery', words: 'Can we start with the part about us?', fx: [[0.9, 'eleven-doors']], loop: 'loop-gallery', hit: 'c',
+    shot: close('wall_two', people(.3, .9, { far: true, tall: { base: .63 } }).filter((c, i) => i !== 3 && i !== 4).concat([{ img: 'gal_lit', h: .42, x: .5, base: .86, anim: 'stand', row: true, tall: { base: .67 }, pose: 'gallery_stand' }]), { doors: true, rise: [.4, 1], push: [1, 1.025], origin: [.5, .62], castIf: { key: 'gallery_stand',
+      cast: [{ img: 'gallery_stand', h: .98, x: .5, base: 1.25, anim: 'stand', tall: { h: .5, focus: [.47, .3], at: [.5, .47] } }] } }) }
+];
+})();
+
+/* page/court.js, as it is */
+;/* The courtroom: one gavel, one clock, one list of lines (lines.js).
+   CourtRoom.mount(element, {base, links, open})  ->  {seek, start, object, state, destroy}
+   The picture is worked out afresh from the time on every frame, so it can be stopped at any moment (and later filmed). */
+(function () {
+'use strict';
+const NAMES = { bench: 'The Bench', statute: 'The Statute', crown: 'The Crown', stamp: 'The Stamp', justice: 'Justice', gallery: 'The Gallery' };
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+const out3 = k => 1 - Math.pow(1 - clamp(k, 0, 1), 3);
+const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const el = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; };
+const btn = (cls, parent, label) => { const b = el('button', cls, parent); b.type = 'button'; if (label) b.setAttribute('aria-label', label); return b; };
+const HIT = .8, THROWN = 3.2, OBJ = HIT + THROWN;
+
+function mount(root, opts) {
+  const LINES = opts.lines || window.COURT_LINES, EXH = window.COURT_EXHIBITS, EXTRAS = window.COURT_EXTRAS, CAST = window.COURT_CAST, DOORS = window.COURT_DOORS;
+  const ART = window.COURT_ART || {}, SND = window.COURT_SOUNDS, base = opts.base || 'assets/', LINKS = opts.links || window.COURT_LINKS || {};
+  const url = k => base + k + '.webp';
+  const END = LINES[LINES.length - 1].at + LINES[LINES.length - 1].dur;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const film = opts.film || null;       /* the square film (film/): no button, no frame, no hand; seek(t) draws any second */
+  const lineNo = n => LINES.find(l => l.n === n);
+
+  /* ---------------------------------------------------------------- the page elements */
+  root.textContent = ''; root.classList.add('court'); if (film) root.classList.add('film');
+  const frame = el('div', 'court-frame', root); frame.style.borderImageSource = 'url("' + url('frame') + '")';
+  const stage = el('div', 'court-stage', frame); stage.tabIndex = -1;
+  const world = el('div', 'court-world', stage);
+  const img = (cls, parent, key, alt) => { const i = el('img', cls, parent); i.alt = alt || ''; i.draggable = false; if (key) i.src = url(key); return i; };
+  const room = img('court-room', world);
+  const wall = img('court-wall', world);
+  const light = el('div', 'court-light', world);
+  const rays = img('court-rays', world, 'rays');
+  const rise = el('div', 'court-rise', world);
+  const doorBox = el('div', 'court-doors', world);
+  const castBox = el('div', 'court-cast', world);
+  const desk = el('div', 'court-desk', world);
+  const exEls = {};
+  for (const key in EXH) {
+    const d = btn('court-sheet', world, EXH[key].label); img('', d, EXH[key].img, EXH[key].label);
+    exEls[key] = { key, def: EXH[key], el: d, where: 'away', early: false };
+  }
+  const extraEl = el('div', 'court-sheet court-extra', world), extraImg = img('', extraEl, 'x1');
+  const fx = el('canvas', 'court-fx', world), g = fx.getContext('2d');
+  const word = img('court-word', stage, 'word', 'OBJECTION!');
+  const tag = el('p', 'court-tag', stage); tag.textContent = 'Drag the paper onto the desk';
+  const box = el('div', 'court-box', stage);
+  const nameEl = el('span', 'court-name', box), words = el('p', 'court-words', box), shown = el('span', '', words), rest = el('span', 'court-rest', words);
+  const link = el('a', 'court-page internal-link', box);
+  const people = el('div', 'court-people', stage);
+  const objBtn = btn('court-objection', stage, 'Objection'); img('', objBtn, 'button'); objBtn.title = 'Objection (O)';
+  const tray = el('div', 'court-tray', stage);
+  const start = el('div', 'court-start', stage);
+  const title = el('p', 'court-title', start); title.textContent = 'The People against a Law';
+  const gavel = btn('court-gavel', start, 'Strike the gavel'); gavel.disabled = true;
+  const lean = el('span', 'court-lean', gavel);
+  img('court-block', lean, 'block'); const gavImg = img('court-hammer', lean, 'gavel');
+  const hint = el('p', 'court-hint', start); hint.textContent = 'Strike the gavel';
+  const mute = btn('court-mute', stage); mute.textContent = 'Sound on'; mute.setAttribute('aria-pressed', 'false');
+  const sr = el('p', 'court-sr', root); sr.setAttribute('aria-live', 'polite');
+  const card = film ? el('p', 'court-card', stage) : null; if (card) card.textContent = film.card;
+
+  const imgs = {};
+  function cast(id, key) {
+    if (imgs[id]) return imgs[id];
+    const i = img('court-fig', castBox, key); i.style.display = 'none'; return imgs[id] = i;
+  }
+  const eachShot = (shot, f) => shot.type === 'cuts' ? shot.list.forEach(c => eachShot(c[1], f)) : f(shot);
+  /* a rendered pose takes its stand-in's place once the converter has found it */
+  LINES.map(l => l.shot).concat([window.COURT_THROW]).forEach(s => eachShot(s, q => {
+    if (q.castIf && ART[q.castIf.key]) q.cast = q.castIf.cast;      /* one render that stands for several figures */
+    (q.cast || []).forEach(c => { if (c.pose && ART[c.pose]) Object.assign(c, { img: c.pose }, c.posed); });
+  }));
+  LINES.map(l => l.shot).concat([window.COURT_HIT, window.COURT_THROW]).forEach(s => eachShot(s, q => {
+    (q.cast || []).forEach(c => cast(c.id || c.img, c.img)); if (q.type === 'shout') cast(q.img, q.img);
+  }));
+
+  /* ---------------------------------------------------------------- page links */
+  function pageLink(a, name) {
+    a.dataset.href = name;
+    if (LINKS[name]) { a.href = LINKS[name]; a.target = '_blank'; a.rel = 'noopener'; } else a.removeAttribute('href');
+  }
+  function openPage(name, ev) {
+    if (opts.open) { if (ev) ev.preventDefault(); opts.open(name); return; }
+    const w = window.app && window.app.workspace;
+    if (w && w.openLinkText) { if (ev) ev.preventDefault(); w.openLinkText(name, '', true); return; }
+    if (!ev && LINKS[name]) window.open(LINKS[name], '_blank', 'noopener');
+  }
+  link.addEventListener('click', e => openPage(link.dataset.href, e));
+
+  /* the eleven doors */
+  const doors = DOORS.map((name, i) => {
+    const a = el('a', 'court-door internal-link', doorBox); pageLink(a, name); a.title = name;
+    const way = el('span', 'court-doorway', a); el('span', 'court-behind', way);
+    const leaf = img('court-leaf', way, 'door' + i); img('court-case', way, 'doorcase');
+    el('span', 'court-plate', a).textContent = name;
+    a.addEventListener('click', e => openPage(name, e));
+    return { a, leaf };
+  });
+  /* the cast after the verdict: their line, then their page */
+  CAST.forEach(c => {
+    const b = btn('court-person', people, NAMES[c.who]); img('', b, c.img); el('span', 'court-plate', b).textContent = NAMES[c.who];
+    b.dataset.who = c.who; b.addEventListener('click', () => talk(c));
+  });
+
+  /* exhibits that have landed stay, small, and open their pages */
+  const landed = new Set();
+  function keep(key, art, page, label) {
+    if (landed.has(key)) return; landed.add(key);
+    const b = btn('court-kept', tray, label + ': ' + page); b.title = page; img('', b, art); b.addEventListener('click', () => openPage(page));
+  }
+
+  /* ---------------------------------------------------------------- sound */
+  const buffers = {}; let ctx = null, master = null, sources = [], muted = false, soundFailed = false;
+  async function decode() {
+    if (!SND) { soundFailed = true; return; }
+    const off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 44100);
+    await Promise.all(Object.keys(SND.data).map(async k => {
+      try {
+        const bin = atob(SND.data[k]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+        buffers[k] = await new Promise((ok, no) => { const p = off.decodeAudioData(a.buffer, ok, no); if (p) p.then(ok, no); });
+      } catch (e) { soundFailed = true; }
+    }));
+  }
+  function audioOn() {
+    if (ctx) { ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC();
+    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .18;
+    master = ctx.createGain(); master.gain.value = muted ? 0 : .9; master.connect(lim); lim.connect(ctx.destination);
+    ctx.resume();
+  }
+  function play(key, when, gain, offset, dur) {
+    if (!ctx || !buffers[key]) return null;
+    const s = ctx.createBufferSource(), v = ctx.createGain(); s.buffer = buffers[key]; v.gain.value = gain; s.connect(v); v.connect(master);
+    if (dur === undefined) s.start(when, offset || 0); else s.start(when, offset || 0, dur);
+    sources.push(s); return { s, v };
+  }
+  function loopFor(key, from, to, gain) {
+    const L = SND && SND.loops[key], q = L && play(key, from, gain, L[2]); if (!q) return;
+    q.s.loop = true; q.s.loopStart = L[0]; q.s.loopEnd = L[1];
+    q.v.gain.setValueAtTime(gain, Math.max(from, to - .06)); q.v.gain.linearRampToValueAtTime(0, to); q.s.stop(to + .02);
+  }
+  function hush() { sources.forEach(s => { try { s.stop(); } catch (e) {} }); sources = []; }
+
+  /* seconds from the line's start at which each letter appears */
+  function timing(line) {
+    const w = line.words, t = []; let at = .05, phrase = 0;
+    for (let i = 0; i < w.length; i++) {
+      t.push(at); at += 1 / 32;
+      if (/[.?!]/.test(w[i]) && w[i + 1] === ' ') { at += .24; if (line.phrases) { phrase++; if (line.phrases[phrase] !== undefined) at = line.phrases[phrase] + .05; } }
+      else if (/[,:]/.test(w[i])) at += .12;
+    }
+    return t;
+  }
+  LINES.forEach(l => { l.type = timing(l); });
+  /* short tones in place of speech */
+  function tones(who, line, from, seed) {
+    const set = SND && SND.voices[who], out = []; if (!set) return out;
+    let last = -1, prev = -9, count = 0;
+    line.type.forEach((tt, i) => {
+      if (!/[A-Za-z0-9]/.test(line.words[i])) { count = 0; return; }
+      if (count++ % 3 || tt - prev < .075) return;
+      let k = Math.floor(rnd(seed * 31 + i) * set.length); if (k === last) k = (k + 1) % set.length; last = k; prev = tt;
+      if (tt >= from) out.push({ t: tt, key: 'voice:' + who, gain: .55, offset: set[k][0], dur: set[k][1] });
+    });
+    return out;
+  }
+  const voice = (who, line, start, from, seed) => tones(who, line, from, seed).forEach(c => play(c.key, start + c.t, c.gain, c.offset, c.dur));
+  /* the effects and voice tones of the lines from one second on: the page plays them, the film mixes the same list */
+  function cues(from, skip) {
+    const out = [];
+    LINES.forEach(l => {
+      l.fx.forEach(([off, name]) => { if (l.at + off >= from - .01 && !(skip && skip(l, name))) out.push({ t: l.at + off, key: 'fx:' + name, gain: .75, line: l.n }); });
+      if (l.voice === false || l.at + l.dur <= from) return;
+      tones(l.who, l, from - l.at, l.n).forEach(c => out.push(Object.assign(c, { t: l.at + c.t, line: l.n })));
+    });
+    return out;
+  }
+
+  /* score and effects from a moment on. o.skip(line, effect) leaves one out; o.tense replays a broken line over a tense loop,
+     the score coming back when the line is over. Returns the audio time of the show's zero. */
+  function schedule(from, lead, o) {
+    o = o || {}; hush();
+    const at0 = ctx.currentTime + lead - from, at = x => at0 + x;
+    let scoreFrom = from;
+    if (o.tense) { scoreFrom = o.until; loopFor('loop-tense-' + o.tense, at(from), at(o.until), .8); }
+    if (scoreFrom < END - .05) {
+      const sc = play('score', at(scoreFrom), 1, scoreFrom);
+      if (sc) { sc.v.gain.setValueAtTime(1, at(Math.max(scoreFrom, END - .05))); sc.v.gain.linearRampToValueAtTime(0, at(END + .4)); sc.s.stop(at(END + .45)); }
+    }
+    cues(from, o.skip).forEach(c => play(c.key, at(c.t), c.gain, c.offset, c.dur));
+    return at0;
+  }
+  /* a paper already on the desk does not land twice */
+  const skipDown = (line, name) => Object.values(exEls).some(x => x.def.line === line.n && x.def.fx === name && x.where === 'down');
+
+  /* ---------------------------------------------------------------- the clock */
+  let mode = 'rest', held = false, t = 0, t0 = 0, useAudio = false, paused = false, stopped = 0, raf = 0, poll = 0, watch = 0, visible = true;
+  let lastLine = null, obj = null, count = 0, talking = null, lastPress = -9;
+  const clock = () => useAudio ? ctx.currentTime : performance.now() / 1000;
+  function run(from, lead) {
+    lead = lead || 0; audioOn();
+    useAudio = !!(ctx && buffers.score);
+    if (useAudio) {
+      t0 = schedule(from, lead); const was = ctx.currentTime;
+      clearTimeout(watch); watch = setTimeout(() => { if (useAudio && mode === 'play' && !paused && ctx.currentTime <= was) { useAudio = false; t0 = performance.now() / 1000 - from; } }, 700);
+    } else t0 = performance.now() / 1000 + lead - from;
+    t = from - lead; mode = 'play'; paused = held = false; loop();
+  }
+  function jump(to, o) { if (useAudio) t0 = schedule(to, .02, o); else t0 = clock() - to; t = to; }
+  function begin() {
+    if (mode === 'strike') return;
+    audioOn(); hush(); mode = 'strike'; obj = talking = null; count = 0; landed.clear(); tray.textContent = '';
+    for (const k in exEls) Object.assign(exEls[k], { where: 'away', early: false });
+    stage.classList.remove('after'); size(); start.classList.add('struck'); lastLine = null;
+    setTimeout(() => { if (mode !== 'strike') return; start.hidden = true; start.classList.remove('struck', 'again'); run(0, .03); stage.focus({ preventScroll: true }); }, still.matches ? 30 : 130);
+  }
+  function finish() {
+    mode = 'done'; t = END; obj = null; if (!held && sources.length && ctx) sources = [];
+    stage.classList.add('after'); size();
+    start.hidden = false; start.classList.add('again'); lastLine = null;
+    renderEnd();
+  }
+  function loop() { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+  function tick() {
+    if (mode !== 'play' || paused) return;
+    if (!root.isConnected || !visible || document.hidden) { pause(); return; }
+    if (obj) {
+      const q = clock() - obj.t0;
+      if (q >= OBJ) resumeLine(); else { drawObjection(q); loop(); return; }
+    }
+    t = clock() - t0;
+    if (t >= END + .05) { finish(); return; }
+    render(clamp(t, 0, END - .001)); loop();
+  }
+  function pause() {
+    if (paused || (mode !== 'play')) return; paused = true; t = clock() - t0; stopped = performance.now() / 1000; if (useAudio) ctx.suspend();
+    clearInterval(poll); poll = setInterval(resume, 400);
+  }
+  function resume() {
+    if (mode !== 'play' || !paused || held) { clearInterval(poll); return; }
+    if (!root.isConnected || !visible || document.hidden) return;
+    clearInterval(poll); paused = false;
+    if (useAudio) ctx.resume(); else { const d = performance.now() / 1000 - stopped; t0 += d; if (obj) obj.t0 += d; }
+    size(); loop();
+  }
+
+  /* ---------------------------------------------------------------- the objection */
+  const lineAt = x => { let i = 0; while (i + 1 < LINES.length && LINES[i + 1].at <= x) i++; return LINES[i]; };
+  function object() {
+    if (mode !== 'play' || paused) return;
+    const now = performance.now() / 1000; if (now - lastPress < .35) return; lastPress = now;
+    const broken = obj ? obj.broken : lineAt(clock() - t0), n = count++, ex = EXTRAS[n % EXTRAS.length];
+    if (obj && obj.shownExtra) keep(obj.ex.img, obj.ex.img, obj.ex.page, 'Exhibit');
+    const line = { n: 'x' + n, at: 0, dur: THROWN, who: 'justice', words: ex.words, shot: window.COURT_THROW };
+    line.type = timing(line);
+    obj = { broken, n, ex, line, t0: clock(), times: (obj ? obj.times : 0) + 1 };
+    for (const k in exEls) if (exEls[k].where === 'held' || exEls[k].where === 'thrown') exEls[k].where = exEls[k].where === 'held' ? 'away' : 'down';
+    if (useAudio) {
+      hush(); const at = ctx.currentTime + .01;
+      play('hit:' + broken.hit, at, 1); play('fx:marble-crack', at, .75);
+      loopFor('loop-held', at + HIT, at + OBJ, .6);
+      play('fx:' + ex.fx, at + HIT + .45, .75);
+      voice('justice', line, at + HIT, 0, n + 40);
+    }
+    objBtn.classList.add('pressed'); setTimeout(() => objBtn.classList.remove('pressed'), 140);
+  }
+  function resumeLine() {
+    const l = obj.broken; keep(obj.ex.img, obj.ex.img, obj.ex.page, 'Exhibit'); obj = null; lastLine = null;
+    const tense = l.loop ? Math.min(count, 3) : 0;
+    if (useAudio) t0 = schedule(l.at, .02, { tense, until: l.at + l.dur, skip: skipDown }); else t0 = clock() - l.at + .02;
+  }
+  objBtn.addEventListener('click', object);
+  root.addEventListener('keydown', e => { if ((e.key === 'o' || e.key === 'O') && !e.ctrlKey && !e.metaKey && !e.altKey) object(); });
+
+  /* ---------------------------------------------------------------- sizes */
+  let W = 0, H = 0, tall = false, K = 1;
+  function size() {
+    const avail = root.clientWidth; if (!avail) return;
+    if (film) {
+      tall = false; W = H = film.size; K = 1; frame.style.borderWidth = '0'; frame.style.width = stage.style.height = W + 'px';
+      for (const [k, v] of [['--w', W + 'px'], ['--h', H + 'px'], ['--fs', W * .048 + 'px'], ['--door', W * .965 / 11 + 'px']]) stage.style.setProperty(k, v);
+      if (fx.width !== W) { fx.width = fx.height = W; }
+      redraw(); return;
+    }
+    tall = avail < 700;
+    const bw = tall ? 8 : clamp(window.innerWidth * .009, 10, 26);
+    const maxH = Math.max(320, (opts.height || window.innerHeight) - bw * 2 - 24);
+    let w = avail - bw * 2, h = tall ? Math.min(w * (mode === 'done' ? 1.8 : 1.5), maxH) : w * 1100 / 2600;
+    if (h > maxH) { h = maxH; w = h * 2600 / 1100; }
+    W = Math.round(w); H = Math.round(h);
+    frame.style.borderWidth = bw + 'px'; frame.style.width = (W + bw * 2) + 'px';
+    stage.style.height = H + 'px'; stage.classList.toggle('tall', tall);
+    stage.style.setProperty('--w', W + 'px'); stage.style.setProperty('--h', H + 'px');
+    const fs = tall ? clamp(W * .047, 17, 24) : clamp(Math.min(W * .019, H * .044), 17, 56);
+    stage.style.setProperty('--fs', fs + 'px');
+    /* the doors: eleven across, or two columns of name plates */
+    const dw = Math.min(W * .965 / 11, H * .205);
+    stage.style.setProperty('--door', dw + 'px');
+    K = Math.min(window.devicePixelRatio || 1, 2200 / W);
+    fx.width = Math.round(W * K); fx.height = Math.round(H * K);
+    redraw();
+  }
+  function redraw() {
+    if (!W || mode === 'strike') return;
+    if (mode === 'rest') renderRest();
+    else if (mode === 'done') renderEnd();
+    else if (obj) drawObjection(clamp(clock() - obj.t0, 0, OBJ - .001));
+    else render(clamp(t, 0, END - .001));
+  }
+
+  /* ---------------------------------------------------------------- drawing */
+  const place = (e, x, y, w, h, tf, origin) => {
+    e.style.width = w + 'px'; if (h !== undefined) e.style.height = h + 'px';
+    e.style.transformOrigin = origin || '0 0'; e.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) ' + (tf || '');
+  };
+  /* show a box of the 2600x1100 plate; on a narrow screen the camera walks across it */
+  function plate(b, k) {
+    let s = Math.min(W / b.w, H / b.h); s = Math.max(s, H / 1100, W / 2600);
+    let cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+    const vw = W / s, vh = H / s;
+    if (tall && vw < b.w) cx = lerp(b.x + vw * .62, b.x + b.w - vw * .62, ease(k * 1.15 - .07));
+    cx = clamp(cx, vw / 2, 2600 - vw / 2); if (!b.free) cy = clamp(cy, vh / 2, 1100 - vh / 2);     /* free (the film): the camera may look below the plate, under the speech box */
+    place(room, W / 2 - cx * s, H / 2 - cy * s, 2600 * s, 1100 * s);
+  }
+  function cover(e, iw, ih, extra) {
+    const s = Math.max(W / iw, H / ih) * (extra || 1); place(e, (W - iw * s) / 2, (H - ih * s) / 2, iw * s, ih * s);
+  }
+  function figure(spec, lt, dur, line, z) {
+    const c = tall && spec.tall ? Object.assign({}, spec, spec.tall) : spec;
+    const art = ART[c.img]; if (!art) return;
+    const e = cast(c.id || c.img, c.img); e.style.display = ''; e.style.zIndex = z;
+    e.classList.toggle('far', !!c.far);
+    const bx = c.canvas ? [0, 0, 1, 1] : art.box;
+    const fw = (art.box[2] - art.box[0]) * art.w, fh = (bx[3] - bx[1]) * art.h;
+    let h = c.h * H, s = h / fh;
+    if (tall) s = Math.min(s, W * (c.focus ? 2.3 : 1.08) / fw);
+    if (tall && c.row && c.img !== 'pen') s *= .74;
+    const iw = art.w * s, ih = art.h * s;
+    let x, y;                       /* the picture's top left corner */
+    if (c.focus) {
+      const k = ease(lt / dur), f = c.focusTo ? [lerp(c.focus[0], c.focusTo[0], k), lerp(c.focus[1], c.focusTo[1], k)] : c.focus;
+      x = c.at[0] * W - (bx[0] + f[0] * (bx[2] - bx[0])) * iw; y = c.at[1] * H - (bx[1] + f[1] * (bx[3] - bx[1])) * ih;
+    } else {
+      const cx = tall ? .5 + (c.x - .5) * (c.row ? 1.12 : .3) : c.x;
+      x = cx * W - (art.box[0] + art.box[2]) / 2 * iw;
+      y = c.base * H - bx[3] * ih;
+      if (tall && !c.row && ih * (art.box[3] - art.box[1]) < H * .5) y -= H * .04;
+    }
+    let sx = 1, sy = 1, rot = 0, dx = 0, dy = 0;
+    if (!still.matches) {
+      const settle = 1 - out3(lt / .09); sx *= 1 + .04 * settle; sy *= 1 + .04 * settle; dy -= 8 * settle * H / 900;
+      if (c.anim !== 'still' && c.anim !== 'setdown') sy *= 1 + .004 * Math.sin((line.at + lt) * 1.75);
+      switch (c.anim) {
+        case 'creak': rot = 1.1 * Math.sin(clamp(lt - .35, 0, 9) * 7.5) * Math.exp(-Math.max(0, lt - .35) * 1.7); break;
+        case 'bow': { const k = ease((lt - 1.5) / .45) - ease((lt - 2.35) / .35); rot = 9 * k; sy *= 1 - .05 * k; break; }
+        case 'steps': { let n = 0; line.phrases.forEach((p, i) => { if (i) n += out3((lt - p) / .12); }); const zz = 1 + .065 * n; sx *= zz; sy *= zz; break; }
+        case 'hop': for (const a of [.15, .85, 1.55]) { const q = (lt - a) / .46; if (q > 0 && q < 1) { dy -= Math.sin(q * Math.PI) * H * .09; rot = Math.sin(q * Math.PI * 2) * 9; const v = Math.abs(Math.cos(q * Math.PI)); sy *= 1 + .09 * v * (q < .9 ? 1 : 0); sx *= 1 - .05 * v; }
+                    const land = (lt - a - .46) / .16; if (land > 0 && land < 1) { const v = Math.sin(land * Math.PI); sy *= 1 - .12 * v; sx *= 1 + .1 * v; } } break;
+        case 'swell': { const k = ease((lt - .25) / 1.1), zz = 1 + .11 * k; sx *= zz; sy *= zz; const b = (lt - 1.4) / .25; if (b > 0 && b < 1) { sy *= 1 - .08 * Math.sin(b * Math.PI); sx *= 1 + .07 * Math.sin(b * Math.PI); } break; }
+        case 'sweep': rot = -3.2 + 5 * ease((lt - 1.2) / 2.2); break;
+        case 'slam': { const k = clamp(lt / .12, 0, 1); dy -= (1 - k * k) * H * .12; const b = (lt - .12) / .22; if (b > 0 && b < 1) { sy *= 1 - .07 * Math.sin(b * Math.PI); sx *= 1 + .05 * Math.sin(b * Math.PI); } break; }
+        case 'tremble': { dx += Math.sin(lt * 47) * H * .0025; sx *= 1 - .03 * ease(lt); sy *= 1 - .05 * ease(lt); break; }
+        case 'burst': { const k = out3((lt - .85) / .3); sx *= .7 + .34 * k; sy *= .62 + .42 * k; break; }
+        case 'lean': rot = -3 - 4 * ease(lt / dur); break;
+        case 'tilt': rot = -8 * ease((lt - .5) / 1.1); break;
+        case 'open': { const k = ease((lt - .1) / .8); sx *= 1 + .12 * k; rot = -4 * k; break; }
+        case 'stand': { const k = ease((lt - .25) / .9); dy -= H * .07 * k; const zz = 1 + .06 * k; sx *= zz; sy *= zz; break; }
       }
     }
-    for (var y = 0; y < H; y += 3) { g.fillStyle = y % 6 ? 'rgba(0,0,0,.2)' : 'rgba(255,190,170,.055)'; g.fillRect(0, y, W, 1); }
-    speckle(g, W, H, W * H / 40, 'rgba(255,200,180,.09)', 'rgba(0,0,0,.34)', 1.8);
-    var hem = g.createLinearGradient(0, H - 54, 0, H); hem.addColorStop(0, 'rgba(0,0,0,.55)'); hem.addColorStop(.12, 'rgba(255,200,170,.1)'); hem.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = hem; g.fillRect(0, H - 54, W, 54);
-    g.setLineDash([9, 6]); g.strokeStyle = 'rgba(214,176,140,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, H - 43); g.lineTo(W, H - 43); g.moveTo(0, H - 12); g.lineTo(W, H - 12); g.stroke(); g.setLineDash([]);
-    var top = g.createLinearGradient(0, 0, 0, 40); top.addColorStop(0, 'rgba(0,0,0,.7)'); top.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = top; g.fillRect(0, 0, W, 40);
-  }
-  // chips, bare steel and rust where hands and knocks have been; screws at the corners
-  function wear() {
-    var cv = $('wear'), m = $('machine'), w = m.offsetWidth, h = m.offsetHeight; if (!w) return;
-    cv.width = w; cv.height = h; var g = cv.getContext('2d'); seed = 77;
-    function chip(x, y, r) {
-      function blob(k, dx, dy) { g.beginPath(); for (var i = 0; i < 9; i++) { var a = i / 9 * 6.283, q = r * k * (.45 + rnd() * .75); g[i ? 'lineTo' : 'moveTo'](x + dx + Math.cos(a) * q * 1.5, y + dy + Math.sin(a) * q); } g.closePath(); }
-      var s = seed; blob(1.25, .8, .8); g.fillStyle = 'rgba(196,120,90,.5)'; g.fill(); seed = s; blob(1, 0, 0); g.fillStyle = '#241913'; g.fill(); blob(.55, .5, .5); g.fillStyle = rnd() < .5 ? 'rgba(150,142,130,.8)' : 'rgba(132,66,28,.75)'; g.fill();
-    }
-    var per = 2 * (w + h);
-    for (var i = 0; i < per / 26; i++) {
-      var side = rnd() * 4 | 0, f = rnd(); f = rnd() < .4 ? (f < .5 ? f * f * .4 : 1 - f * f * .1) : f;
-      var x = side < 2 ? f * w : side === 2 ? rnd() * rnd() * 6 : w - rnd() * rnd() * 6, y = side < 2 ? (side ? h - rnd() * rnd() * 6 : rnd() * rnd() * 6) : f * h;
-      chip(x, y, .6 + rnd() * rnd() * rnd() * 6);
-    }
-    function corner(x, y, sx, sy) {
-      function flake(k, col, dx) { g.beginPath(); g.moveTo(x, y); var n = 11; for (var i = 0; i <= n; i++) { var a = i / n * 1.5708, r = k * (.55 + rnd() * .6); g.lineTo(x + sx * (Math.cos(a) * r * 1.35 + dx), y + sy * (Math.sin(a) * r + dx)); } g.closePath(); g.fillStyle = col; g.fill(); }
-      var k = w < 560 ? 17 : 30;
-      flake(k * 1.18, 'rgba(206,132,98,.55)', 1); flake(k, '#2a1a12', 0); flake(k * .78, '#7d4a22', 0);
-      var st = g.createLinearGradient(x, y, x + sx * k, y + sy * k); st.addColorStop(0, '#d9d5ca'); st.addColorStop(.5, '#908a7e'); st.addColorStop(1, '#5d564c'); flake(k * .56, st, 0);
-      for (var i = 0; i < 26; i++) chip(x + sx * rnd() * rnd() * k * 3, y + sy * rnd() * rnd() * k * 1.6, .5 + rnd() * rnd() * 3.4);
-    }
-    corner(0, 0, 1, 1); corner(w, 0, -1, 1); corner(0, h, 1, -1); corner(w, h, -1, -1);
-    function screw(x, y, a) { var q = g.createRadialGradient(x - 2, y - 2, 1, x, y, 7); q.addColorStop(0, '#f3ddab'); q.addColorStop(.5, '#96713a'); q.addColorStop(1, '#35230d'); g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.arc(x + 1.5, y + 2, 7, 0, 7); g.fill(); g.fillStyle = q; g.beginPath(); g.arc(x, y, 6.5, 0, 7); g.fill(); g.strokeStyle = '#2b1c09'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x - Math.cos(a) * 5, y - Math.sin(a) * 5); g.lineTo(x + Math.cos(a) * 5, y + Math.sin(a) * 5); g.stroke(); }
-    var p = 11; [p, w - p].forEach(function (x, i) { [$('crown').offsetHeight - 4, h * .62].forEach(function (y, j) { screw(x, y, i * 1.3 + j * .9); }); });
+    if (c.anim === 'setdown') { const k = still.matches ? 1 : clamp((lt - .9) / .5, 0, 1); dy -= (1 - ease(k)) * H * .2; dx += (1 - ease(k)) * W * .12; rot = -18 * (1 - ease(k)) - 1.5; }
+    const ox = (art.box[0] + art.box[2]) / 2 * iw, oy = (c.anim === 'setdown' ? .5 : bx[3]) * ih;
+    e.style.width = iw + 'px'; e.style.height = ih + 'px'; e.style.transformOrigin = ox + 'px ' + oy + 'px';
+    e.style.transform = 'translate3d(' + (x + dx) + 'px,' + (y + dy) + 'px,0) rotate(' + rot + 'deg) scale(' + sx + ',' + sy + ')';
   }
 
-  // ---- the machine ----
-  function wheel() { var s = ''; for (var i = 0; i <= 20; i++) s += '<b>' + (i % 10) + '</b>'; return '<span class="vm-wheel"><span class="vm-drum">' + s + '</span></span>'; }
-  function cell(s, i) {
-    return '<div class="vm-cell" data-i="' + i + '">' +
-      '<button type="button" class="vm-lever" aria-pressed="false" aria-label="Lever for ' + e(s.page) + '"><span class="vm-slot"></span><span class="vm-arm"></span></button>' +
-      '<div class="vm-strip"><span class="vm-mark" aria-hidden="true"><span class="vm-box"><i></i><i></i></span><span class="vm-num">' + NUM[i] + '</span></span><span class="vm-name">' + link(s.page) + '</span></div></div>';
+  /* ---------------------------------------------------------------- the exhibits */
+  const exStart = x => lineNo(x.def.line).at + x.def.land - x.def.fly;
+  function filmRest(def, art) {
+    const key = Object.keys(EXH).find(k => EXH[k] === def), p = film.rest[key], h = H * p[2], w = h * (art ? art.w / art.h : .776);
+    return { x: W * p[0], y: H * p[1], w, h, r: def.rest[3] };
   }
-  root.className = 'kpc kpc-field-law';
-  root.setAttribute('lang', 'en');
-  root.innerHTML = '<div class="vm-wrap"><div class="vm-machine">' +
-    '<div class="vm-crown">' +
-      '<div class="vm-plate"><div class="vm-title" role="heading" aria-level="1">' + words(d.title) + '</div></div>' +
-      '<div class="vm-order" aria-live="polite"><b></b></div>' +
-      '<div class="vm-master"><canvas class="vm-quad" aria-hidden="true"></canvas><span class="vm-shade" aria-hidden="true"></span>' +
-        '<button type="button" class="vm-handle" aria-label="The curtain handle"></button><span class="vm-pivot" aria-hidden="true"></span>' +
-        '<span class="vm-end vm-end-o">Open</span><span class="vm-end vm-end-c">Closed</span></div>' +
-      '<div class="vm-counter"><span class="vm-label">Public counter</span><span class="vm-wheels" role="img">' + wheel() + wheel() + wheel() + wheel() + '</span></div></div>' +
-    '<div class="vm-bay"><div class="vm-face"><p class="vm-question">' + e(QUESTION) + '</p><div class="vm-grid">' + S.map(cell).join('') +
-        '<div class="vm-blank" aria-hidden="true"><i></i><span></span></div>' +
-      '</div><span class="vm-dim" aria-hidden="true"></span></div><span class="vm-lamp" aria-hidden="true"></span>' +
-      '<div class="vm-sheet"><div class="vm-sheetin"></div></div>' +
-      '<div class="vm-curtain vm-cl" aria-hidden="true"><canvas width="600" height="900"></canvas></div><div class="vm-curtain vm-cr" aria-hidden="true"><canvas width="600" height="900"></canvas></div>' +
-      '<div class="vm-rail" aria-hidden="true">' + new Array(15).join('<i></i>') + '</div></div>' +
-    '<div class="vm-shelf"><div class="vm-book"></div></div><div class="vm-base"></div><canvas class="vm-wear" aria-hidden="true"></canvas></div>' +
-    '<div class="vm-legs" aria-hidden="true"><i></i><i></i></div></div>';
-  function $(c) { return root.querySelector('.vm-' + c); }
-  function $$(c) { return [].slice.call(root.querySelectorAll('.vm-' + c)); }
-  root.style.setProperty('--enamel', 'url(' + enamel() + ')');
-  root.style.setProperty('--paper', 'url(' + paper() + ')');
-  root.style.setProperty('--lever', 'url(' + lever() + ')');
-  var machine = $('machine'), bay = $('bay'), curtains = $$('curtain'), rings = [].slice.call($('rail').children), cells = $$('cell'), sheet = $('sheet'), handle = $('handle'), master = $('master'), shade = $('shade'), drums = $$('drum'), grid = $('grid');
-  var rubs = [rubbed(0), rubbed(1), rubbed(2), rubbed(3)];
-  cells.forEach(function (c, i) { c.style.setProperty('--rub', 'url(' + rubs[(i * 3 + (i > 5)) % 4] + ')'); });
-  cloth(curtains[0].firstChild, false); cloth(curtains[1].firstChild, true);
+  function exRest(def, art) {
+    const ar = art ? art.w / art.h : .776;
+    let h = H * (tall ? Math.min(def[2], .44) : def[2]), w = h * ar;
+    const maxW = W * (tall ? .84 : .36); if (w > maxW) { w = maxW; h = w / ar; }
+    return { x: W * (tall ? .5 : def[0]), y: tall ? H * .285 + h / 2 : H * def[1], w, h, r: def[3] };     /* on a phone a paper starts below Justice's chin */
+  }
+  function exWait(x, tt) {
+    const art = ART[x.def.img], ar = art ? art.w / art.h : .776, h = tall ? H * .27 : H * .42, w = h * ar;
+    return { x: W - w * (tall ? .38 : .46), y: H * (tall ? .44 : .47), w, h, r: -8 + Math.sin(tt * 2.6) * 1.2 };
+  }
+  const put = (e, p, tilt) => {
+    e.style.width = p.w + 'px'; e.style.height = p.h + 'px';
+    e.style.transform = 'translate3d(' + (p.x - p.w / 2) + 'px,' + (p.y - p.h / 2) + 'px,0) perspective(' + H * 2.2 + 'px) rotateX(' + (tilt || 0) + 'deg) rotate(' + p.r + 'deg)';
+  };
+  function drawExhibit(x, tt) {
+    const def = x.def, from = lineNo(def.offer), to = lineNo(def.line), R = film ? filmRest(def, ART[def.img]) : exRest((tall && def.restTall) || def.rest, ART[def.img]), flyAt = exStart(x);
+    if (tall && def.restTall) { R.x = W * def.restTall[0]; R.y = H * def.restTall[1]; }
+    const inWindow = tt >= (film ? flyAt : from.at) && tt < to.at + to.dur, offered = !film && tt >= from.at && tt < flyAt;
+    let pose = null, tilt = 0;
+    const lie = def.how === 'flat' ? 10 : 22;
+    if (!inWindow && x.where !== 'held') pose = null;
+    else if (x.where === 'held') { const Q = exWait(x, tt); pose = { x: x.x, y: x.y, w: Q.w, h: Q.h, r: x.swing }; }
+    else if (x.where === 'thrown') {                      /* by the reader */
+      const k = clamp((performance.now() - x.when) / 340, 0, 1), e = out3(k), Q = exWait(x, tt);
+      pose = { x: lerp(x.fromX, R.x, e), y: lerp(x.fromY, R.y, e) - Math.sin(k * Math.PI) * H * .06, w: lerp(Q.w, R.w, e), h: lerp(Q.h, R.h, e), r: lerp(x.rot, R.r, e) - (1 - e) * (def.how === 'thrown' ? 26 : 6) };
+      tilt = lie * e;
+    } else if (x.where === 'down') { pose = tt >= to.at ? R : null; tilt = lie; }
+    else if (tt >= flyAt) {                               /* on its cue */
+      const k = still.matches ? 1 : clamp((tt - flyAt) / def.fly, 0, 1), Q = film ? { x: W + R.w * .55, y: R.y + H * .04, w: R.w, h: R.h, r: -10 } : exWait(x, flyAt);   /* in the film it comes from outside */
+      if (def.how === 'flat') pose = { x: R.x, y: lerp(-R.h * .6, R.y, k * k), w: R.w, h: R.h, r: 0 };                    /* straight down, no bounce */
+      else if (def.how === 'laid') pose = { x: lerp(Q.x, R.x, ease(k)), y: lerp(Q.y, R.y, ease(k)) - Math.sin(k * Math.PI) * H * .03, w: lerp(Q.w, R.w, ease(k)), h: lerp(Q.h, R.h, ease(k)), r: lerp(Q.r, R.r, ease(k)) };
+      else { const e = out3(k); pose = { x: lerp(Q.x, R.x, e), y: lerp(Q.y, R.y, e) - Math.sin(k * Math.PI) * H * .05, w: lerp(Q.w, R.w, e), h: lerp(Q.h, R.h, e), r: lerp(Q.r, R.r, e) - Math.sin(k * Math.PI) * 24 }; }
+      tilt = lie * out3(k);
+      if (k >= 1 && mode === 'play' && !held) x.where = 'down';
+    } else if (offered) {
+      const Q = exWait(x, tt), k = out3((tt - from.at) / .45);
+      pose = { x: Q.x + (1 - k) * Q.w, y: Q.y, w: Q.w, h: Q.h, r: Q.r };
+    }
+    if (tt >= to.at + def.land || x.where === 'down') keep(x.key, def.img, def.page, def.label);
+    const liveDrag = offered && x.where === 'away';
+    if (liveDrag && tt > from.at + .35 && mode === 'play') { tag.textContent = def.tag; tag.classList.add('on'); }
+    if (!pose) { x.el.style.display = 'none'; return; }
+    x.el.style.display = ''; put(x.el, pose, tilt);
+    x.el.classList.toggle('free', liveDrag || x.where === 'held');
+  }
+  const noExhibits = () => { for (const k in exEls) exEls[k].el.style.display = 'none'; tag.classList.remove('on'); };
+  function drawExtra(q) {
+    const art = ART[obj.ex.img], R = exRest([.66, .44, .62, -2.5 + 5 * rnd(obj.n)], art), k = still.matches ? 1 : out3((q - .1) / .4);
+    if (extraImg.dataset.k !== obj.ex.img) { extraImg.dataset.k = obj.ex.img; extraImg.src = url(obj.ex.img); extraImg.alt = obj.ex.page; }
+    extraEl.style.display = q > .1 || still.matches ? '' : 'none';
+    put(extraEl, { x: lerp(W * .7, R.x, k), y: lerp(H * 1.25, R.y, k) - Math.sin(k * Math.PI) * H * .08, w: R.w, h: R.h, r: lerp(R.r + 22, R.r, k) }, 16 * k);
+    obj.shownExtra = q > .45;
+  }
 
-  // ---- sound ----
-  var snd = KPiece.sound;
-  function hit(at, o) { if (!snd) return; o.at = at; snd.hit(o); }
-  function clack(at, v) {
-    v = v || 1;
-    hit(at, { noise: 1, f: 2700, q: 1.8, gain: .22 * v, decay: .022 });
-    hit(at + .012, { f: 150, to: 72, gain: .24 * v, decay: .08 });
-    hit(at + .012, { type: 'triangle', f: 1240, to: 1100, gain: .045 * v, decay: .09 });
-    hit(at + .045, { noise: 1, f: 1100, q: 3, gain: .15 * v, decay: .035 });
-  }
-  function slide(at) { hit(at, { noise: 1, f: 2300, to: 4300, q: .9, gain: .09, attack: .04, decay: .16 }); hit(at + .2, { noise: 1, type: 'lowpass', f: 900, gain: .12, decay: .05 }); }
-  function ring(at, v) { hit(at, { type: 'triangle', f: 2500 + rnd() * 2100, gain: .022 + rnd() * .03 * v, decay: .03 + rnd() * .05 }); hit(at, { noise: 1, f: 5200, q: 4, gain: .03 * v, decay: .012 }); }
-  function bell(at) {
-    [[1, .1, 2.1], [1.003, .06, 1.8], [2.0, .035, 1.3], [2.41, .045, 1.1], [3.02, .025, .85], [4.17, .02, .55], [5.43, .012, .35]].forEach(function (p) { hit(at, { f: 988 * p[0], gain: p[1], decay: p[2] }); });
-    hit(at, { noise: 1, f: 5600, q: 1, gain: .09, decay: .016 });
-  }
-
-  // ---- where the visitor stands: outside the booth, or inside it with the curtain drawn behind ----
-  var held = [];   // the pointers down, the last pulled last: the book answers to it
-  var phase = 'out', run = null, pending = null, bookWait = 0, still = false;
-  var order = root.querySelector('.vm-order b'), question = $('question');
-  function say() {
-    order.textContent = run ? '' : phase === 'out' ? 'Throw the handle' : held.length ? 'Throw it back to cast' : 'Mark the ballot';
-    order.parentNode.classList.toggle('vm-quiet', !!run);
-  }
-  function arm(i, down) {
-    var c = cells[i], was = c.classList.contains('vm-down'); if (was === down) return;
-    c.classList.toggle('vm-down', down); c.querySelector('.vm-lever').setAttribute('aria-pressed', down);
-    var a = c.querySelector('.vm-arm');
-    if (!calm && a.animate && !still) {
-      var cs = getComputedStyle(c), U = parseFloat(cs.getPropertyValue('--up')), D = parseFloat(cs.getPropertyValue('--dn')), s = U > D ? 1 : -1;
-      var r = function (v) { return 'rotate(' + v + 'deg)'; };
-      a.animate(down ? [{ transform: r(U), easing: 'cubic-bezier(.5,0,.85,.5)' }, { transform: r(D - 13 * s), offset: .62, easing: 'ease-out' }, { transform: r(D + 5 * s), offset: .82 }, { transform: r(D) }]
-        : [{ transform: r(D), easing: 'cubic-bezier(.45,0,.8,.6)' }, { transform: r(U + 12 * s), offset: .68, easing: 'ease-out' }, { transform: r(U - 4 * s), offset: .86 }, { transform: r(U) }], { duration: 260 });
+  /* ---------------------------------------------------------------- dust, chips, ink and the crack in the marble */
+  const inkArt = [1, 2, 3].map(n => { const i = new Image(); i.src = url('ink' + n); return i; });
+  function motes(tt) {
+    for (let i = 0; i < 70; i++) {
+      const x = (rnd(i) + tt * (.004 + .006 * rnd(i + 3)) + .012 * Math.sin(tt * .7 + i)) % 1, y = (rnd(i + 9) + tt * (.006 + .008 * rnd(i + 5))) % 1;
+      const a = .28 * Math.max(0, 1 - Math.hypot(x - .34, y - .34) * 1.7);
+      if (a <= .01) continue;
+      g.fillStyle = 'rgba(255,226,180,' + a + ')'; g.beginPath(); g.arc(x * W, y * H, (.6 + rnd(i + 2) * 1.6) * H / 900, 0, 7); g.fill();
     }
   }
-  function sync() { for (var i = 0; i < N; i++) arm(i, held.indexOf(i) >= 0); }
-  var vol = volume($('book'), d);
-  // bring the head of the open book into sight without losing the pointer just pulled
-  function peek(c) {
-    var v = view(), need = vol.board.getBoundingClientRect().top + 260 - v[1], room = c.getBoundingClientRect().top - v[0] - 6, by = Math.min(need, room);
-    if (by < 8) return;
-    var sc = root.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
-    (sc || window).scrollBy({ top: by, behavior: calm ? 'auto' : 'smooth' });
+  function settling(q) {                                    /* marble dust coming down after the shout */
+    const u = H / 900;
+    for (let i = 0; i < 190; i++) {
+      const fall = .05 + .11 * rnd(i + 400), y = rnd(i + 401) * .9 - .25 + q * fall, x = rnd(i + 402) + .008 * Math.sin(q * 1.3 + i);
+      const a = .7 * clamp(1 - q / 4, 0, 1) * (.3 + .7 * rnd(i + 403));
+      if (y < 0 || y > 1 || a <= .02) continue;
+      g.fillStyle = 'rgba(232,220,196,' + a + ')'; g.beginPath(); g.arc(x * W, y * H, (.8 + rnd(i + 404) * 2.2) * u, 0, 7); g.fill();
+    }
   }
-  function set(i, down) {
-    if (run || phase !== 'in' || cells[i].classList.contains('vm-down') === down) return;
-    var k = held.indexOf(i); if (k >= 0) held.splice(k, 1);
-    if (down) held.push(i);
-    sync(); say(); if (snd) { snd.stop(); clack(0, down ? 1 : .7); }
-    // the pointer lands, and then the book answers
-    clearTimeout(bookWait);
-    var to = down ? i + 1 : vol.at() === i + 1 ? (held.length ? held[held.length - 1] + 1 : 0) : -1;
-    if (to >= 0) bookWait = setTimeout(function () { vol.go(to); if (down) peek(cells[i]); }, calm ? 0 : 240);
+  function burst(q, x, y, n, power, col, seed) {
+    if (q < 0 || q > 2.2) return;
+    const u = H / 900;
+    for (let i = 0; i < n; i++) {
+      const a = rnd(seed + i) * 6.283, v = (.25 + rnd(seed + i + 40)) * power * u, drag = (1 - Math.exp(-q * 3.2)) / 3.2;
+      const px = x + Math.cos(a) * v * drag, py = y + Math.sin(a) * v * drag * .75 + 260 * u * q * q * (.3 + rnd(seed + i + 7));
+      const s = (1.2 + Math.pow(rnd(seed + i + 80), 3) * 9) * u, al = clamp(1.7 - q, 0, 1);
+      g.save(); g.translate(px, py); g.rotate(a + q * (rnd(seed + i + 2) * 8 - 4)); g.globalAlpha = al; g.fillStyle = col;
+      g.beginPath(); g.moveTo(-s, -s * .3); g.lineTo(-s * .2, -s * .8); g.lineTo(s, -s * .2); g.lineTo(s * .4, s * .7); g.lineTo(-s * .6, s * .5); g.closePath(); g.fill(); g.restore();
+    }
   }
-  function press(i, down) {   // a pointer pressed outside the booth is not dead: the handle goes over first
-    if (run) { if (run.kind === 'enter' && pending === null) pending = i; else if (run.kind === 'cast') open(); return; }
-    if (phase === 'out') { pending = i; enter(0); return; }
-    set(i, down === undefined ? !cells[i].classList.contains('vm-down') : down);
-  }
-
-  // ---- the counter ----
-  var count = 0, H = 40;
-  function wheels(n, k, spin) {   // from the count n to n+1 as k goes 0 to 1
-    var a = ('000' + n).slice(-4), b = ('000' + (n + 1)).slice(-4);
-    drums.forEach(function (w, i) {
-      // one notch, carried over where it must be: the plain count moving on by one
-      var from = +a[i], to = +b[i], u = Math.max(0, Math.min(1, (k - .25 - (3 - i) * .12) / .4)), v = from;
-      if (to !== from) { v = from + ((to - from + 10) % 10) * u * u * (3 - 2 * u); if (u > .8 && u < 1) v += Math.sin((u - .8) / .2 * 3.1416) * .16; }
-      if (spin && k > 0 && k < 1) v += Math.sin(k * 46 + i * 2) * .07 * (1 - k);   // the drums shake in their frame
-      w.style.transform = 'translateY(' + (-v * H) + 'px)';
+  function blot(n, x, y, s, sag) { const i = inkArt[n]; if (i.naturalWidth && s > 1) g.drawImage(i, x - s / 2, y - s / 2, s, s * sag); }
+  function ink(q) {
+    if (q < 0) return;
+    [[.13, .22, .30, 0, 0], [.86, .16, .21, 1, .05], [.91, .55, .13, 2, .5]].forEach(([x, y, size_, n, late]) => {
+      const grow = out3((q - late) / .1); if (grow <= 0) return;
+      blot(n, x * W, y * H, size_ * Math.min(W, H * 1.6) * (.7 + .3 * grow), 1 + .16 * out3((q - late - .15) / 1.8));
     });
   }
-  function settle() { H = $('wheel').offsetHeight || 40; wheels(count, 0); $('wheels').setAttribute('aria-label', 'Public counter ' + ('000' + count).slice(-4)); }
-
-  // ---- the curtain ----
-  var panel = 500, rested = .07, inside = .04;
-  function layout() {
-    var w = bay.offsetWidth; if (!w) return;
-    panel = curtains[0].offsetWidth; rested = Math.max(20, Math.min(46, w * .044)) / panel; inside = -.45 * rested / (1 - rested);   // drawn back further than it stood outside, clear of the ballot
-    quadrant();
-    if (!run) stand();
-    wear();
-  }
-  function curtain(c, sway) {
-    var s = rested + (1 - rested) * c, w = bay.offsetWidth;
-    panel = curtains[0].offsetWidth || panel;
-    curtains[0].style.transform = 'scaleX(' + s + ') skewX(' + sway + 'deg)'; curtains[1].style.transform = 'scaleX(' + s + ') skewX(' + (-sway * .8) + 'deg)';
-    rings.forEach(function (r, i) { var left = i < 7, j = left ? i : i - 7, x = (j + .5) / 7 * panel * s; r.style.transform = 'translateX(' + ((left ? x : w - x) - 8) + 'px) rotate(' + sway * 14 + 'deg)'; });
-  }
-  function hand(p) { var r = 'rotate(' + (swing * (1 - 2 * p)) + 'deg)'; handle.style.transform = r; shade.style.transform = r; }
-  // heavy: it gathers speed, strikes the stop and gives back a little
-  function strike(u) { return u < .76 ? Math.pow(u / .76, 2.1) : 1 - Math.sin((u - .76) / .24 * 3.1416) * .045 * (1 - (u - .76) * 2); }
-  function light(on) { root.classList.toggle('vm-in', on); }
-  function free(n) { cells.forEach(function (c, i) { c.classList.toggle('vm-free', i < n); }); }
-  // the machine at rest, outside or inside
-  function stand() {
-    var on = phase === 'in';
-    curtain(on ? inside : 0, 0); hand(on ? 1 : 0); light(on); free(on ? N : 0); settle(); say();
-  }
-
-  // ---- the two throws of the handle ----
-  function span(x, a, b) { return Math.max(0, Math.min(1, (x - a) / (b - a))); }
-  function heavy(u) { return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
-  // the rings along the rail, thickest where the cloth moves fastest
-  function rattle(a, b, v) {
-    for (var i = 0; i < 44; i++) { var u = (i + rnd()) / 44, s = u < .5 ? Math.pow(u / 4, 1 / 3) : 1 - Math.pow((1 - u) * 2, 1 / 3) / 2; ring(a + s * (b - a), v * (.4 + Math.sin(u * 3.14))); }
-    hit(a, { noise: 1, type: 'lowpass', f: 380, to: 900, q: .6, gain: .13 * v, attack: (b - a) * .45, decay: (b - a) * .55 }); hit(a, { noise: 1, f: 4100, q: 1.4, gain: .022 * v, attack: (b - a) * .4, decay: (b - a) * .6 });
-  }
-  function thrownHome() { clack(0, 1); hit(.05, { noise: 1, f: 420, to: 1300, q: 2.4, gain: .1, decay: .45, attack: .14 }); clack(.56, 1.3); hit(.56, { f: 78, to: 44, gain: .36, decay: .26 }); hit(.56, { type: 'triangle', f: 340, to: 325, gain: .09, decay: .3 }); clack(.68, .5); }
-  // over: the curtain sweeps shut behind and gathers at the sides, the lamp comes on, the pointers unlock
-  var ENTER = { shut: .7, met: 1.45, parted: 2.25, clicks: 2.35, end: 3 };
-  function entering(x) {
-    var T = ENTER, c = x < T.met ? heavy(span(x, T.shut, T.met)) : 1 - (1 - inside) * heavy(span(x, T.met, T.parted));
-    hand(run.p0 + (1 - run.p0) * strike(span(x, 0, .74)));
-    curtain(c, x > T.shut && x < T.parted + .6 ? Math.sin((x - T.shut) * 7) * 1.2 * Math.exp(-Math.max(0, x - T.parted) * 4) : 0);
-    light(x >= T.met);
-    free(x < T.clicks ? 0 : Math.floor((x - T.clicks) / .05) + 1);
-  }
-  function enterSounds() {
-    var T = ENTER; seed = 1234; thrownHome(); rattle(T.shut, T.met, .8); rattle(T.met + .05, T.parted, .7);
-    hit(T.met, { noise: 1, type: 'lowpass', f: 420, gain: .26, decay: .16 });
-    hit(T.met + .08, { noise: 1, f: 3100, q: 3, gain: .2, decay: .02 }); hit(T.met + .09, { type: 'triangle', f: 210, to: 150, gain: .1, decay: .12 });   // the lamp
-    for (var i = 0; i < N; i++) { hit(T.clicks + i * .05, { noise: 1, f: 3300 + i * 90, q: 3, gain: .15, decay: .016 }); hit(T.clicks + i * .05, { f: 210, to: 120, gain: .09, decay: .035 }); }
-  }
-  // back: the X's are taken up one at a time, the curtain shuts, the count moves on, the bell, and out comes the sheet
-  function plan(n) {
-    var T = { take: .95, each: .42, n: n };
-    T.shut = T.take + (n - 1) * T.each + .55; T.met = T.shut + 1; T.count = T.met + .15; T.bell = T.count + 1.05; T.part = T.bell + .9;
-    T.open = T.part + 1.6; T.out = T.open + .95; T.go = T.out + 3; return T;
-  }
-  function casting(x) {
-    var T = run.T, c = inside + (1 - inside) * heavy(span(x, T.shut, T.met)), sway = 0;
-    if (x >= T.part) c = 1 - heavy(span(x, T.part, T.open - .15));
-    hand(1 - strike(span(x, 0, .74)) * 1 + (run.p0 - 1) * (1 - span(x, 0, .5)));
-    if (x > T.shut && x < T.met) sway = Math.sin((x - T.shut) * 6.5) * 1.1 * Math.sin(span(x, T.shut, T.met) * 3.14);
-    if (x >= T.met && x < T.part) sway = Math.sin((x - T.met) * 10) * 1.3 * Math.exp(-(x - T.met) * 3.2);
-    if (x >= T.part) sway = -Math.sin((x - T.part) * 6) * 1.2 * Math.max(0, 1 - (x - T.part) / 1.6);
-    curtain(c, sway);
-    run.marks.forEach(function (i, j) { if (x >= T.take + j * T.each && !run.taken[i]) { run.taken[i] = 1; take(i); } });
-    if (x >= T.shut - .1 && !run.cleared) { run.cleared = 1; vol.go(0); }
-    light(x < T.met); if (x >= T.met) free(0);
-    wheels(run.n, span(x, T.count, T.count + 1), true);
-    $('counter').style.transform = x > T.count - .2 && x < T.part ? 'translateY(' + (x > T.bell && x < T.bell + .5 ? Math.sin((x - T.bell) * 60) * 1.6 * (1 - (x - T.bell) * 2) : 0) + 'px) scale(' + (1 + .06 * heavy(span(x, T.count - .2, T.count + .2)) * (1 - heavy(span(x, T.part - .4, T.part)))) + ')' : '';
-    // the sheet feeds out from under the rail, notch by notch
-    var u = span(x, T.open, T.out); u = Math.min(1, (Math.floor(u * 16) + heavy(Math.min(1, (u * 16 % 1) * 2))) / 16);
-    sheet.classList.toggle('vm-on', x >= T.open); sheet.style.clipPath = u < 1 ? 'inset(0 0 ' + (100 - u * 100) + '% 0)' : ''; sheet.firstChild.style.transform = 'translate(-50%,' + (u - 1) * 46 + 'px)';
-  }
-  function take(i) {   // the X is lifted off the paper and the pointer flies home
-    var box = cells[i].querySelector('.vm-box');
-    if (!calm && box.animate) {
-      var ghost = box.cloneNode(true); ghost.className = 'vm-box vm-ghost'; box.parentNode.appendChild(ghost); ghost.style.left = box.offsetLeft + 'px'; ghost.style.top = box.offsetTop + 'px';
-      ghost.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-16px) scale(1.7)', opacity: 1, offset: .55 }, { transform: 'translateY(-44px) scale(1.2)', opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }).onfinish = function () { ghost.remove(); };
+  function flood(q) {                                       /* the drawn ink that grows over the frame and runs down */
+    if (q < 0) return;
+    const big = Math.max(W, H);
+    for (let i = 0; i < 30; i++) {
+      const late = .05 + 1.1 * Math.pow(i / 30, .8), k = out3((q - late) / .55); if (k <= 0) continue;
+      const a = rnd(i + 900) * 6.283, r = .12 + .55 * (i / 30);
+      const x = W * (.5 + Math.cos(a) * r), y = H * (.55 + Math.sin(a) * r * .9);
+      blot(i % 3, x, y, big * (.14 + .2 * rnd(i + 901)) * k, 1 + .9 * out3((q - late - .2) / 1.6));
     }
-    arm(i, false);
-  }
-  function castSounds(T) {
-    seed = 1234; clack(0, .8); hit(.05, { noise: 1, f: 1500, to: 650, q: 2.4, gain: .09, decay: .45, attack: .1 }); clack(.56, 1.2); hit(.56, { f: 78, to: 44, gain: .3, decay: .2 });
-    for (var j = 0; j < T.n; j++) { var a = T.take + j * T.each; hit(a, { noise: 1, f: 2400, to: 5200, q: 1.2, gain: .11, attack: .02, decay: .1 }); clack(a + .1, .9); hit(a + .1, { type: 'triangle', f: 1500 + j * 60, gain: .05, decay: .1 }); }
-    rattle(T.shut, T.met, 1);
-    hit(T.met - .05, { noise: 1, type: 'lowpass', f: 420, gain: .34, decay: .22 }); hit(T.met - .05, { f: 70, to: 45, gain: .22, decay: .2 }); ring(T.met + .1, 1);
-    for (var i = 0; i < 9; i++) { var at = T.count + .05 + .7 * Math.pow(i / 9, .7); hit(at, { noise: 1, f: 1900 + (i % 3) * 420, q: 5, gain: .12, decay: .016 }); }
-    clack(T.count + .7, 1.2); hit(T.count + .7, { type: 'triangle', f: 620, to: 590, gain: .08, decay: .2 });
-    bell(T.bell);
-    rattle(T.part, T.open - .2, .75);
-    for (i = 0; i < 16; i++) { var b = T.open + i / 16 * (T.out - T.open); hit(b, { noise: 1, f: 3500, q: 1.6, gain: .09, decay: .03 }); hit(b, { f: 130, to: 80, gain: .07, decay: .025 }); }
-  }
-  // the sheet bears the names this visitor marked, and no others
-  function print(marks) {
-    var X = '<span class="vm-box vm-x" aria-hidden="true"><i></i><i></i></span>';
-    sheet.firstChild.innerHTML = '<p class="vm-sheetq">' + e(QUESTION) + '</p><ul class="vm-marked' + (marks.length > 4 ? ' vm-two' : '') + '">' + marks.map(function (i) { return '<li>' + X + link(S[i].page) + '</li>'; }).join('') + '</ul>' +
-      '<div class="vm-next"><p class="vm-sheetname">' + link(d.opens.page) + '</p><p class="vm-say">' + e(d.opens.say) + '</p></div>';
-  }
-  function view() {
-    var v = root.closest('.markdown-preview-view'), r = v ? v.getBoundingClientRect() : { top: 0, bottom: innerHeight };
-    return [Math.max(0, r.top), Math.min(innerHeight || 800, r.bottom)];
-  }
-  // the arm, the counter and the rail are in sight from the first moment
-  function toView(how) {
-    var V = view(), top = machine.getBoundingClientRect().top - V[0], foot = bay.getBoundingClientRect().top - V[0] + 40;
-    var by = top >= -2 && foot <= V[1] - V[0] ? 0 : top;
-    var sc = root.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
-    sc = sc || document.scrollingElement;
-    // said even when nothing is to move: it stops a scroll still on its way from a pointer just pulled
-    sc.scrollTo({ top: sc.scrollTop + by, behavior: by ? how : 'instant' }); return by;
-  }
-  function begin(kind, p0, how) {
-    var moved = toView(how || 'smooth');
-    var r = run = { kind: kind, p0: p0 || 0, n: count, raf: 0, timers: [], opened: false, taken: {}, marks: held.slice().sort(function (a, b) { return a - b; }), held: held.slice(), at: vol.at() };
-    clearTimeout(bookWait); H = $('wheel').offsetHeight || 40;
-    if (kind === 'cast') {
-      r.T = plan(r.marks.length); print(r.marks);
-      var B = bay.getBoundingClientRect(), V = view(), in_ = sheet.firstChild, after = how === 'auto' ? 0 : moved, a = Math.max(0, V[0] - B.top + after), b = Math.min(B.height, V[1] - B.top + after);
-      if (b - a < 200) { a = 0; b = Math.min(B.height, 520); }
-      sheet.style.visibility = 'hidden'; sheet.style.display = 'block';
-      in_.style.top = Math.max(18, Math.min(B.height - in_.offsetHeight - 18, (a + b) / 2 - in_.offsetHeight / 2)) + 'px';
-      sheet.style.visibility = sheet.style.display = '';
-      bay.style.minHeight = Math.max(bay.offsetHeight, in_.offsetHeight + 40) + 'px';
-      held = [];
+    const all = ease((q - 1.15) / .75);
+    if (all > 0) {                                          /* a wet sheet comes down over the rest, its edge in drips */
+      const wet = g.createLinearGradient(0, 0, W, H);
+      [[0, '#0b0a22'], [.3, '#1b1a52'], [.42, '#0d0c2c'], [.68, '#161445'], [1, '#07061a']].forEach(([at, c]) => wet.addColorStop(at, c));
+      const edge = i => H * (all * 1.3 - .2 * rnd(i + 950));
+      g.fillStyle = wet; g.beginPath(); g.moveTo(0, -2); g.lineTo(W, -2); g.lineTo(W, edge(24));
+      for (let i = 23; i >= 0; i--) g.quadraticCurveTo(W * (i + .5) / 24, edge(i) + H * (.02 + .09 * rnd(i + 990)), W * i / 24, edge(i));
+      g.fill();
+      g.save(); g.clip();                                   /* long soft lights down the wet ink, and runs with a bright side */
+      for (let i = 0; i < 7; i++) {
+        const x = W * (i + rnd(i + 960)) / 7, wd = W * (.012 + .05 * rnd(i + 961)), band = g.createLinearGradient(x - wd, 0, x + wd, 0);
+        band.addColorStop(0, 'rgba(92,100,200,0)'); band.addColorStop(.5, 'rgba(112,122,224,' + (.05 + .13 * rnd(i + 962)) + ')'); band.addColorStop(1, 'rgba(92,100,200,0)');
+        g.fillStyle = band; g.fillRect(x - wd, -2, wd * 2, H * 1.3);
+      }
+      g.restore(); g.lineCap = 'round';
+      for (let i = 0; i < 11; i++) {
+        const x = W * (i + .2 + .6 * rnd(i + 981)) / 11, y1 = H * (.1 + .75 * rnd(i + 982)) * ease((q - 1.25) / 1.3), r = H * (.006 + .012 * rnd(i + 983));
+        g.fillStyle = '#04030f'; g.beginPath(); g.moveTo(x - r * 5, -2);                 /* wide where it leaves, thin, then the drop */
+        g.bezierCurveTo(x - r * .9, y1 * .06 + r, x - r * .8, y1 * .5, x - r * 1.2, y1 + r); g.lineTo(x + r * 1.2, y1 + r);
+        g.bezierCurveTo(x + r * .8, y1 * .5, x + r * .9, y1 * .06 + r, x + r * 5, -2); g.fill();
+        g.strokeStyle = 'rgba(150,160,255,.34)'; g.lineWidth = r * .45; g.beginPath(); g.moveTo(x - r * .55, -r); g.lineTo(x - r * .55, y1); g.stroke();
+        g.fillStyle = '#0d0b2c'; g.beginPath(); g.ellipse(x, y1 + r, r * 1.7, r * 2.2, 0, 0, 7); g.fill();
+        g.fillStyle = 'rgba(200,208,255,.6)'; g.beginPath(); g.ellipse(x - r * .6, y1 + r * .4, r * .35, r * .65, .3, 0, 7); g.fill();
+      }
+      for (let i = 0; i < 14; i++) {                        /* drops with their shine on the sheet */
+        const y = H * (rnd(i + 970) * all * 1.1 - .05) + H * .12 * ease((q - 1.3) / 1.4) * rnd(i + 971);
+        g.globalAlpha = .55; blot(i % 3, W * rnd(i + 972), y, big * (.035 + .08 * rnd(i + 973)), 1.3 + rnd(i + 974)); g.globalAlpha = 1;
+      }
     }
-    root.classList.add('vm-run'); say();
-    document.addEventListener('keydown', esc, true);
-    return r;
   }
-  function end(r) {
-    run = null;
-    cancelAnimationFrame(r.raf); r.timers.forEach(clearTimeout); document.removeEventListener('keydown', esc, true);
-    root.classList.remove('vm-run'); sheet.classList.remove('vm-on'); sheet.style.clipPath = ''; bay.style.minHeight = '';
-    $('counter').style.transform = ''; root.querySelectorAll('.vm-ghost').forEach(function (g) { g.remove(); });
+  function crack(q) {
+    if (q < 0) return;
+    const grow = out3(q / .14), u = H / 900;
+    [[0, .06, .55, 1], [1, .12, 2.7, 2], [1, .9, 3.75, 3], [0, .72, -.3, 4]].forEach(([ex, ey, dir, seed]) => {
+      const walk = (x, y, a, n, wid, s) => {
+        const pts = [[x, y]];
+        for (let i = 0; i < n; i++) { a += (rnd(s + i) - .5) * 1.2; const l = (18 + rnd(s + i + 30) * 44) * u; x += Math.cos(a) * l; y += Math.sin(a) * l; pts.push([x, y]); if (i === 3 && wid > 2) walk(x, y, a + (rnd(s) > .5 ? .9 : -.9), Math.round(n * .5), wid * .55, s + 90); }
+        const m = Math.ceil((pts.length - 1) * grow);
+        for (const [off, col, k] of [[1.6, 'rgba(255,236,205,.55)', .6], [0, 'rgba(12,6,4,.92)', 1]]) {
+          g.strokeStyle = col;
+          for (let i = 1; i <= m; i++) { g.lineWidth = Math.max(.7, wid * (1 - i / pts.length) * u * k * 1.6); g.beginPath(); g.moveTo(pts[i - 1][0] + off * u, pts[i - 1][1] + off * u); g.lineTo(pts[i][0] + off * u, pts[i][1] + off * u); g.stroke(); }
+        }
+      };
+      walk(ex * W, ey * H, dir, 9, 4.2, seed * 100);
+    });
   }
-  // stopped part way: back to where the visitor stood
-  function cancel() {
-    var r = run; if (!r) return; end(r);
-    if (snd && !r.opened) snd.stop();
-    pending = null;
-    if (r.opened) { count = r.n + 1; phase = 'out'; held = []; vol.jump(0); }
-    else if (r.kind === 'cast') { held = r.held; vol.jump(r.at); }
-    sync(); stand();
+
+  /* ---------------------------------------------------------------- one shot */
+  function doorsAt(lt) {
+    doors.forEach((d, i) => { const k = still.matches ? 1 : ease((lt - .9 - i * .19) / .7); d.leaf.style.transform = lt === null ? '' : 'perspective(600px) rotateY(' + 62 * k + 'deg)'; d.a.style.setProperty('--open', k); });
   }
-  // the page let go of altogether
-  function leave() { cancel(); clearTimeout(bookWait); phase = 'out'; held = []; vol.jump(0); sync(); stand(); }
-  function esc(ev) { if (ev.key === 'Escape' && run) { ev.preventDefault(); ev.stopPropagation(); cancel(); } }
-  function open() {   // the same road as any link on the page, so going back leads home again
-    var r = run; if (!r || r.opened) return;
-    if (!root.isConnected || !root.offsetWidth) { cancel(); return; }
-    r.opened = true; sheet.querySelector('.vm-next a').click(); r.timers.push(setTimeout(cancel, 600));
+  function header(line) {
+    if (line.n === lastLine) return; lastLine = line.n;
+    box.dataset.who = line.who; box.style.backgroundImage = 'url("' + url('plate_' + line.who) + '")';
+    nameEl.textContent = NAMES[line.who]; sr.textContent = NAMES[line.who] + ': ' + line.words;
   }
-  function play(r, frame, last, done) {
-    var t0 = performance.now() - 30;
-    frame(.03);
-    (function tick() {
-      if (run !== r) return;
-      if (!root.isConnected) { cancel(); return; }
-      var x = (performance.now() - t0) / 1000; frame(Math.min(x, last));
-      if (x < last) r.raf = requestAnimationFrame(tick);
-    })();
-    r.timers.push(setTimeout(function () { if (run === r) { frame(last); done(); } }, (r.kind === 'cast' ? r.T.go : last) * 1000));
+  function type(line, lt, all) {
+    let n = 0; while (n < line.type.length && line.type[n] <= lt) n++;
+    if (all) n = line.words.length;
+    if (shown.textContent !== line.words.slice(0, n) || rest.textContent !== line.words.slice(n)) { shown.textContent = line.words.slice(0, n); rest.textContent = line.words.slice(n); }
+    return n >= line.words.length;
   }
-  function arrive() {
-    var r = run; if (!r) return; end(r); phase = 'in'; stand();
-    var i = pending; pending = null; if (i !== null) set(i, true);
+  function draw(line, shot, lt, dur, tt) {
+    if (shot.type === 'cuts') { let i = 0; while (i + 1 < shot.list.length && shot.list[i + 1][0] <= lt) i++; const from = shot.list[i][0], to = i + 1 < shot.list.length ? shot.list[i + 1][0] : dur; return draw(line, shot.list[i][1], lt - from, to - from, tt); }
+    const k = ease(lt / dur), calm = still.matches, shout = shot.type === 'shout';
+    stage.dataset.mode = mode; stage.dataset.doors = shot.doors ? '1' : '';
+    box.dataset.shot = shot.type; link.style.display = 'none';
+    for (const key in imgs) imgs[key].style.display = 'none';
+    room.style.display = shot.type === 'room' ? '' : 'none';
+    wall.style.display = light.style.display = shot.type === 'close' ? '' : 'none';
+    rays.style.display = word.style.display = shout ? '' : 'none';
+    box.style.display = shout ? 'none' : '';
+    desk.style.display = shot.desk ? '' : 'none';
+    doorBox.style.display = shot.doors ? '' : 'none';
+    rise.style.display = shot.rise ? '' : 'none';
+    g.setTransform(K, 0, 0, K, 0, 0); g.clearRect(0, 0, W, H);
+    room.style.webkitMaskImage = room.style.maskImage = shot.from && shot.from.free ? 'linear-gradient(#000 88%, transparent)' : '';
+
+    let push = 1, ox = .5, oy = .55;
+    if (shot.type === 'room') {
+      const a = shot.from, b = shot.to, m = shot.arrive ? ease(clamp(lt / shot.arrive, 0, 1)) : k;
+      plate({ x: lerp(a.x, b.x, m), y: lerp(a.y, b.y, m), w: lerp(a.w, b.w, m), h: lerp(a.h, b.h, m), free: a.free }, lt / dur);
+    } else if (shot.type === 'close') {
+      const art = ART[shot.wall];
+      if (shot.hall) {       /* the square film's traced hall of doors (film/hall.py): one picture for each thirtieth of a second */
+        const src = 'hall/' + String(Math.round(clamp(lt * 30, 0, shot.hall - 1))).padStart(3, '0') + '.jpg';
+        if (wall.dataset.k !== src) { wall.dataset.k = src; wall.src = src; }
+        cover(wall, 1080, 1080);
+      } else {
+        if (wall.dataset.k !== shot.wall) { wall.dataset.k = shot.wall; wall.src = url(shot.wall); }
+        cover(wall, art.w, art.h, 1.04);
+      }
+      wall.style.filter = shot.dim ? 'brightness(' + shot.dim + ')' : '';
+      castBox.style.filter = shot.dim && !shot.desk ? 'brightness(' + (shot.dim + .35) + ')' : '';
+      if (shot.push) push = lerp(shot.push[0], shot.push[1], k);
+      if (shot.origin) { ox = tall ? .5 : shot.origin[0]; oy = shot.origin[1]; }
+      shot.cast.forEach((c, i) => figure(c, lt, dur, line, i));
+      if (shot.desk) {
+        const kind = shot.desk.kind, y = shot.desk.y * H;
+        if (desk.dataset.k !== kind) { desk.dataset.k = kind; desk.style.backgroundImage = 'url("' + url(kind === 'top' ? 'desktop' : kind === 'rail' ? 'rail' : 'desk') + '")'; }
+        const dh = kind === 'top' ? H - y + H * .08 : kind === 'rail' ? Math.min(H * .3, W * .2) : H * .55;
+        desk.style.zIndex = shot.desk.under ? '0' : '1';
+        castBox.style.zIndex = shot.desk.under ? '1' : '0';
+        desk.style.filter = kind === 'rail' ? 'brightness(.72)' : '';
+        place(desk, -W * .06, y, W * 1.12, dh);
+        /* the people stand behind the rail; what they set down lies on it */
+        if (kind === 'rail') { castBox.style.zIndex = 'auto'; shot.cast.forEach(c => { imgs[c.id || c.img].style.zIndex = c.img === 'pen' ? 2 : 0; }); }
+      } else castBox.style.zIndex = '0';
+      if (shot.rise) rise.style.opacity = lerp(shot.rise[0], shot.rise[1], ease(lt / dur));
+    } else {
+      const art = ART[shot.img], e = cast(shot.img, shot.img); e.style.display = ''; e.classList.remove('far'); castBox.style.filter = ''; castBox.style.zIndex = '0';
+      let cut = shot.cuts[0]; shot.cuts.forEach(c => { if (lt >= c[0]) cut = c; });
+      const z = cut[1] + (calm ? 0 : .03 * (lt - cut[0]));
+      /* a point between her face and her hand stays put while each cut comes closer */
+      const narrow = tall || !!film;        /* one column: the face above, the word under it */
+      const ax = W * (narrow ? .5 : .34), ay = H * (narrow ? .34 : .47);
+      const s = narrow ? Math.min(W * 1.12 / ((art.box[2] - art.box[0]) * art.w), H * .84 / art.h) : H * 1.08 / ((art.box[3] - art.box[1]) * art.h);
+      const iw = art.w * s * z, ih = art.h * s * z;
+      e.style.width = iw + 'px'; e.style.height = ih + 'px'; e.style.transformOrigin = '0 0';
+      e.style.transform = 'translate3d(' + (ax - (narrow ? .47 : .40) * iw) + 'px,' + (ay - .37 * ih) + 'px,0)';
+      const rs = Math.max(W / 1500, H / 850) * z;
+      place(rays, ax - 1200 * rs, ay - 650 * rs, 2400 * rs, 1300 * rs);
+      const slam = out3((lt - .05) / .1), ww = (narrow ? .97 : .56) * W;
+      const wh = ww * (word.naturalHeight || 520) / (word.naturalWidth || 1600);
+      word.style.width = ww + 'px'; word.style.opacity = lt > .05 ? 1 : 0;
+      word.style.transform = 'translate3d(' + (narrow ? (W - ww) / 2 : W * .985 - ww) + 'px,' + (narrow ? H * (film ? .76 : .68) - wh / 2 : H * (mode === 'play' ? .76 : .93) - wh) + 'px,0) scale(' + (calm ? 1 : 1 + .55 * (1 - slam)) + ')';
+    }
+
+    if (shot.doors) doorsAt(lt);
+
+    /* the world: push in, and shake that dies away */
+    let dx = 0, dy = 0, amp = 0, blur = 0;
+    if (!calm && shot.shake) shot.shake.forEach(([at, a]) => { const q = lt - at; if (q >= 0 && q < .6) { const d = a * Math.exp(-q * 9) * H / 900; dx += d * Math.sin(q * 71); dy += d * Math.cos(q * 93); amp = Math.max(amp, d); } });
+    if (!calm && shot.whip && lt < .18) { const q = 1 - out3(lt / .18); dx += W * .34 * q; blur = 14 * q; }
+    const z = (calm ? 1 : push) * (1 + amp * 2 / H);
+    world.style.transformOrigin = (ox * 100) + '% ' + (oy * 100) + '%';
+    world.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + z + ')';
+    world.style.filter = blur > .5 ? 'blur(' + blur + 'px)' : '';
+    word.style.marginLeft = shout ? -dx * .6 + 'px' : '0';
+
+    if (!calm) {
+      if (!shout) motes(tt);
+      if (shot.dust) settling(lt);
+      if (shot.ink !== undefined) ink(lt - shot.ink);
+      if (shot.chips) burst(lt - shot.chips[0], shot.chips[1] * W, shot.chips[2] * H, 60, 900, '#8a5a32', 700);
+      if (shout) {
+        crack(lt);
+        burst(lt, W * (tall || film ? .25 : .27), H * (tall || film ? .42 : .6), 150, 1900, '#e9dcc2', 100);
+        burst(lt - .34, W * (tall ? .6 : .4), H * .3, 60, 1200, '#cdbb9a', 300);
+      }
+    } else if (shot.ink !== undefined) ink(9);
+    if (shot.flood !== undefined) flood(calm ? (lt > shot.flood ? 9 : -1) : lt - shot.flood);
   }
-  function enter(p0) {
-    if (calm) { phase = 'in'; stand(); var i = pending; pending = null; if (i !== null) set(i, true); return; }
-    var r = begin('enter', p0);
-    if (snd) { snd.stop(); enterSounds(); }
-    play(r, entering, ENTER.end, arrive);
+
+  function render(tt) {
+    const line = lineAt(tt), lt = tt - line.at;
+    stage.dataset.line = line.n; header(line);
+    extraEl.style.display = 'none'; objBtn.style.display = mode === 'play' ? '' : 'none';
+    draw(line, line.shot, lt, line.dur, tt);
+    tag.classList.remove('on');
+    for (const key in exEls) drawExhibit(exEls[key], tt);
+    if (box.style.display !== 'none') type(line, lt);
+    if (card) {                                             /* the last card, over the room as it was left */
+      const k = tt >= END ? ease((tt - END) / .45) : 0;
+      card.style.display = k ? '' : 'none'; card.style.opacity = k;
+      stage.style.setProperty('--dim', 1 - .66 * k); if (k) box.style.display = 'none';
+    }
   }
-  function cast(p0) {
-    if (!held.length) { caught(p0); return; }
-    if (calm) { print(held.slice().sort(function (a, b) { return a - b; })); sheet.querySelector('.vm-next a').click(); return; }
-    var r = begin('cast', p0);
-    if (snd) { snd.stop(); castSounds(r.T); }
-    play(r, casting, r.T.out, open);
+  function drawObjection(q) {
+    noExhibits(); stage.dataset.line = obj.line.n; objBtn.style.display = '';
+    if (q < HIT) { extraEl.style.display = 'none'; draw(obj.line, window.COURT_HIT, q, HIT, q); return; }
+    header(obj.line); draw(obj.line, window.COURT_THROW, q - HIT, THROWN, q); drawExtra(q - HIT); type(obj.line, q - HIT);
   }
-  // nothing marked: the handle comes up against its catch, and the question lights
-  var catching = 0;
-  function caught(p0) {
-    var from = p0 === undefined ? 1 : p0;
-    if (snd) { snd.stop(); clack(.16, 1.1); hit(.17, { type: 'triangle', f: 420, to: 390, gain: .12, decay: .22 }); hit(.17, { f: 90, to: 60, gain: .25, decay: .12 }); clack(.42, .5); }
-    if (!calm && handle.animate) [handle, shade].forEach(function (el) { el.animate([{ transform: 'rotate(' + swing * (1 - 2 * from) + 'deg)', easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'rotate(' + swing * -.42 + 'deg)', offset: .35 }, { transform: 'rotate(' + swing * -.62 + 'deg)', offset: .55 }, { transform: 'rotate(' + swing * -.44 + 'deg)', offset: .68 }, { transform: 'rotate(' + -swing + 'deg)' }], { duration: 560 }); });
-    hand(1);
-    question.classList.add('vm-ask'); clearTimeout(catching); if (!still) catching = setTimeout(function () { question.classList.remove('vm-ask'); }, 2400);
+  function blank() {
+    for (const key in imgs) imgs[key].style.display = 'none';
+    wall.style.display = light.style.display = rays.style.display = word.style.display = box.style.display = desk.style.display = rise.style.display = 'none';
+    extraEl.style.display = 'none'; noExhibits(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, fx.width, fx.height);
+    world.style.transform = world.style.filter = ''; objBtn.style.display = 'none'; room.style.display = ''; room.style.filter = '';
   }
-  function throwIt(p0) {
-    if (run) { if (run.kind === 'cast') open(); return; }   // a second throw opens at once
-    if (phase === 'out') enter(p0); else cast(p0);
+  function renderRest() {
+    stage.dataset.mode = 'rest'; stage.dataset.doors = ''; blank(); doorBox.style.display = 'none';
+    plate({ x: 0, y: 0, w: 2600, h: 1100 }, .5);
   }
-  // one instant of either throw, for pictures
-  root.vmAt = function (kind, x, marks) {
-    still = true; root.classList.add('vm-still'); leave();
-    if (kind !== 'enter') { phase = 'in'; held = (marks || []).slice(); sync(); stand(); if (held.length) vol.jump(held[held.length - 1] + 1); }
-    if (kind === 'rest') return;
-    begin(kind, kind === 'enter' ? 0 : 1, 'auto'); (kind === 'enter' ? entering : casting)(x);
+  /* after the verdict: the room stays, lit; the doors are the way on; the cast can be pressed */
+  function renderEnd() {
+    stage.dataset.mode = 'done'; stage.dataset.doors = '1'; blank();
+    plate({ x: 0, y: 0, w: 2600, h: 1100 }, .5); doorBox.style.display = ''; doorsAt(9);
+    if (talking) speak();
+  }
+  function speak() {
+    const c = talking.c, line = talking.line, lt = performance.now() / 1000 - talking.t0;
+    box.style.display = ''; box.dataset.shot = 'after'; lastLine = null; header(line);
+    link.textContent = c.page; pageLink(link, c.page);
+    const done = type(line, lt, still.matches); link.style.display = done ? 'block' : 'none';
+    if (!done && mode === 'done') requestAnimationFrame(() => { if (talking && mode === 'done') speak(); });
+  }
+  function talk(c) {
+    if (mode !== 'done') return;
+    const line = { n: 'after-' + c.who, who: c.who, words: c.words, at: 0 }; line.type = timing(line);
+    talking = { c, line, t0: performance.now() / 1000 };
+    audioOn(); hush(); if (ctx) voice(c.who, line, ctx.currentTime + .03, 0, c.who.length);
+    people.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.who === c.who));
+    speak();
+  }
+
+  /* ---------------------------------------------------------------- the reader's hand */
+  gavel.addEventListener('click', begin);
+  start.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || still.matches) return;
+    const r = start.getBoundingClientRect(); lean.style.translate = ((e.clientX - r.left) / r.width - .5) * 26 + 'px ' + ((e.clientY - r.top) / r.height - .5) * 16 + 'px';
+  });
+  mute.addEventListener('click', () => {
+    muted = !muted; if (master) master.gain.value = muted ? 0 : .9;
+    mute.textContent = muted ? 'Sound off' : 'Sound on'; mute.setAttribute('aria-pressed', String(muted));
+  });
+
+  let drag = null;
+  const local = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const canTake = x => mode === 'play' && !obj && x.where === 'away' && t >= lineNo(x.def.offer).at && t < exStart(x);
+  function throwSheet(x, fromX, fromY, rot) {
+    const to = lineNo(x.def.line);
+    Object.assign(x, { where: 'thrown', fromX, fromY, rot, when: performance.now(), early: true });
+    const skip = (l, name) => (l.n === x.def.line && name === x.def.fx) || skipDown(l, name);
+    jump(Math.max(t, to.at), { skip });
+    if (useAudio) play('fx:' + x.def.fx, ctx.currentTime + .28, .75);
+    setTimeout(() => { if (x.where === 'thrown') { x.where = 'down'; redraw(); } }, 360);
+  }
+  Object.values(exEls).forEach(x => {
+    x.el.addEventListener('pointerdown', e => {
+      if (!canTake(x)) return;
+      e.preventDefault(); x.el.setPointerCapture(e.pointerId);
+      const p = local(e), Q = exWait(x, t);
+      drag = { x, id: e.pointerId, gx: p.x - Q.x, gy: p.y - Q.y, trail: [[p.x, p.y, performance.now()]], moved: 0, sx: p.x, sy: p.y };
+      Object.assign(x, { where: 'held', x: Q.x, y: Q.y, swing: Q.r });
+    });
+    x.el.addEventListener('pointermove', e => {
+      if (!drag || drag.x !== x || e.pointerId !== drag.id) return;
+      const p = local(e), prev = drag.trail[drag.trail.length - 1];
+      drag.trail.push([p.x, p.y, performance.now()]); if (drag.trail.length > 6) drag.trail.shift();
+      drag.moved = Math.max(drag.moved, Math.hypot(p.x - drag.sx, p.y - drag.sy));
+      x.x = p.x - drag.gx; x.y = p.y - drag.gy;
+      x.swing = clamp(x.swing * .7 + (p.x - prev[0]) * .5, -18, 18);
+      if (paused) redraw();
+    });
+    const release = e => {
+      if (!drag || drag.x !== x || e.pointerId !== drag.id) return;
+      const a = drag.trail[0], b = drag.trail[drag.trail.length - 1], dt = Math.max(.016, (b[2] - a[2]) / 1000);
+      const vx = (b[0] - a[0]) / dt, moved = drag.moved; drag = null;
+      if (x.where !== 'held') return;
+      const onDesk = x.x > W * .1 && x.x < W * (tall ? .72 : .84) && x.y > H * .2;
+      const flick = vx < -W * .6;
+      if (mode === 'play' && !obj && e.type !== 'pointercancel' && (onDesk || flick || moved < 6)) throwSheet(x, x.x, x.y, x.swing);
+      else x.where = 'away';
+    };
+    x.el.addEventListener('pointerup', release); x.el.addEventListener('pointercancel', release);
+    x.el.addEventListener('click', e => {
+      if (e.detail === 0 && canTake(x)) { const Q = exWait(x, t); throwSheet(x, Q.x, Q.y, Q.r); return; }   /* keyboard */
+      if (x.where === 'down' && mode === 'play' && t > lineNo(x.def.line).at + x.def.land + .25) openPage(x.def.page);
+    });
+  });
+
+  /* ---------------------------------------------------------------- waking, sleeping, failing */
+  function fail() {
+    if (root.classList.contains('court-failed')) return;
+    root.classList.add('court-failed'); frame.textContent = '';
+    const s = img('court-still', frame, 'still', 'Justice points: OBJECTION!');
+    const list = el('div', 'court-plain', frame);
+    LINES.forEach(l => { const p = el('p', '', list); el('b', '', p).textContent = NAMES[l.who] + '. '; p.appendChild(document.createTextNode(l.words)); });
+    const names = new Set([...Object.values(EXH).map(x => x.page), ...EXTRAS.map(x => x.page), ...CAST.map(x => x.page), ...DOORS]);
+    names.forEach(n => { const a = el('a', 'internal-link', el('p', '', list)); a.textContent = n; pageLink(a, n); a.addEventListener('click', e => openPage(n, e)); });
+  }
+  room.onerror = fail; room.src = url('room');
+  const ro = new ResizeObserver(() => size()); ro.observe(root);
+  const onWin = () => size(); addEventListener('resize', onWin);
+  const io = new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; if (!visible) pause(); else resume(); }, { threshold: .15 }); io.observe(root);
+  const onVis = () => { if (document.hidden) pause(); else resume(); }; document.addEventListener('visibilitychange', onVis);
+
+  if (!ART.room || !ART.justice_shout) fail();
+  const pictures = [...root.querySelectorAll('img'), ...inkArt].filter(i => i.src).map(i => i.decode ? i.decode().catch(() => {}) : null);
+  const ready = Promise.all([decode(), ...pictures]).then(() => { gavel.disabled = false; root.classList.add('court-ready'); size(); });
+  size();
+
+  /* ---------------------------------------------------------------- stopping the clock to look */
+  function hold(at) {
+    hush(); cancelAnimationFrame(raf); clearInterval(poll); mode = 'play'; paused = held = true; t = at; obj = talking = null; lastLine = null;
+    stage.classList.remove('after'); start.hidden = true; start.classList.remove('again', 'struck'); landed.clear(); tray.textContent = '';
+    for (const k in exEls) exEls[k].where = 'away';
+    size();
+  }
+  return {
+    ready, start: begin, object, cues: () => cues(0),
+    skip(at) { if (mode === 'play') { obj = null; lastLine = null; jump(at); } },                 /* for the checks: go on from another second */
+    seek(at) { hold(at); render(at); },
+    /* the n-th objection, q seconds in, breaking the line at second `at` */
+    seekObjection(at, n, q) {
+      hold(at); const ex = EXTRAS[n % EXTRAS.length], line = { n: 'x' + n, at: 0, dur: THROWN, who: 'justice', words: ex.words }; line.type = timing(line);
+      obj = { broken: lineAt(at), n, ex, line, t0: clock() - q }; drawObjection(q);
+    },
+    end() { start.hidden = true; held = false; cancelAnimationFrame(raf); hush(); finish(); },
+    state: () => ({ mode, t: mode === 'play' && !paused ? clock() - t0 : t, line: stage.dataset.line, paused, obj: obj ? { n: obj.n, q: clock() - obj.t0, broke: obj.broken.n } : null,
+      audio: useAudio, ctx: ctx && ctx.state, buffers: Object.keys(buffers).length, soundFailed, kept: [...landed], W, H }),
+    destroy() { hush(); cancelAnimationFrame(raf); clearInterval(poll); clearTimeout(watch); ro.disconnect(); io.disconnect(); removeEventListener('resize', onWin); document.removeEventListener('visibilitychange', onVis); if (ctx) ctx.close(); root.textContent = ''; }
   };
-
-  // ---- hands ----
-  var pressed = 0, drag = null, grab = null;
-  function let_go(ev) {
-    if (!grab) return; var g = grab; grab = null;
-    pressed = Date.now();
-    var up = ev.type === 'pointerup';
-    if (up && !g.moved) { throwIt(phase === 'out' ? .07 : .93); return; }
-    if (up && phase === 'out' && g.p > .5) { enter(g.p); return; }
-    if (up && phase === 'in' && g.p < .5) { cast(g.p); return; }
-    if (up && phase === 'in' && !held.length && g.p < .8) { caught(g.p); return; }
-    handle.classList.add('vm-back'); shade.classList.add('vm-back'); hand(phase === 'in' ? 1 : 0); if (snd) clack(.18, .9);
-    setTimeout(function () { handle.classList.remove('vm-back'); shade.classList.remove('vm-back'); }, 300);
-  }
-  handle.addEventListener('pointermove', function (ev) {
-    if (!grab) return;
-    if (!grab.moved && Math.hypot(ev.clientX - grab.x, ev.clientY - grab.y) < 7) return;
-    grab.moved = true;
-    var B = master.getBoundingClientRect(), a = Math.atan2(B.left + B.width / 2 - ev.clientX, Math.max(8, ev.clientY - B.top - 36)) * 57.3;
-    var p = Math.max(phase === 'in' && !held.length ? .72 : 0, Math.min(1, (1 - a / swing) / 2));
-    if (Math.abs(p - grab.tick) > .1) { grab.tick = p; if (snd) { hit(0, { noise: 1, f: 1700, q: 4, gain: .11, decay: .02 }); } }
-    grab.p = p; hand(p);
-  });
-  handle.addEventListener('pointerup', let_go); handle.addEventListener('pointercancel', let_go); handle.addEventListener('lostpointercapture', let_go);
-  root.addEventListener('pointerdown', function (ev) {
-    if (ev.button) return;
-    var h = ev.target.closest('.vm-handle'), l = ev.target.closest('.vm-lever');
-    if (h) {
-      if (run) { pressed = Date.now(); throwIt(); return; }
-      ev.preventDefault(); grab = { x: ev.clientX, y: ev.clientY, p: phase === 'in' ? 1 : 0, tick: phase === 'in' ? 1 : 0, moved: false };
-      try { handle.setPointerCapture(ev.pointerId); } catch (x) {}
-      hand(phase === 'in' ? .93 : .07); if (snd) { snd.stop(); clack(0, .6); }   // it gives under the hand at once
-      return;
-    }
-    if (l) {
-      var i = +l.parentNode.dataset.i;
-      if (ev.pointerType === 'mouse') { pressed = Date.now(); press(i); }
-      else drag = { i: i, y: ev.clientY };
-    }
-  });
-  root.addEventListener('pointerup', function (ev) {   // a finger may also drag the pointer down or up
-    if (!drag) return; var dy = ev.clientY - drag.y; if (Math.abs(dy) > 14) { press(drag.i, dy > 0); pressed = Date.now(); } drag = null;
-  });
-  root.addEventListener('pointercancel', function () { drag = null; });
-  root.addEventListener('click', function (ev) {
-    var a = ev.target.closest('a.internal-link');
-    if (a && window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute('data-href'), '', ev.ctrlKey || ev.metaKey); return; }
-    if (a) return;
-    var again = ev.detail && Date.now() - pressed < 700;   // the press has already done it
-    if (ev.target.closest('.vm-handle')) { if (!again) throwIt(); return; }
-    var l = ev.target.closest('.vm-lever');
-    if (run && run.kind === 'cast' && !again) { open(); return; }
-    if (l && !again) press(+l.parentNode.dataset.i);
-  });
-  root.addEventListener('keydown', function (ev) {
-    var l = ev.target.closest('.vm-lever'); if (!l) return;
-    var i = +l.parentNode.dataset.i, k = ev.key;
-    if (k === 'ArrowDown' || k === 'ArrowUp') { ev.preventDefault(); press(i, k === 'ArrowDown'); }
-    else if (k === 'ArrowRight' || k === 'ArrowLeft') { ev.preventDefault(); cells[(i + (k === 'ArrowRight' ? 1 : N - 1)) % N].querySelector('.vm-lever').focus(); }
-  });
-  if (snd && snd.toggle) snd.toggle($('base'));
-  window.addEventListener('pagehide', leave); window.addEventListener('pageshow', leave);
-  var due = 0, seen = '';
-  if (window.ResizeObserver) new ResizeObserver(function () {
-    var key = machine.offsetWidth + 'x' + machine.offsetHeight; if (key === seen || due) return;
-    due = requestAnimationFrame(function () { due = 0; seen = machine.offsetWidth + 'x' + machine.offsetHeight; if (!run) layout(); });
-  }).observe(machine);
-  if (window.IntersectionObserver) new IntersectionObserver(function (en) { if (!en[0].isIntersecting && !root.offsetWidth && run && !run.opened) cancel(); }).observe(root);
-  function widen() {
-    var view = root.closest(".markdown-preview-view"), col = root.parentElement;
-    if (!view || !col || !col.clientWidth) return;
-    var w = Math.floor(Math.max(col.clientWidth, Math.min(1140, view.clientWidth - 24)));
-    root.style.width = w + "px"; root.style.maxWidth = "none"; root.style.marginLeft = Math.round(view.getBoundingClientRect().left + (view.clientWidth - w) / 2 - col.getBoundingClientRect().left) + "px";
-  }
-  if (window.ResizeObserver) { var watched = false, fit = function () { widen(); var v = root.closest(".markdown-preview-view"); if (v && !watched) { watched = true; new ResizeObserver(fit).observe(v); } }; new ResizeObserver(fit).observe(root); fit(); }
-  layout();
-};
+}
+window.CourtRoom = { mount };
+})();
 
 /* field-mind: the head, its ten subjects and the show behind the ring. Built from plan/work/fields/mind-one by build.py. */
 KPiece.kinds["field-mind"] = function (root, d, t) {
