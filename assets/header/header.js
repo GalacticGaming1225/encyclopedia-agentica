@@ -13831,7 +13831,7 @@ KPiece.kinds.empirehall = function (root, d) {
   hang();
   if (window.__ehHang) window.__ehHang.disconnect();
   var waiting = 0;
-  window.__ehHang = new MutationObserver(function () { if (!waiting) waiting = requestAnimationFrame(function () { waiting = 0; hang(); }); });
+  window.__ehHang = new MutationObserver(function () { if (!waiting) waiting = setTimeout(function () { waiting = 0; hang(); }, 16); });
   window.__ehHang.observe(document.body, { childList: true, subtree: true });
 };
 /*!design end*/
