@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("ub",{"ubi":[146],"ubt":[1169,6055,321],"uberseemuseum":[1805],"ubiquitous":[2387,70,1707,568,2253,61,503],"uber":[2387],"ubahnverleih":[7615]});
+window.SEARCH_SHARD("ub",{"ubahnverleih":[7616],"uber":[2387],"uberseemuseum":[1805],"ubi":[146],"ubiquitous":[2387,70,1708,568,2253,61,503],"ubt":[1169,6056,321]});

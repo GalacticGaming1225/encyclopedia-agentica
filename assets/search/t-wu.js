@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("wu",{"wusten":[470,5245],"wunc":[848,322,43,3532],"wub":[1308,2787,617,216,3680],"wunderlich":[7343],"wuppertaler":[8796]});
+window.SEARCH_SHARD("wu",{"wub":[1308,2788,617,216,3680],"wunc":[848,322,43,3533],"wunderlich":[7344],"wuppertaler":[8797],"wusten":[470,5246]});

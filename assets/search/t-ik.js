@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("ik",{"ikpu":[6678]});
+window.SEARCH_SHARD("ik",{"ikpu":[6679]});
