@@ -294,6 +294,65 @@ KPiece.sound = (function () {
   return S;
 })();
 
+/* The music: four albums in leather, one brass player. d.albums:[{key,name,idea,length,tracks:[{n,title,say,page,length}]}]. Sound in media/albums/<key>/NN.m4a. */
+KPiece.kinds["albums"] = function (root, d, t) {
+  var P = "kpc-albums", e = t.esc, A = d.albums, list = [], obs = window.app && window.app.vault ? window.app : null;
+  function src(f) {
+    if (d.base) return d.base + f;
+    if (obs) return obs.vault.adapter.getResourcePath(obs.vault.configDir + "/plugins/encyclopedia-rooms/media/albums/" + f);
+    return (document.body.dataset.root || "") + "assets/header/media/albums/" + f + (d.v ? "?v=" + d.v : "");
+  }
+  function clock(s) { return isFinite(s) ? Math.floor(s / 60) + ":" + ("0" + Math.floor(s % 60)).slice(-2) : "0:00"; }
+  function svg(c, p) { return '<svg class="' + c + '" viewBox="0 0 16 16" aria-hidden="true"><path d="' + p + '"/></svg>'; }
+  var PLAY = svg("i-play", "M4.2 2.4 13.4 8l-9.2 5.6z"), PAUSE = svg("i-pause", "M3.6 2.6h3v10.8h-3zM9.4 2.6h3v10.8h-3z");
+  function href(p) { return obs ? p : (d.ways && d.ways[p]) || "#"; }
+  root.innerHTML = '<div class="' + P + '-in"><div class="' + P + '-shelf">' + A.map(function (a, k) {
+    return '<section class="' + P + '-album a-' + a.key + '" aria-label="' + e(a.name) + '"><div role="heading" aria-level="2" class="' + P + '-plate">' + e(a.name) + '</div><p class="' + P + '-idea">' + e(a.idea) + '</p>' +
+      '<div class="' + P + '-act"><button type="button" class="' + P + '-all" data-a="' + k + '">' + PLAY + "<span>Play album</span></button><span>" + a.tracks.length + " tracks, " + clock(a.length) + "</span></div><ol>" +
+      a.tracks.map(function (x) {
+        var i = list.push({ a: k, x: x, f: a.key + "/" + ("0" + x.n).slice(-2) + ".m4a" }) - 1;
+        return '<li' + (x.apart ? ' class="apart"' : "") + ' data-i="' + i + '"><button type="button" class="' + P + '-row"><span class="stud"><b>' + x.n + "</b>" + PLAY + PAUSE + '</span><span class="words"><span class="title">' + e(x.title) + '</span><span class="say">' + e(x.say) + '</span></span><span class="len">' + clock(x.length) + "</span></button>" +
+          (x.page ? '<a class="' + P + '-page" data-page="' + e(x.page) + '" data-href="' + e(x.page) + '" href="' + e(href(x.page)) + '">' + e(x.page) + "</a>" : "") + "</li>";
+      }).join("") + "</ol></section>";
+  }).join("") + '</div><div class="' + P + '-player" role="group" aria-label="Player"><div class="keys"><button type="button" class="key prev" aria-label="Previous track">' + svg("", "M3 3h2v10H3zM14 3v10L6 8z") + '</button><button type="button" class="key main" aria-label="Play or pause">' + PLAY + PAUSE + '</button><button type="button" class="key next" aria-label="Next track">' + svg("", "M11 3h2v10h-2zM2 3l8 5-8 5z") + '</button></div><div class="now" aria-live="polite"><span class="title">Choose a track</span><span class="from"></span></div><div class="line"><span class="at">0:00</span><input type="range" min="0" max="1000" value="0" aria-label="Position in the track" disabled><span class="of">0:00</span></div></div></div>';
+  root.setAttribute("aria-label", d.title);
+  ["wood", "brass", "black"].concat(A.map(function (a) { return a.key; })).forEach(function (n) { root.style.setProperty("--" + n, 'url("' + new URL(src("look/" + n + ".jpg"), document.baseURI).href + '")'); });
+  var $ = function (s) { return root.querySelector(s); }, player = $("." + P + "-player"), seek = $("input"), rows = [].slice.call(root.querySelectorAll("li[data-i]")), cur = -1, drag = false, audio = new Audio();
+  audio.preload = "none";
+  function paint() {
+    var on = cur >= 0 && !audio.paused; player.classList.toggle("on", on);
+    rows.forEach(function (r, i) { r.classList.toggle("cur", i === cur); r.classList.toggle("on", i === cur && on); });
+    $(".prev").disabled = cur <= 0; $(".next").disabled = cur >= list.length - 1;
+  }
+  function long() { return isFinite(audio.duration) && audio.duration ? audio.duration : cur >= 0 ? list[cur].x.length : 0; }
+  function tick() {
+    var D = long(); if (!drag) seek.value = D ? Math.round(audio.currentTime / D * 1000) : 0;
+    seek.style.setProperty("--at", seek.value / 10 + "%"); $(".at").textContent = clock(drag ? seek.value / 1000 * D : audio.currentTime); $(".of").textContent = clock(D);
+  }
+  function start() { var p = audio.play(); if (p) p.then(paint, paint); }
+  function play(i) {
+    if (i < 0 || i >= list.length) return; cur = i; var o = list[i];
+    player.querySelector(".title").textContent = o.x.title; $(".from").textContent = A[o.a].name;
+    audio.src = src(o.f); seek.disabled = false;
+    if (navigator.mediaSession && window.MediaMetadata) { navigator.mediaSession.metadata = new MediaMetadata({ title: o.x.title, album: A[o.a].name }); try { navigator.mediaSession.setActionHandler("nexttrack", function () { play(cur + 1); }); navigator.mediaSession.setActionHandler("previoustrack", function () { play(cur - 1); }); } catch (x) {} }
+    start(); tick(); paint();
+  }
+  function toggle() { if (cur < 0) play(0); else if (audio.paused) start(); else audio.pause(); }
+  rows.forEach(function (r, i) { r.querySelector("button").addEventListener("click", function () { i === cur ? toggle() : play(i); }); });
+  root.querySelectorAll("." + P + "-all").forEach(function (b) { b.addEventListener("click", function () { play(list.findIndex(function (o) { return o.a === +b.dataset.a; })); }); });
+  if (obs) root.querySelectorAll("a[data-page]").forEach(function (a) { a.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); obs.workspace.openLinkText(a.dataset.page, "", ev.ctrlKey || ev.metaKey); }); });
+  $(".main").addEventListener("click", toggle); $(".prev").addEventListener("click", function () { play(cur - 1); }); $(".next").addEventListener("click", function () { play(cur + 1); });
+  ["play", "pause"].forEach(function (n) { audio.addEventListener(n, paint); });
+  ["timeupdate", "loadedmetadata", "durationchange"].forEach(function (n) { audio.addEventListener(n, tick); });
+  audio.addEventListener("ended", function () { var n = list[cur + 1]; if (n && n.a === list[cur].a) play(cur + 1); else paint(); });   // an album runs to its end, then rests
+  audio.addEventListener("error", function () { if (cur >= 0) $(".from").textContent = "This track could not be opened"; paint(); });
+  seek.addEventListener("input", function () { drag = true; tick(); });
+  seek.addEventListener("change", function () { audio.currentTime = seek.value / 1000 * long(); drag = false; });
+  // in Obsidian the page can be closed while the music plays: stop when it is gone
+  if (obs) { var seen = false, w = setInterval(function () { if (root.isConnected) seen = true; else if (seen) { audio.pause(); clearInterval(w); } }, 1500); }
+  paint();
+};
+
 /* amended: each amendment in its own words, and beside them what narrowed or got round them. All shown at rest. */
 KPiece.kinds.amended = function (root, d, t) {
   function mark(text, list) { var s = t.esc(text); (list || []).forEach(function (m) { s = s.replace(t.esc(m), function (x) { return "<em>" + x + "</em>"; }); }); return s; }
