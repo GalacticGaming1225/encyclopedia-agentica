@@ -13773,7 +13773,694 @@ KPiece.kinds.kaleidoscope = function (root, d, t) {
   if (snd) snd.toggle(root);
 };
 
+/* projectshall: the hall where thirteen flags part into the answers to four questions, and Project Agentia on its own staff. d: the hall's pictures and each Project's words. */
+KPiece.kinds.projectshall = function (kroot, d) {
+"use strict";
+var A=d;
+kroot.innerHTML='<div class="ph-frame"><div class="ph"><canvas aria-label="A stone hall with the flags of the Projects hung on ropes"></canvas><img class="ph-still" alt="The flags of the Projects hanging in a stone hall" draggable="false"><div class="ph-lay"></div><div class="ph-veil"></div></div></div>';
+var root=kroot.querySelector('.ph'), cv=root.querySelector('canvas'), lay=root.querySelector('.ph-lay'), veil=root.querySelector('.ph-veil'), still=root.querySelector('.ph-still');
+if(A.still)still.src=A.still;veil.style.display='none';
+var gl=null,ready=false,dead=false;
+var U=3200,V=1400,K=106.65;
+function X(x){return 1600+x*K} function Y(y){return 780-(y-4.5)*K}
+/* ---------- words ---------- */
+var P={liberal:'Liberal',minarchist:'Minarchist',kantian:'Kantian',civic:'Civic',libertarian:'Libertarian',ancap:'Ancap',anmark:'AnMark',ancom:'AnCom',distributist:'Distributist',newdeal:'New Deal',paleo:'Paleo',antiproject:'Antiproject',ingsoc:'INGSOC',agentia:'Agentia'};
+var LINK={civic:'ProjectCivic'};
+var Q=[{name:'The state',groups:[
+ ['No state',['libertarian','ancap','anmark','ancom','paleo','antiproject']],['A limited state, equal rights under law',['liberal','minarchist','kantian']],['Limited, and run by its citizens',['civic']],['Kept close to families and towns',['distributist']],['Strong and directing',['newdeal']],['The Party, without limit',['ingsoc']]],
+ ag:'The state is a matter of stage. Rule is needed less as people grow able to govern themselves: able to understand, judge and act, and to refuse without losing a home. A kind ruler is asked that too, and so are employers and owners.',touch:['civic']},
+{name:'Owning',groups:[
+ ['Private title and free exchange',['libertarian','ancap','paleo','minarchist','liberal','civic','kantian','antiproject']],['Those who use and work it',['anmark']],['Many households',['distributist']],['Held in common',['ancom']],['Private, directed by the nation',['newdeal']],['The Party’s',['ingsoc']]],
+ ag:'The world is inherited by all. Productive property belongs with those who can use and direct it, spread widely enough that a person can decline bad terms and still live, with the knowledge and the institutions to run what they hold.',touch:['anmark','distributist']},
+{name:'The nation',groups:[
+ ['Only what a person agrees to',['libertarian','ancap','anmark','antiproject']],['The nation is to be guarded',['minarchist','paleo','newdeal']],['A citizen who takes part',['civic']],['A duty owed to every person',['liberal','kantian']],['Family, parish and town first',['distributist']],['Workers have no country',['ancom']],['Oceania is all',['ingsoc']]],
+ ag:'The whole earth is everyone’s inheritance, so no nation sets the limit of who counts. Particular communities matter because they make people able, and what they hand on is owed to newcomers and strangers as well.',touch:[]},
+{name:'What comes first',groups:[
+ ['Liberty and rights',['libertarian','ancap','anmark','liberal','kantian','antiproject']],['An informed citizen',['civic']],['A living for those who work',['newdeal','distributist','ancom']],['Faith, family, inheritance',['minarchist','paleo']],['The Party',['ingsoc']]],
+ ag:'What comes first is the formation of Agents: people able to become authors of the future they inherit. They join their powers in communities that build knowledge, capital and institutions, and end the order that leaves people unable to refuse.',touch:['civic']}];
+var SAY={ /* each flag's answer to the four questions, from the article */
+libertarian:['Wants none: force may answer an attack and may never begin one, and officials are under the same rule.','Private title and free exchange; a rightful title stands against any majority.','Accepts only the ties a person has agreed to.','Liberty and rights, which no useful result may override.'],
+ancap:['Wants none: competing firms sell protection and courts.','Private title and free exchange, all the way down.','Accepts only the ties a person has agreed to.','Liberty and rights, which no useful result may override.'],
+anmark:['Wants none: what is a crime for a neighbor is a crime for an official.','The means of life go to those who use and work them, trading freely.','Accepts only the ties a person has agreed to.','Liberty and rights, which no useful result may override.'],
+ancom:['Wants none: common life without bosses.','The means of life are held in common.','Workers have no country.','A secure living for those who work.'],
+paleo:['Wants none: rooted communities with private property and guarded doors.','Private title and free exchange; a rightful title stands against any majority.','The nation is to be guarded: its inheritance and border.','Faith, family and what is inherited.'],
+antiproject:['Wants none.','Property is a natural right, and patents violate it.','Accepts only the ties a person has agreed to.','Liberty and rights, which no useful result may override.'],
+liberal:['A limited state: power bound by a constitution, securing equal rights under law.','Private title and free exchange.','The same duty is owed to every person, across borders or not.','Liberty and rights, which no useful result may override.'],
+minarchist:['A limited state that protects persons and property; faith and family form good people.','Private title and free exchange.','The nation is to be guarded: its faith first.','Faith, family and what is inherited.'],
+kantian:['A limited state that secures equal freedom for everyone alike.','Private title and free exchange, with public law securing the title.','The same duty is owed to every person, across borders or not.','Liberty and rights, which no useful result may override.'],
+civic:['A limited state, on the condition that its citizens understand it and run it.','Private title and free exchange; whoever improves a field keeps the gain.','Belongs to it as a citizen who takes part.','An informed citizen, able to understand and take part.'],
+distributist:['Kept close to families and towns, guarding widely spread property.','Productive property in the hands of many households.','Family, parish and town come first.','A secure living for those who work.'],
+newdeal:['Strong and directing: power left unused is picked up by someone else.','Property stays private and the nation directs it.','The nation is to be guarded: its industry.','A secure living for those who work.'],
+ingsoc:['The Party without any limit.','All of it goes to the Party.','Oceania is all.','The Party.'],
+agentia:['A matter of stage: needed less as people become able to govern themselves.','With those who can use and direct it, held widely.','The whole earth is everyone’s inheritance.','The formation of Agents.']};
+var PAIR={'ancom|libertarian':'Both reject the state and disagree completely about property.','minarchist|newdeal':'Both put the nation first and disagree about how much the state should do.','newdeal|paleo':'Both guard the nation and clash on trade: Paleo expects free exchange to enrich both sides, New Deal expects capital to leave for wherever labor is cheapest.'};
+function group(k,q){var g=Q[q].groups;for(var i=0;i<g.length;i++)if(g[i][1].indexOf(k)>=0)return i;return -1}
+function alike(a,b,q){ if(a==='agentia'||b==='agentia'){var o=a==='agentia'?b:a;return q===1&&Q[1].touch.indexOf(o)>=0?'near':(Q[q].touch.indexOf(o)>=0?'near':'')} return group(a,q)===group(b,q)?'same':'' }
+/* ---------- GL ---------- */
+function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o}
+function prog(v,f){var p=gl.createProgram();gl.attachShader(p,sh(35633,v));gl.attachShader(p,sh(35632,'precision mediump float;'+f));gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);var u={},n=gl.getProgramParameter(p,35718);for(var i=0;i<n;i++){var nm=gl.getActiveUniform(p,i).name;u[nm]=gl.getUniformLocation(p,nm)}return{p:p,u:u}}
+var quad,line,cloth,G1,GF,GA,white;
+function initGL(){gl=cv.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:true});if(!gl||gl.isContextLost())throw new Error('no 3D');
+quad=prog('attribute vec2 a;uniform vec4 r,t;uniform vec3 rot;varying vec2 v;void main(){vec2 p=r.xy+a*r.zw;vec2 d=p-rot.xy;float c=cos(rot.z),s=sin(rot.z);p=rot.xy+vec2(c*d.x-s*d.y,s*d.x+c*d.y);v=t.xy+a*t.zw;gl_Position=vec4(p.x/1600.-1.,1.-p.y/700.,0,1);}',
+ 'uniform sampler2D s;uniform vec4 k;varying vec2 v;void main(){vec4 c=texture2D(s,v);gl_FragColor=vec4(c.rgb*k.rgb,c.a*k.a);}');
+line=prog('attribute vec2 a;uniform vec4 e;uniform float w;varying vec2 v;void main(){vec2 d=e.zw-e.xy;float l=length(d);vec2 n=vec2(-d.y,d.x)/max(l,.001);vec2 p=e.xy+d*a.x+n*(a.y-.5)*w;v=vec2(a.x*l,a.y);gl_Position=vec4(p.x/1600.-1.,1.-p.y/700.,0,1);}',
+ 'uniform vec4 k;uniform float glow;varying vec2 v;void main(){float x=v.y*2.-1.;if(glow>.5){float g=exp(-x*x*5.);gl_FragColor=vec4(k.rgb*g*k.a,0.);}else{float tw=.78+.22*step(.5,fract(v.x/9.+v.y*.9));float r=sqrt(max(0.,1.-x*x));gl_FragColor=vec4(k.rgb*tw*(.45+.65*r)*(1.-.25*x),k.a);}}');
+cloth=prog('attribute vec2 a;uniform vec4 r;uniform vec4 m;uniform float ph,time,open;varying vec2 v,sc;varying vec3 n;varying float fz;'+
+ 'float Z(vec2 q){float h=smoothstep(.0,.35,q.y);return h*(.060*sin(q.x*10.5+ph+q.y*2.4)+.027*sin(q.x*23.+ph*2.3-q.y*4.)+.020*q.y*sin(q.x*6.+q.y*9.+ph*1.7))+m.x*q.y*.11*sin(q.x*5.+q.y*7.-time*6.+ph)+m.x*q.y*.05*sin(q.x*11.-time*9.);}'+
+ 'void main(){vec2 q=vec2(a.x,a.y*open);float z=Z(q);float zx=(Z(q+vec2(.01,0))-z)/.01,zy=(Z(q+vec2(0,.01))-z)/.01;n=normalize(vec3(-zx*.9,zy*.45,1.));'+
+ 'vec2 p=vec2(r.x+(q.x-.5)*r.z,r.y+q.y*r.w);p.x+=m.y*q.y*q.y*r.w+sin(q.y*3.+ph)*q.y*r.z*.012*(q.x-.5);p.y+=sin(q.x*3.14159)*r.w*.010*(1.-q.y)-z*r.z*.10*q.y;'+
+ 'float per=1.+z*.22;p=vec2(r.x,r.y+r.w*.5)+(p-vec2(r.x,r.y+r.w*.5))*per;v=q;sc=vec2(p.x/3200.,p.y/1400.);fz=z;gl_Position=vec4(p.x/1600.-1.,1.-p.y/700.,0,1);}',
+ 'uniform sampler2D s,glowT,probe,metal,height;uniform float silk,bright,through;varying vec2 v,sc;varying vec3 n;varying float fz;'+
+ 'void main(){vec3 c=texture2D(s,v).rgb;vec3 al=c*c;vec3 nn=normalize(n);float me=0.;'+
+ 'if(silk>.5){float h0=texture2D(height,v).r;vec2 g=vec2(texture2D(height,v+vec2(.004,0)).r-h0,texture2D(height,v+vec2(0,.002)).r-h0);nn=normalize(nn+vec3(-g.x*2.4,g.y*2.4,0));me=texture2D(metal,v).r;}'+
+ 'vec3 L=normalize(vec3(-.65,.55,.52));float d=max(0.,dot(nn,L));vec3 pr=texture2D(probe,sc).rgb;float pl=dot(pr,vec3(.35,.5,.15));'+
+ 'vec3 lit=al*(vec3(.30,.25,.21)+vec3(1.12,.94,.70)*(d*.85+.12)*(.55+.9*pl))*bright;'+
+ 'float g=texture2D(glowT,sc).r;lit+=al*vec3(1.,.82,.55)*smoothstep(.35,.9,g)*through*(.8+.2*nn.z);'+
+ 'vec3 H=normalize(L+vec3(0,0,1));float sp=pow(max(0.,dot(nn,H)),silk>.5?18.:8.);lit+=silk>.5?vec3(1.,.82,.45)*sp*(me*1.5+.16):vec3(.05)*sp;'+
+ 'if(silk>.5)lit+=al*me*.25;lit*=1.+fz*1.6;'+
+ 'vec3 o=sqrt(lit/(1.+lit*.22));float ed=min(v.x,1.-v.x);o*=.82+.18*smoothstep(0.,.035,ed);gl_FragColor=vec4(o,1.);}');
+function grid(nx,ny){var d=[];for(var j=0;j<ny;j++)for(var i=0;i<nx;i++){var x0=i/nx,x1=(i+1)/nx,y0=j/ny,y1=(j+1)/ny;d.push(x0,y0,x1,y0,x0,y1,x0,y1,x1,y0,x1,y1)}var b=gl.createBuffer();gl.bindBuffer(34962,b);gl.bufferData(34962,new Float32Array(d),35044);return{b:b,n:d.length/2}}
+G1=grid(1,1);GF=grid(18,40);GA=grid(36,72);white=gl.createTexture();gl.bindTexture(3553,white);gl.texImage2D(3553,0,6408,1,1,0,6408,5121,new Uint8Array([255,255,255,255]));gl.texParameteri(3553,10241,9729);}
+function use(P_,g){gl.useProgram(P_.p);gl.bindBuffer(34962,g.b);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,5126,false,0,0)}
+var T={},IM={},MIP={};
+function want(key,url,mip){IM[key]=url;MIP[key]=mip}
+function upload(key){var im=IM[key],t=gl.createTexture();T[key]=t;gl.bindTexture(3553,t);gl.texImage2D(3553,0,6408,6408,5121,im);gl.texParameteri(3553,10242,33071);gl.texParameteri(3553,10243,33071);
+ if(MIP[key]){gl.generateMipmap(3553);gl.texParameteri(3553,10241,9987)}else gl.texParameteri(3553,10241,9729);
+ if(key==='plate'){var c=document.createElement('canvas');c.width=128;c.height=64;c.getContext('2d').drawImage(im,0,0,128,64);var g=gl.createTexture();T.glow=g;gl.bindTexture(3553,g);gl.texImage2D(3553,0,6408,6408,5121,c);gl.texParameteri(3553,10242,33071);gl.texParameteri(3553,10243,33071);gl.texParameteri(3553,10241,9729)}}
+function bind(u,unit,t){gl.activeTexture(33984+unit);gl.bindTexture(3553,t);gl.uniform1i(u,unit)}
+function sprite(t,x,y,w,h,o){o=o||{};use(quad,G1);bind(quad.u.s,0,t);var k=o.k||[1,1,1,1];gl.uniform4f(quad.u.r,x,y,w,h);gl.uniform4f(quad.u.t,0,0,1,1);gl.uniform3f(quad.u.rot,o.px||0,o.py||0,o.a||0);gl.uniform4f(quad.u.k,k[0],k[1],k[2],k[3]);gl.drawArrays(4,0,G1.n)}
+function seg(x0,y0,x1,y1,w,col,glow){use(line,G1);gl.uniform4f(line.u.e,x0,y0,x1,y1);gl.uniform1f(line.u.w,w);gl.uniform4f(line.u.k,col[0],col[1],col[2],col[3]);gl.uniform1f(line.u.glow,glow?1:0);if(glow)gl.blendFunc(1,1);gl.drawArrays(4,0,G1.n);if(glow)gl.blendFunc(770,771)}
+/* ---------- the flags ---------- */
+var W=172,H=344,TOP=490,RL=30,RR=2765,AG={x:X(12.7),y:Y(8.2),w:300,h:469};
+var order=['liberal','minarchist','kantian','civic','libertarian','ancap','anmark','ancom','distributist','newdeal','paleo','antiproject','ingsoc'];
+var F={};order.forEach(function(k,i){F[k]={k:k,i:i,x:0,y:-420,s:1,vx:0,vy:0,vs:0,tx:0,ty:-420,ts:1,sw:0,vsw:0,m:0,wait:0,ph:i*2.17}});
+var AGs={k:'agentia',open:1,m:0,t:0,x:1600,y:170,w:380};
+var q=-1,sel=[],finale=0,arrived=false,now=0,last=0,running=false,hover=null,dim=0,lever=[-.42,-.42,-.42,-.42],wheel=0,swell=0,lines=0,groups=[];
+function row(){var L=RL,R=RR,gap=(R-L-13*W)/12;order.forEach(function(k,i){F[k].tx=L+W/2+i*(W+gap);F[k].ty=TOP;F[k].ts=1});groups=[]}
+function part(n){var g=Q[n].groups,inner=8,L=RL,R=RR,tw=0;g.forEach(function(a){tw+=a[1].length*W+(a[1].length-1)*inner});var gap=Math.min(240,(R-L-tw)/(g.length-1)),x=(L+R-tw-gap*(g.length-1))/2;groups=[];
+ g.forEach(function(a){var x0=x;a[1].forEach(function(k){F[k].tx=x+W/2;F[k].ty=TOP;F[k].ts=1;x+=W+inner});x-=inner;groups.push({t:a[0],x0:x0,x1:x,keys:a[1]});x+=gap})}
+function place(){ if(q<0)row();else part(q);
+ if(sel.length){var a=F[sel[0]],b=sel[1]&&F[sel[1]];if(a){a.tx=sel.length>1?500:640;a.ty=300;a.ts=2}if(b){b.tx=a?2560:640;b.ty=300;b.ts=2}} }
+function stagger(){order.forEach(function(k){var f=F[k];f.wait=now+Math.abs(f.tx-f.x)*.00006+f.i*.018})}
+/* ---------- words on the piece ---------- */
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function at(e,x,y,w){e.style.left=x/32+'%';e.style.top=y/14+'%';if(w!=null)e.style.width=w/32+'%'}
+function link(page,text){return '<a class="internal-link" data-href="'+page+'" href="'+page+'">'+text+'</a>'}
+var hitsL=el('div','ph-hits');root.insertBefore(hitsL,lay);
+var boards=el('div','ph-boards'),tags=el('div','ph-tags'),info=el('div','ph-info'),mine=el('div','ph-mine'),hint=el('div','ph-hint','Take hold of a question. Press a flag to bring it near.');info.style.display=mine.style.display='none';
+hitsL.appendChild(tags);lay.appendChild(boards);lay.appendChild(mine);lay.appendChild(info);lay.appendChild(hint);
+var hit={},cords=[];order.concat(['agentia']).forEach(function(k){var b=el('button','ph-flag');b.type='button';b.setAttribute('aria-label','Project '+P[k]);b.onclick=function(e){e.stopPropagation();pick(k)};b.onpointerenter=function(){hover=k;if(F[k]){F[k].m=Math.max(F[k].m,.45)}else AGs.m=.4;wake()};hitsL.appendChild(b);hit[k]=b;
+ if(k!=='agentia'){var t=el('span','ph-tag','<span>'+P[k]+'</span>');tags.appendChild(t);F[k].tag=t}});
+var LX=[-7.2,-2.9,1.4,5.7],FK=2773/22.6;
+function LU(x){return 1600+x*FK}
+var lbtn=Q.map(function(o,i){var b=el('button','ph-lever','<b>'+o.name+'</b>');b.type='button';at(b,LU(LX[i])-190,1085,380);b.onclick=function(){take(i)};lay.appendChild(b);return b});
+var wb=el('button','ph-lever ph-wheel','<b>Send them all up</b>');wb.type='button';at(wb,LU(-11.4)-200,1085,400);wb.onclick=function(){send()};lay.appendChild(wb);
+function narrow(){return root.clientWidth<1150}
+/* the answer boards: centred over their groups, on one level where two lines are enough, on two where not */
+function hang(){
+ boards.innerHTML='';cords=[];
+ var sc=root.clientWidth/U,c=groups.map(function(g){return (g.x0+g.x1)/2*sc}),B=groups.map(function(g){var d=el('div','ph-board','<span>'+g.t+'</span>');boards.appendChild(d);return d}),n=B.length,pw=U*sc;
+ var nat=B.map(function(d){var s=d.firstChild;s.style.whiteSpace='nowrap';var w=s.offsetWidth+2;s.style.whiteSpace='';return w});
+ function fit(step){var w=nat.slice(),i,j;for(var it=0;it<3;it++)for(i=0;i<n;i++){w[i]=Math.min(w[i],2*(c[i]-6),2*(pw-6-c[i]));j=i+step;if(j<n){var room=2*(c[j]-c[i]-10);if(w[i]+w[j]>room){var a=w[i],b=w[j],half=room/2;if(a<=half)w[j]=room-a;else if(b<=half)w[i]=room-b;else w[i]=w[j]=half}}}
+   var ok=true,h=[];for(i=0;i<n;i++){B[i].style.width=Math.floor(w[i])+'px';var s=B[i].firstChild,lh=parseFloat(getComputedStyle(s).lineHeight);h[i]=B[i].offsetHeight;if(s.scrollWidth>s.clientWidth+1||h[i]>lh*2+16)ok=false}return{w:w,h:h,ok:ok}}
+ var one=fit(1),two=one.ok?null:fit(2),f=two||one,low=438,lowTop=low;
+ if(two)for(var i=0;i<n;i+=2)lowTop=Math.min(lowTop,low-f.h[i]/sc);
+ B.forEach(function(d,i){var up=two&&(i%2),bottom=up?lowTop-12:low,top=bottom-f.h[i]/sc,x=c[i]-f.w[i]/2;d.style.left=x+'px';d.style.top=top*sc+'px';
+   var x0=x/sc+16,x1=(x+Math.floor(f.w[i]))/sc-16;cords.push([x0,x1,top+6])})}
+function words(){
+ boards.innerHTML='';cords=[];var small=narrow()||dead;
+ if(!sel.length&&!finale&&small){boards.innerHTML=(q<0?[{t:'Thirteen Projects',keys:order}]:groups).map(function(g){return'<p><b>'+g.t+'.</b> '+g.keys.map(function(k){return link(LINK[k]||'Project '+P[k],P[k])}).join(', ')+'</p>'}).join('')}
+ else if(q>=0&&!sel.length&&!finale)hang();
+ tags.style.display=((sel.length&&!dead)||narrow())?'none':'';root.classList.toggle('ph-narrow',small);
+ lbtn.forEach(function(b,i){b.setAttribute('aria-pressed',i===q)});
+ hint.style.display=(q<0&&!sel.length&&!finale&&!small)?'':'none';
+ mine.style.display=(!sel.length&&!finale&&q>=0)?'':'none';
+ var under=!small&&root.clientWidth<1500,home=under?root.parentNode:lay;if(mine.parentNode!==home)home.appendChild(mine);
+ if(q>=0)mine.innerHTML='<p>'+link('Project Agentia','Project Agentia')+' on '+Q[q].name.toLowerCase()+'</p><p>'+Q[q].ag+'</p>';
+ info.style.display=sel.length?'':'none';
+ if(sel.length){var h='<button type="button" class="ph-x" aria-label="Put the flag back">Close</button>';
+  if(sel.length===1){var k=sel[0];h+=head(k)+'<p>'+A.holds[k]+'</p>';
+    if(q>=0)h+='<p><i>On '+Q[q].name.toLowerCase()+'.</i> '+(k==='agentia'?Q[q].ag:SAY[k][q])+'</p>';else h+='<dl>'+Q.map(function(o,i){return'<dt>'+o.name+'</dt><dd>'+SAY[k][i]+'</dd>'}).join('')+'</dl>';
+    h+='<p class="ph-more">Press a second flag to set the two side by side.</p>'}
+  else{var a=sel[0],b=sel[1];h+='<div class="ph-two">'+head(a)+head(b)+'</div>';var p=PAIR[[a,b].sort().join('|')];
+    var list=q>=0?[q]:[0,1,2,3];list.forEach(function(i){var al=alike(a,b,i);h+='<div><h4>'+Q[i].name+': '+(al==='same'?'together':al==='near'?'near one another':'apart')+'</h4>'+
+      (al==='same'?'<p>'+Q[i].groups[group(a,i)][0]+'.</p>':'<p><i>'+P[a]+'.</i> '+SAY[a][i]+'</p><p><i>'+P[b]+'.</i> '+SAY[b][i]+'</p>')+'</div>'});if(p)h+='<p>'+p+'</p>'}
+  info.innerHTML=h;info.querySelector('.ph-x').onclick=function(){sel=[];change()};
+  info.className='ph-info'+(sel.length>1?' ph-pair':'');}
+}
+function head(k){return '<h3>'+link(LINK[k]||'Project '+P[k],'Project '+P[k])+'</h3>'}
+function hits(){order.forEach(function(k){var f=F[k],b=hit[k],x=dead?f.hx:f.tx,y=dead?TOP:f.ty,z=dead?1:f.ts,w=W*z,h=H*z;at(b,x-w/2,y,w);b.style.bottom=(100-(y+h)/14)+'%';b.style.display=finale?'none':'';b.style.zIndex=sel.indexOf(k)>=0?3:1});
+ at(hit.agentia,AG.x-AG.w/2,AG.y,AG.w);hit.agentia.style.bottom=(100-(AG.y+AG.h)/14)+'%';hit.agentia.style.display=finale?'none':'';
+ var sc=root.clientWidth/U,w=Math.floor(W*sc)-2;if(w<20)return;order.forEach(function(k){var t=F[k].tag;t.style.width=w+'px';var s=t.firstChild;s.style.transform='';var sw=s.offsetWidth;s.style.transform='translateX(-50%) scaleX('+Math.min(1,Math.max(.7,(w-6)/(sw||w)))+')'});ties()}
+function ties(){var sc=root.clientWidth/U;order.forEach(function(k){var f=F[k],x=dead?f.hx:f.x,y=dead?TOP+H:f.y+H*f.s;f.tag.style.transform='translate('+(x*sc-f.tag.offsetWidth/2)+'px,'+((y+16)*sc)+'px)'})}
+function change(){place();stagger();words();hits();if(ready&&!dead)wake()}
+function take(i){if(finale){finale=0;stopMusic();swell=0}q=i;sel=[];lines=0;change()}
+function pick(k){if(finale)return;var i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else if(sel.length<2)sel.push(k);else sel=[sel[0],k];change()}
+function esc_(e){if(!kroot.isConnected){document.removeEventListener('keydown',esc_);return}if(e.key==='Escape'&&sel.length){sel=[];change()}}
+document.addEventListener('keydown',esc_);
+function shut(){if(sel.length){sel=[];change()}}
+cv.addEventListener('click',shut);
+kroot.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.internal-link');if(!a)return;var page=a.getAttribute('data-href');if(!page)return;e.preventDefault();e.stopPropagation();
+ if(window.app&&window.app.workspace)window.app.workspace.openLinkText(page,'',e.ctrlKey||e.metaKey);else if(d.ways&&d.ways[page])location.href=d.ways[page]});
+/* ---------- music for the ending: the score's own close, 13.4 s; the rise begins at 1.4, the full close falls at 9.4 ---------- */
+var tune=null;
+function music(){if(!A.music)return;tune=new Audio(A.music);tune.volume=.9;var p=tune.play();if(p&&p.catch)p.catch(function(){})}
+function stopMusic(){var a=tune;tune=null;if(!a)return;var n=0;(function fade(){a.volume=Math.max(0,a.volume-.12);if(++n<8&&a.volume>0)setTimeout(fade,50);else a.pause()})()}
+var END=13.4;
+function send(){if(!ready||dead||finale&&now-finale<END)return;stopMusic();sel=[];q=-1;finale=now||.001;
+ var L=RL,R=RR,gap=(R-L-13*W*1.06)/12;order.forEach(function(k,i){var f=F[k];f.tx=L+W*.53+i*(W*1.06+gap);f.ty=292;f.ts=1.06;f.wait=now+1.4+Math.abs(i-6)*.05;f.x=f.tx;f.vx=0});
+ words();hits();music();wake()}
+/* ---------- time ---------- */
+function spring(o,p,v,t,dt,k,z){var a=(o[t]-o[p])*k-o[v]*2*z*Math.sqrt(k);o[v]+=a*dt;o[p]+=o[v]*dt}
+var AGEND=4.4;function ease(u){u=Math.min(1,Math.max(0,u));return u*u*(3-2*u)}
+function step(dt){var busy=false,fin=finale?now-finale:0;
+ order.forEach(function(k){var f=F[k];if(now>=f.wait){spring(f,'x','vx','tx',dt,finale?5:14,.86);spring(f,'y','vy','ty',dt,finale?2.2:14,finale?1:.8);spring(f,'s','vs','ts',dt,20,.9)}else busy=true;
+   var drag=-f.vx/9000;f.vsw+=((drag-f.sw)*22-f.vsw*3.2)*dt;f.sw+=f.vsw*dt;
+   var sp=Math.min(1,(Math.abs(f.vx)+Math.abs(f.vy))/700);f.m=Math.max(sp,f.m*Math.exp(-dt*1.4));
+   if(finale&&fin<END)f.m=Math.max(f.m,.55*Math.min(1,fin/2)*Math.min(1,(END-fin)/3));
+   if(Math.abs(f.tx-f.x)+Math.abs(f.ty-f.y)>.6||Math.abs(f.vx)+Math.abs(f.vy)>2||f.m>.015||Math.abs(f.sw)>.002||Math.abs(f.ts-f.s)>.003)busy=true});
+ AGs.m*=Math.exp(-dt*1.4);if(finale&&fin<END)AGs.m=Math.max(AGs.m,.35*Math.min(1,(END-fin)/3));
+ /* Agentia last: it comes up through the light alone, holds, and goes to its staff */
+ if(arrived&&AGs.t<AGEND){AGs.t+=dt;var up=ease((AGs.t-1.3)/1.2),go=ease((AGs.t-3.0)/1.4),py=1480+(150-1480)*up;AGs.x=1600+(AG.x-1600)*go;AGs.y=py+(AG.y-py)*go;AGs.w=380+(AG.w-380)*go;AGs.m=Math.max(AGs.m,.4*(1-go));busy=true;if(AGs.t>=AGEND){AGs.x=AG.x;AGs.y=AG.y;AGs.w=AG.w}}
+ if(AGs.m>.015)busy=true;
+ var dt_=sel.length?1:0;dim+=(dt_-dim)*Math.min(1,dt*7);if(Math.abs(dt_-dim)>.01)busy=true;else dim=dt_;
+ for(var i=0;i<4;i++){var tg=i===q?.42:-.42;lever[i]+=(tg-lever[i])*Math.min(1,dt*9);if(Math.abs(tg-lever[i])>.004)busy=true;else lever[i]=tg}
+ var lt=q>=0&&!sel.length&&Q[q].touch.length?1:0;if(lt&&(!busy||lines>0)){lines=Math.min(1,lines+dt*1.3)}if(!lt)lines=0;if(lt&&lines<1)busy=true;
+ if(finale){if(fin<END){busy=true;wheel+=dt*2.6*Math.max(0,1-fin/9.4);swell=ease((fin-1.4)/8)}else swell=1}
+ return busy}
+function drawRope(f,x,top,w,h){var knot=top-40,py=Y(Hbeam)+0;var ink=[.66,.52,.34,1];
+ seg(x,py,x,knot,7,ink);seg(x,knot,x-w*.42,top+h*.022,5,ink);seg(x,knot,x+w*.42,top+h*.022,5,ink);seg(x-9,knot,x+9,knot,9,[.2,.17,.14,1])}
+var Hbeam=9.3;
+function flag(k,x,top,w,h,f,bright){use(cloth,k==='agentia'?GA:GF);bind(cloth.u.s,0,T[k]);bind(cloth.u.glowT,1,T.glow);bind(cloth.u.probe,2,T.probe);bind(cloth.u.metal,3,T.metal);bind(cloth.u.height,4,T.height);
+ gl.uniform4f(cloth.u.r,x,top,w,h);gl.uniform4f(cloth.u.m,f.m,f.sw||0,0,0);gl.uniform1f(cloth.u.ph,f.ph||.7);gl.uniform1f(cloth.u.time,now%200);gl.uniform1f(cloth.u.open,k==='agentia'?Math.max(.03,f.open):1);
+ gl.uniform1f(cloth.u.silk,k==='agentia'?1:0);gl.uniform1f(cloth.u.bright,bright);gl.uniform1f(cloth.u.through,.34+.6*swell);gl.drawArrays(4,0,(k==='agentia'?GA:GF).n)}
+function bar(x,y,w,h,col){sprite(white,x,y,w,h,{k:col})}
+function draw(){
+ gl.viewport(0,0,cv.width,cv.height);gl.enable(3042);gl.blendFunc(770,771);
+ var e=1+.13*swell;sprite(T.plate,0,0,U,V,{k:[e,e*.99,e*.96,1]});
+ if(swell>0){gl.blendFunc(770,1);[-12.4,-6.2,0,6.2,12.4].forEach(function(c){sprite(T.shaft,X(c)-150,230,760,1100,{k:[1,.82,.52,.7*swell]})});gl.blendFunc(770,771)}
+ A.levers.forEach(function(l,i){sprite(T['lever'+i],l.x,l.y,l.w,l.h,{px:l.px,py:l.py,a:lever[i]+.42})});
+ var wh=A.wheel;sprite(T.wheel,wh.x,wh.y,wh.w,wh.h,{px:wh.px,py:wh.py,a:wheel});
+ var P_=A.pulley;order.forEach(function(k){var f=F[k];sprite(T.pulley,f.x-P_.w*.6,P_.y-12,P_.w*1.2,P_.h*1.2,{k:[.56,.48,.4,1]})});
+ var home=AGs.t>=AGEND;
+ var front=[];order.forEach(function(k){if(sel.indexOf(k)>=0){front.push(k);return}var f=F[k];drawRope(f,f.x,f.y,W*f.s,H*f.s);flag(k,f.x,f.y,W*f.s,H*f.s,f,1);
+   if(!sel.length&&!narrow()){var by=f.y+H*f.s;seg(f.x-30,by-6,f.x-30,by+18,4,[.5,.4,.26,1]);seg(f.x+30,by-6,f.x+30,by+18,4,[.5,.4,.26,1])}});
+ /* Agentia: last up from the press, alone, then to its own staff at the head of the hall */
+ var ax=AGs.x,ay=AGs.y,aw=AGs.w,ah=aw*AG.h/AG.w;
+ if(!home){var far=1-ease((AGs.t-3.0)/1.4);gl.blendFunc(770,1);sprite(T.glow2,ax-aw*1.6,ay+ah*.5-aw*1.6,aw*3.2,aw*3.2,{k:[1,.75,.42,.75*far]});gl.blendFunc(770,771);seg(ax,-20,ax,ay-8,8,[.7,.5,.2,1])}
+ flag('agentia',ax,ay,aw,ah,AGs,1.08);
+ bar(ax-aw/2-10,ay-10,aw+20,14,[.16,.08,.04,1]);
+ /* a golden cord from Agentia's staff, along the beam, and down only to the flags it means */
+ if(lines>0&&q>=0){var path=[[AG.x,312],[AG.x,196]];var xs=Q[q].touch.map(function(k){return F[k].x+14}).sort(function(a,b){return b-a});
+  var tot=116+(AG.x-xs[xs.length-1])+xs.length*240,left=tot*lines;
+  function gold(x0,y0,x1,y1){var l=Math.hypot(x1-x0,y1-y0),u=Math.min(1,left/l);if(left<=0)return;var ex=x0+(x1-x0)*u,ey=y0+(y1-y0)*u;seg(x0,y0,ex,ey,24,[1,.7,.22,.45],true);seg(x0,y0,ex,ey,7,[1,.83,.36,1]);left-=l}
+  gold(AG.x,312,AG.x,196);var from=AG.x;xs.forEach(function(x){gold(from,196,x,196);gold(x,196,x,TOP-40);from=x})}
+ /* the cords the answer boards hang by */
+ if(!sel.length&&!finale)cords.forEach(function(c){seg(c[0],176,c[0],c[2],5,[.74,.6,.4,1]);seg(c[1],176,c[1],c[2],5,[.74,.6,.4,1])});
+ if(dim>0){bar(0,0,U,V,[0,0,0,.62*dim]);if(sel.indexOf('agentia')>=0)flag('agentia',AG.x,AG.y,AG.w,AG.h,AGs,1.15);
+   front.forEach(function(k){var f=F[k];drawRope(f,f.x,f.y,W*f.s,H*f.s);flag(k,f.x,f.y,W*f.s,H*f.s,f,1.12)})}
+ else front.forEach(function(k){var f=F[k];flag(k,f.x,f.y,W*f.s,H*f.s,f,1)});
+}
+/* out of the page or without width: hold everything, and look again until it is back */
+var nap=0;
+function doze(){running=false;if(tune)tune.pause();if(!nap){var n=0;nap=setInterval(function(){if(kroot.isConnected&&root.clientWidth){clearInterval(nap);nap=0;look()}else if(++n>1200){clearInterval(nap);nap=0;stopMusic()}},500)}}
+function oops(e){kroot.dataset.err=String(e&&e.stack||e);console.error(e)}
+function loop(t){if(dead){running=false;return}if(!kroot.isConnected||!root.clientWidth){doze();return}var s=t/1000,dt=Math.min(.033,last?s-last:.016);last=s;now+=dt;var busy;try{busy=step(dt*.5)|step(dt*.5);draw();ties()}catch(e){oops(e);fail();return}if(busy)requestAnimationFrame(loop);else{running=false;root.dataset.still='1'}}
+function wake(){if(!ready||dead)return;root.dataset.still='';if(tune&&tune.paused&&!tune.ended&&finale&&kroot.isConnected&&root.clientWidth){var p=tune.play();if(p&&p.catch)p.catch(function(){})}if(!running){running=true;last=0;requestAnimationFrame(loop)}}
+function size(){if(!root.clientWidth)return false;var w=Math.min(1920,Math.round(root.clientWidth*Math.min(1.5,window.devicePixelRatio||1))),h=Math.round(w*V/U),fresh=cv.width!==w||cv.height!==h;if(fresh){cv.width=w;cv.height=h}
+ root.classList.toggle('ph-narrow',narrow());kroot.style.setProperty('--fs',Math.max(17,Math.round(root.clientWidth*.0092))+'px');words();hits();if(fresh&&ready&&!dead)draw();return true}
+var seen=false,stir=0,lw=0,shown=false;
+function breathe(){clearTimeout(stir);stir=setTimeout(function(){if(!kroot.isConnected){breathe();return}if(seen&&ready&&!dead&&!running&&!sel.length&&!finale&&!document.hidden){for(var i=0;i<3;i++){var f=F[order[Math.random()*13|0]];f.m=Math.max(f.m,.24)}if(Math.random()<.4)AGs.m=.2;wake()}breathe()},8000+Math.random()*7000)}
+/* the still is taken away only when a live frame has really been put on the screen */
+function lit(){var px=new Uint8Array(4),n=0;[[.5,.5],[.2,.4],[.8,.4],[.35,.7],[.65,.25]].forEach(function(q){gl.readPixels(q[0]*cv.width|0,q[1]*cv.height|0,1,1,6408,5121,px);if(px[0]+px[1]+px[2]>24)n++});return n>=4}
+function reveal(){if(shown||!ready||dead||!root.clientWidth)return;requestAnimationFrame(function(){requestAnimationFrame(function(){if(ready&&!dead&&root.clientWidth&&!gl.isContextLost()){draw();if(lit()){shown=true;still.style.display='none'}}})})}
+function look(){if(!kroot.isConnected)return;var w=root.clientWidth;if(!w)return;if(w!==lw){lw=w;size()}if(ready&&!dead){draw();ties();reveal();wake()}}
+/* the arrival: only for a reader whom the press has just sent (it sets window.kmsHandover = Date.now()); fresh for 15 s */
+function fromPress(){try{var t=window.kmsHandover;if(t&&Date.now()-t<15000){window.kmsHandover=0;return true}if(/[?&]arrive\b/.test(location.search))return true}catch(e){}return false}
+/* the press's last colour stays over the hall until it can move; then the flags come up through it onto their ropes */
+function arrive(){arrived=true;order.forEach(function(k){var f=F[k];f.y=1450;f.vy=0;f.wait=now+.1+Math.abs(f.i-6)*.08;f.m=.6});AGs.t=0;AGs.x=1600;AGs.y=1480;AGs.w=380;shown=true;still.style.display='none';hits();draw();ties();veil.style.transition='opacity 1.3s ease';setTimeout(function(){veil.style.opacity=0},60);setTimeout(function(){veil.style.display='none'},1500);wake()}
+/* loading, a small step at a time, so the page stays free */
+var steps=[],coming=fromPress();
+function run(){var t0=Date.now();try{do{steps.shift()()}while(steps.length&&Date.now()-t0<(document.hidden?200:8))}catch(e){oops(e);fail();return}if(steps.length)setTimeout(run,0)}
+function build(){ready=false;steps=[initGL].concat(Object.keys(IM).map(function(k){return function(){upload(k)}}));steps.push(function(){ready=true;dead=false;size();if(coming&&!shown){coming=false;arrive()}else{draw();ties();reveal();wake()}});run()}
+function fail(){coming=false;dead=true;ready=false;running=false;shown=false;still.style.display='';veil.style.display='none';if(root.clientWidth){words();hits()}}
+var mend=0,remade=0;
+function hear(){cv.addEventListener('webglcontextlost',function(e){if(e.target!==cv)return;e.preventDefault();T={};fail();clearTimeout(mend);mend=setTimeout(remake,1500)});cv.addEventListener('webglcontextrestored',function(e){if(e.target!==cv)return;clearTimeout(mend);build()})}
+/* a context the browser does not hand back: one fresh canvas */
+function remake(){if(ready||remade)return;if(!kroot.isConnected||!root.clientWidth){mend=setTimeout(remake,1500);return}remade=1;var n=cv.cloneNode();cv.replaceWith(n);cv=n;cv.addEventListener('click',shut);hear();build()}
+function start(){q=-1;row();arrived=true;AGs.t=AGEND;AGs.x=AG.x;AGs.y=AG.y;AGs.w=AG.w;order.forEach(function(k){var f=F[k];f.x=f.hx=f.tx;f.y=TOP;f.wait=0});
+ var tries=0;(function poll(){if(size())return;if(tries++<80)setTimeout(poll,Math.min(1000,50*tries))})();
+ if(coming){veil.style.display='';veil.style.opacity=1}
+ hear();
+ if(window.ResizeObserver)new ResizeObserver(function(){look()}).observe(root);
+ if(window.IntersectionObserver)new IntersectionObserver(function(es){var was=seen;seen=es[es.length-1].isIntersecting;if(seen&&!was)look()},{threshold:.01}).observe(root);else seen=true;
+ var back=function(){if(!kroot.isConnected)return;if(!document.hidden){seen=true;look()}};document.addEventListener('visibilitychange',back);window.addEventListener('focus',back);kroot.addEventListener('pointerenter',function(){seen=true;if(!shown)look()});
+ breathe();
+ var left=Object.keys(IM).length;Object.keys(IM).forEach(function(k){var im=new Image();im.onload=function(){IM[k]=im;if(!--left)build()};im.onerror=function(){left=1e9;oops('a picture of the hall did not load: '+k);fail()};im.src=IM[k]})}
+kroot.hallTest=window.hallTest={take:take,pick:pick,send:send,state:function(){return{sound:tune?[tune.paused,Math.round(tune.currentTime*10)/10,Math.round(tune.duration*10)/10,tune.error?tune.error.code:0]:null,arriving:arrived&&AGs.t<AGEND,ready:ready,dead:dead,stillShown:still.style.display!=='none',q:q,sel:sel.slice(),running:running,now:now,finale:finale}},skip:function(sec){for(var i=0;i<sec*30;i++){now+=1/30;step(1/30)}draw()}};
+want('glow2',A.radial);want('plate',A.plate);want('probe',A.probe);want('pulley',A.pulleyImg,true);want('wheel',A.wheelImg,true);A.levers.forEach(function(l,i){want('lever'+i,l.img,true)});
+order.concat(['agentia']).forEach(function(k){want(k,A.flags[k],true)});want('metal',A.metal,true);want('height',A.height,true);want('shaft',A.shaft);start();
+};
+/* Obsidian hands over an element that is not in the page yet and may give it no width: build once, when it is really there */
+(function(){var make=KPiece.kinds.projectshall;
+KPiece.kinds.projectshall=function(kroot,d,t){var done=false,timer=0,ro=null,n=0;
+ function go(){if(done||!kroot.isConnected||!kroot.clientWidth)return;done=true;if(ro)ro.disconnect();clearInterval(timer);
+  try{make(kroot,d,t)}catch(e){kroot.dataset.err=String(e&&e.stack||e);console.error(e)}}
+ if(window.ResizeObserver){ro=new ResizeObserver(go);ro.observe(kroot)}timer=setInterval(function(){go();if(++n>2400)clearInterval(timer)},500);go()}})();
 
+/* printshop: one screen press for The Projects. */
+/* The screen press of The Projects. D: scene, pictures, words. o.open(page, event) opens a page. */
+async function PressPiece(root,D,o){
+"use strict";
+const S=D.scene, W=S.size[0], H=S.size[1], ASP=W/H;
+const doc=root.ownerDocument, win=doc.defaultView;
+root.innerHTML=`<div class="psh"><div class="psh-wrap"><div class="psh-frame"><div class="psh-view"><div class="psh-stage">
+<img class="psh-still" alt="The screen press: thirteen tins of ink, the line for wet flags and Project Agentia's rolled banner" src="${D.img.still||D.img.plate}">
+<canvas class="psh-cv" aria-hidden="true"></canvas>
+<div class="psh-hot"><button type="button" class="psh-sq" aria-label="Draw the squeegee yourself"></button><button type="button" class="psh-agb" aria-label="Open the banner of Project Agentia" aria-pressed="false"></button><button type="button" class="psh-rope" disabled aria-label="Pull the rope: what hangs goes up to Where the Projects stand"><span></span></button></div>
+<div class="psh-words" aria-live="polite"></div><div class="psh-call"></div></div></div>
+<div class="psh-rail"><button type="button" class="psh-run">Print the whole run</button><a class="psh-hall internal-link" data-href="Where the Projects stand" href="Where the Projects stand">Where the Projects stand</a><button type="button" class="psh-mute">Sound off</button></div>
+</div></div><div class="psh-say" aria-live="polite"></div></div>`;
+const top=root.querySelector('.psh'), $=s=>root.querySelector('.psh-'+s.slice(1));
+top.style.setProperty('--asp',D.scene.size[0]/D.scene.size[1]);
+const off=[], on=(el,ev,f,opt)=>{el.addEventListener(ev,f,opt);off.push(()=>el.removeEventListener(ev,f,opt))};
+const view=$('#view'), stage=$('#stage');
+const oops=e=>{root.dataset.err=String(e&&e.stack||e);console.error(e)};
+let cv=$('#cv'), gl=null, uV=null, buf=null, ready=false, remade=0, shownLive=false, remakeTimer=0;
+
+/* ---------- camera: the same one Blender used ---------- */
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], F=S.lens/S.sensor;
+function proj(p){const d=[p[0]-S.cam[0],p[1]-S.cam[1],p[2]-S.cam[2]],z=dot(d,S.fwd);return[.5+dot(d,S.right)/z*F,.5-dot(d,S.up)/z*F*ASP,z]}
+
+/* ---------- drawing ---------- */
+function texture(img){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o}
+function setup(){
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
+in vec2 p;in vec2 t;in vec4 m;in vec3 a;uniform vec3 V;out vec2 vt;out vec4 vm;out vec3 va;
+void main(){vec2 q=(p-V.xy)*V.z+.5;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0,1);vt=t;vm=m;va=a;}`));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision mediump float;in vec2 vt;in vec4 vm;in vec3 va;uniform sampler2D s;out vec4 o;
+void main(){vec4 c=texture(s,vt);c*=vec4(vm.rgb*vm.a,vm.a);o=vec4(c.rgb+va*c.a,c.a);}`));
+gl.linkProgram(pr);gl.useProgram(pr);
+uV=gl.getUniformLocation(pr,'V');buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+[['p',2,0],['t',2,2],['m',4,4],['a',3,8]].forEach(([n,k,o])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,44,o*4)});
+gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+}
+const load=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+const IMG={},TX={};
+await Promise.all(Object.entries(D.img).filter(([k])=>k!=='still').map(async([k,u])=>{IMG[k]=await load(u)}));
+const CVS={};
+function canvasTex(n,w,h,f){const c=doc.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);CVS[n]=c;return c}
+canvasTex('white',4,4,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h)});
+canvasTex('disc',64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.75,'#fff');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
+canvasTex('soft',128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.5,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
+canvasTex('ring',64,64,g=>{g.lineWidth=15;g.strokeStyle='#b9894a';g.beginPath();g.arc(32,32,22,0,7);g.stroke();g.lineWidth=4;g.strokeStyle='#f0d49a';g.beginPath();g.arc(32,32,24,3.4,5.2);g.stroke()});
+canvasTex('bead',256,64,(g,w,h)=>{g.fillStyle='#fff';g.beginPath();g.moveTo(14,32);for(let x=14;x<=242;x+=8)g.lineTo(x,14+6*Math.sin(x*.11)+3*Math.sin(x*.31));for(let x=242;x>=14;x-=8)g.lineTo(x,50+5*Math.sin(x*.09+2)+3*Math.sin(x*.27));g.closePath();g.fill();
+ const l=g.createLinearGradient(0,8,0,56);l.addColorStop(0,'rgba(0,0,0,.05)');l.addColorStop(.55,'rgba(0,0,0,.1)');l.addColorStop(1,'rgba(0,0,0,.45)');g.globalCompositeOperation='source-atop';g.fillStyle=l;g.fillRect(0,0,w,h)});
+canvasTex('gloss',256,64,(g)=>{g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=4;g.lineCap='round';g.beginPath();for(let x=30;x<=226;x+=6){const y=23+5*Math.sin(x*.11);(x%54<38)?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()});
+
+let V=[.5,.5,1];
+/* make the context and everything on it; false leaves the still picture, the tins and the links at work */
+function initGL(){ready=false;shownLive=false;top.classList.remove('live');
+ try{gl=cv.getContext('webgl2',{premultipliedAlpha:true,alpha:false,preserveDrawingBuffer:true});
+  if(!gl||gl.isContextLost())throw new Error('no WebGL context for the press');
+  setup();for(const k in IMG)TX[k]=texture(IMG[k]);for(const k in CVS)TX[k]=texture(CVS[k]);ready=true}
+ catch(e){oops(e)}
+ return ready}
+function lost(e){e.preventDefault();ready=false;shownLive=false;top.classList.remove('live');
+ /* if the browser does not give it back by itself, make a fresh canvas once */
+ win.clearTimeout(remakeTimer);remakeTimer=win.setTimeout(remake,1500)}
+function back(){win.clearTimeout(remakeTimer);if(initGL())wake()}
+function listen(c){c.addEventListener('webglcontextlost',lost);c.addEventListener('webglcontextrestored',back)}
+function remake(){if(ready||remade>=3)return;if(!visible()){remakeTimer=win.setTimeout(remake,1500);return}remade++;
+ const n=cv.cloneNode();cv.removeEventListener('webglcontextlost',lost);cv.removeEventListener('webglcontextrestored',back);cv.replaceWith(n);cv=n;listen(cv);if(initGL())wake()}
+function tri(tex,verts){gl.bindTexture(gl.TEXTURE_2D,TX[tex]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STREAM_DRAW);gl.drawArrays(gl.TRIANGLES,0,verts.length/11)}
+const ONE=[1,1,1,1],ZERO=[0,0,0];
+function quad(tex,c,uv,m,a){m=m||ONE;a=a||ZERO;uv=uv||[[0,0],[1,0],[1,1],[0,1]];const v=[];for(const i of[0,1,2,0,2,3])v.push(c[i][0],c[i][1],uv[i][0],uv[i][1],...m,...a);tri(tex,v)}
+const rect=(tex,x0,y0,x1,y1,m,a)=>quad(tex,[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],null,m,a);
+function sprite(name,box,dx=0,dy=0,sc=1,anchor,m,a){let[x0,y0,x1,y1]=box;if(anchor){const f=(x,y)=>[anchor[0]+(x-anchor[0])*sc+dx,anchor[1]+(y-anchor[1])*sc+dy];[x0,y0]=f(x0,y0);[x1,y1]=f(x1,y1)}rect(name,x0,y0,x1,y1,m,a)}
+function line(a,b,w,col){w*=KX;const dx=b[0]-a[0],dy=(b[1]-a[1])/ASP,l=Math.hypot(dx,dy)||1,nx=-dy/l*w/2,ny=dx/l*w/2*ASP;quad('white',[[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]],null,col)}
+const dab=(p,r,col,tex='disc',add)=>(r*=KX,rect)(tex,p[0]-r,p[1]-r*ASP,p[0]+r,p[1]+r*ASP,col,add);
+/* a cloth: fn(u,v) gives screen x,y and a light value */
+function cloth(tex,nx,ny,fn,o={}){const g=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)g.push(fn(i/nx,j/ny*(o.to??1)));
+ const v=[],al=o.alpha??1,tint=o.tint||[1,.93,.83];
+ const put=(i,j)=>{const q=g[j*(nx+1)+i],L=q[2],s=q[3]||0;v.push(q[0],q[1],i/nx,j/ny*(o.to??1),tint[0]*L,tint[1]*L,tint[2]*L,al,s,s*.86,s*.62)};
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){put(i,j);put(i+1,j);put(i+1,j+1);put(i,j);put(i+1,j+1);put(i,j+1)}tri(tex,v)}
+
+/* ---------- state ---------- */
+const P=D.projects, N=13, K=P.slice(0,N).map(p=>p.key), AG=P[N];
+const ink=k=>{const h=P.find(p=>p.key===k).ink;return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)};
+const UPA=S.angles[S.angles.length-1];
+const st={ang:UPA,abort:false,rope:0,bed:null,hung:{},mesh:null,bead:null,pull:null,knife:null,drips:[],threads:0,swing:{},ag:0,agLight:0,
+ dim:0,glow:0,inset:null,rise:null,running:false,tinHot:-1,hot:null,mix:null};
+const [mx0,mx1,my0,my1,mz]=S.mesh, [bx,by,bz,bw]=S.bed, mid=(S.X0+S.X1)/2, half=(S.X1-S.X0)/2, lineZ=x=>S.LZ-.03*(1-((x-mid)/half)**2);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2, lerp=(a,b,t)=>a+(b-a)*t;
+
+/* flag poses in the world */
+function bedPos(u,v,wet){const x=bx+(u-.5)*bw,y=by+(.5-v)*2*bw,z=bz+.0016*Math.sin(u*9+v*14)*Math.sin(v*23);return[x,y,z,1.03+.05*Math.sin(u*7+v*11),wet*.07*Math.max(0,Math.sin((u*.9+v*1.7)*5.2))**6+wet*.01]}
+function hangPos(i,u,v,t){const x=S.slots[i],z=lineZ(x)-.016,w=S.fw,sw=st.swing[i],amp=.004+w*.09*v,ph=i*5+1;
+ const s=sw?sw.a*Math.sin((t-sw.t)*4.6+i*.6)*Math.exp(-(t-sw.t)*.55):0;
+ const a=u*6.283*2.1+ph+1.3*Math.sin(v*2.6+ph)+s*5;
+ return[x+(u-.5)*w*(1-.07*Math.sin(3.14*Math.min(1,v*1.1))*v)+s*.06*v*v,S.LY-.004+amp*Math.sin(a)-.012*Math.sin(3.14*u)*(1-v)*.3+s*.1*v,z-v*2*w-.008*Math.sin(3.14*u)*(1-Math.min(1,v*12)),
+  1+.2*Math.cos(a)*(.3+v), st.glow*.07]}
+const scr=(q)=>{const p=proj(q);return[p[0],p[1],q[3],q[4]]};
+
+let T=0,VIS=1;const KX=2.1/ASP;
+function drawRope(){
+ const R=[S.rope[0],S.rope[1],[S.rope[2][0],lerp(S.rope[1][1],S.rope[2][1],.45)]],n=count(),full=n===N,sw=full?Math.sin(T*2.2)*.0016:0,pull=st.rope;
+ const a=[R[0][0],R[0][1]],b=[R[1][0],R[1][1]],c=[R[2][0]+sw,R[2][1]+pull*.07];
+ if(full)dab([c[0],c[1]],.035,[1,.75,.35,.5],'soft');
+ for(const[p,q]of[[a,b],[b,c]]){line([p[0]+.0016,p[1]],[q[0]+.0016,q[1]],.0052,[.16,.09,.04,.7]);line(p,q,.0046,[.78,.62,.38,1]);
+  for(let i=0;i<14;i++){const t=i/14,x=lerp(p[0],q[0],t),y=lerp(p[1],q[1],t);line([x-.0022,y],[x+.0022,y+.006],.0014,[.95,.84,.6,1])}}
+ line([b[0]-.006,b[1]-.008],[b[0]+.006,b[1]+.01],.005,[.72,.56,.33,1]);line([b[0]+.006,b[1]-.008],[b[0]-.006,b[1]+.01],.005,[.66,.5,.29,1]);
+ const w=.0085*KX,h=.06,x=c[0],y=c[1],wood=full?[.66,.4,.2,1]:[.42,.25,.13,1],brass=full?[1,.82,.46,1]:[.62,.48,.26,1];
+ quad('white',[[x-w*.5,y],[x+w*.5,y],[x+w,y+h],[x-w,y+h]],null,wood);
+ rect('white',x-w*.8,y+h*.2,x+w*.8,y+h*.3,brass);rect('white',x-w,y+h*.82,x+w,y+h*.92,brass);
+ line([x-w*.2,y+.004],[x-w*.5,y+h-.004],.0022,[1,.85,.62,.55]);dab([x,y+h+.008],.0085,brass);
+}
+function drawHung(i,pos){const k=K[i];cloth('flag-'+k,10,18,pos||((u,v)=>scr(hangPos(i,u,v,T))));
+ if(!pos)for(const px of[62/768,706/768]){const p=proj(hangPos(i,px,38/1536,T)),q=proj([S.slots[i]+(px-.5)*S.fw,S.LY,lineZ(S.slots[i])+.006]);line([p[0],p[1]],q,.0012,[.78,.66,.45,1]);dab(p,.0028,ONE,'ring')}}
+
+function meshPt(u,v,lift=0){return proj([lerp(mx0,mx1,u),lerp(my1,my0,v),mz+lift])}
+function onMesh(tex,v0,v1,col,add,u0=0,u1=1){const c=[meshPt(u0,v0),meshPt(u1,v0),meshPt(u1,v1),meshPt(u0,v1)];quad(tex,c,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],col,add)}
+
+function render(){
+ if(!ready||gl.isContextLost())return;
+ const dpr=Math.min(2,window.devicePixelRatio||1),cw=Math.round(stage.clientWidth*dpr),ch=Math.round(cw/ASP);
+ if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
+ gl.viewport(0,0,cw,ch);gl.uniform3f(uV,V[0],V[1],V[2]);
+ const d=1-st.dim*.55;
+ rect('plate',0,0,1,1,[d,d,d,1]);
+ /* Agentia's light on the wall behind it */
+ const [ax,ay,top,aw]=S.staff;
+ if(st.agLight){const c=proj([ax,ay+.3,top-.5]);dab(c,.2,[1,.72,.3,st.agLight*.34],'soft')}
+ /* the line */
+ if(!st.rise)drawRope();
+ if(!st.rise)for(let i=0;i<N;i++){const k=K[i];if(st.hung[k]&&!st.hung[k].flying){drawHung(i)}}
+ /* the flag on the bed, or the blank cotton waiting */
+ if(!st.rise&&(!st.bed||st.bed.hoist)){cloth('flag-blank',12,24,(u,v)=>scr(bedPos(u,v,0)),{tint:[.8,.73,.62]});for(const px of[62/768,706/768])dab(proj(bedPos(px,38/1536,0)),.0036,ONE,'ring')}
+ if(st.bed&&!st.bed.hoist){const b=st.bed;cloth('flag-'+b.k,12,24,(u,v)=>scr(bedPos(u,v,b.wet)));
+  for(const px of[62/768,706/768])dab(proj(bedPos(px,38/1536,0)),.0036,ONE,'ring')}
+ /* the screen on its hinge */
+ const f=Math.round(clamp(st.ang/UPA)*15);
+ sprite('screen'+String(f).padStart(2,'0'),S.boxes.screen,0,0,1,null,[d,d,d,1]);
+ /* ink on the mesh */
+ if(st.mesh&&st.ang<1){const m=st.mesh,c=ink(m.k);
+  if(m.p>0)onMesh('inkmask',1-m.p*.985,.985,[c[0],c[1],c[2],.93],[.04,.04,.04]);
+ }
+ if(st.bead&&st.ang<1){const b=st.bead,c=ink(b.k),h=.045;
+  const v1=b.v+h,v0=b.v-h,u1=lerp(.04,.96,b.grow);
+  if(b.grow>0){onMesh('bead',v0,v1,[0,0,0,.35],null,.04,u1);
+   if(b.from){const c0=ink(b.from);const q=(a,z,col)=>{const cs=[meshPt(a,v0+.012),meshPt(z,v0+.012),meshPt(z,v1+.012),meshPt(a,v1+.012)];quad('bead',cs,[[a,0],[z,0],[z,1],[a,1]],col)};
+    for(let s=0;s<8;s++){const a=.04+s*.115,z=a+.115,t=clamp((s/7)*1.5-.25);q(a,Math.min(z,u1),[lerp(c0[0],c[0],t),lerp(c0[1],c[1],t),lerp(c0[2],c[2],t),1])}}
+   else{const cs=[meshPt(.04,v0+.012),meshPt(u1,v0+.012),meshPt(u1,v1+.012),meshPt(.04,v1+.012)];quad('bead',cs,[[0,0],[u1,0],[u1,1],[0,1]],[...c,1]);
+    quad('gloss',cs,[[0,0],[u1,0],[u1,1],[0,1]],ONE)}}}
+ if(st.knife){const k=st.knife,a=proj(S.tip),b=proj([lerp(mx0+.03,mx1-.03,k.u),lerp(my1,my0,.93),S.tip[2]+k.lift]);sprite('knife',S.boxes.knife,b[0]-a[0],b[1]-a[1],a[2]/b[2],a);if(st.bead){const c=ink(st.bead.k);dab([b[0],b[1]-.004],.009,[...c,1]);dab([b[0]-.002,b[1]-.008],.0028,[1,1,1,.7])}}
+ /* the squeegee: resting beside the press, or at work */
+ const pa=proj(S.pull);
+ if(st.pull){const y=st.pull.y,b=proj([S.pull[0],y,S.pull[2]+st.pull.lift]);const dx=b[0]-pa[0],dy=b[1]-pa[1],s=pa[2]/b[2];
+  if(st.mesh&&st.pull.lift<.02){const c=ink(st.mesh.k),v=clamp((y-.028-my1)/(my0-my1));onMesh('bead',v-.028,v+.03,[c[0],c[1],c[2],1],null,.05,.95)}
+  sprite('pull',S.boxes.pull,dx,dy,s,pa)}
+ else sprite('rest',S.boxes.rest,0,0,1,null,[d,d,d,1]);
+ /* wet ink stretching as the screen leaves the cloth */
+ if(st.threads>0&&st.bed){const c=ink(st.bed.k),h=st.ang/UPA;
+  for(let n=0;n<18&&h>.04;n++){const u=.14+((n*.618)%1)*.72,v=.18+((n*.414)%1)*.42,snap=.12+((n*.73)%1)*.5;if(h>snap)continue;
+   const y=lerp(my1,my0,1-v),a=proj([lerp(mx0,mx1,u),y,bz+.002]),r=st.ang*Math.PI/180,dyh=y-S.HY,b=proj([lerp(mx0,mx1,u),S.HY+dyh*Math.cos(r),S.HZ+(mz-S.HZ)-dyh*Math.sin(r)]);
+   const m=[(a[0]+b[0])/2+.002*Math.sin(n),(a[1]+b[1])/2+.006*(h/snap)],w=.0013*(1-h/snap)+.0004;line(a,m,w,[...c,.9]);line(m,b,w*.8,[...c,.9]);dab(a,w*.8,[...c,1])}}
+ /* the bed flag on its way up */
+ if(st.bed&&st.bed.hoist){const b=st.bed,h=b.hoist;cloth('flag-'+b.k,12,24,(u,v)=>{const t=ease(clamp(h.t*1.45-v*.45)),A=bedPos(u,v,b.wet),B=hangPos(h.i,u,v,T),arc=Math.sin(Math.PI*t);
+   return scr([lerp(A[0],B[0],t),lerp(A[1],B[1],t)-.09*arc,lerp(A[2],B[2],t)+.17*arc*(1-v*.6)+.012*Math.sin(u*9+T*11)*arc*v,lerp(A[3],B[3],t)+.14*arc*Math.cos(u*8+v*3),lerp(A[4],B[4],t)+h.back*arc*.1])})}
+ for(const q of st.drips){const p=proj(q.p);dab(p,.0022,[...q.c,1]);line(p,[p[0],p[1]-.008*q.s],.0014,[...q.c,.7])}
+ /* Project Agentia, on its own staff */
+ if(!st.rise){
+  if(st.ag>0){const L=S.aglen,drop=st.ag;cloth('flag-agentia',20,48,(u,v)=>{const a=u*10+.7+v*1.6,sw=st.agSwing?st.agSwing.a*Math.sin((T-st.agSwing.t)*2.6+v*2)*Math.exp(-(T-st.agSwing.t)*.6):0;
+     return scr([ax+(u-.5)*aw+sw*v*v*.05,ay+(.004+.022*v)*Math.sin(a)+sw*v*.06,top-v*L,(1.02+.16*Math.cos(a)*(.3+v))*(1+st.agLight*.16),st.agLight*.05*Math.max(0,Math.sin(u*5+v*9))**3])},{to:drop})}
+  if(st.ag<.004)sprite('roll',S.boxes.roll);
+  else if(st.ag<.995){const r=.05*(1-st.ag)+.018,z=top-st.ag*S.aglen-r*.6,a=proj([ax-aw/2,ay,z+r]),b=proj([ax+aw/2,ay,z+r]),c=proj([ax+aw/2,ay,z-r]),e=proj([ax-aw/2,ay,z-r]);
+   quad('bead',[a,b,c,e],[[.3,0],[.7,0],[.7,1],[.3,1]],[.9,.66,.1,1]);quad('gloss',[a,b,c,e],[[.2,0],[.8,0],[.8,1],[.2,1]],ONE)}
+ }
+ /* the flag brought up to the eye */
+ if(st.inset){const n=st.inset,h=.86,w=h/ASP*.62;dab([.5,.5],.7,[0,0,0,.8],'soft');
+  const c=ink(n.k),x0=.5-w/2,y0=.5-h/2;rect('meshbig',x0,y0,x0+w,y0+h);
+  quad('inkmask',[[x0,y0],[x0+w,y0],[x0+w,y0+h*n.p],[x0,y0+h*n.p]],[[0,0],[1,0],[1,n.p],[0,n.p]],[...c,.96]);
+  rect('white',x0-.02,y0+h*n.p-.008,x0+w+.02,y0+h*n.p+.008,[.06,.16,.12,1]);rect('white',x0-.02,y0+h*n.p-.022,x0+w+.02,y0+h*n.p-.008,[.45,.28,.13,1])}
+ if(st.rise)drawRise();
+}
+
+/* the last passage: thirteen rise together, then Agentia alone */
+function drawRise(){const r=st.rise,V0=V;
+ gl.uniform3f(uV,.5,.5,1);
+ const g=ease(clamp(r.t*2.5));
+ rect('sky',0,0,1,1,[1,1,1,g]);
+ if(r.t<1){for(let i=0;i<N;i++){if(!r.who[i])continue;const w=.066*VIS,x=.5+(.04+(i+.5)*(.92/N)-.5)*VIS,H2=w*2*ASP,e=ease(clamp(r.t*1.9)),up=ease(clamp((r.t-.58)/.42));
+   cloth('flag-'+K[i],10,18,(u,v)=>{const A=scr(hangPos(i,u,v,T)),a=u*13+i+v*2.6+T*5,
+     B=[x+(u-.5)*w*(1-.06*v)+.004*v*Math.sin(T*3+i),.12+v*H2-up*(1.1+((i*.37)%1)*.14)+.004*Math.sin(a),.97+.17*Math.cos(a)*(.3+v),.02+.05*e];
+     return[lerp(A[0],B[0],e),lerp(A[1],B[1],e),lerp(A[2],B[2],e),lerp(A[3]||0,B[3],e)]},{tint:[1,.95,.86]});}
+  if(r.ag)cloth('flag-agentia',16,36,(u,v)=>{const[ax,ay,top,aw]=S.staff;return scr([ax+(u-.5)*aw,ay,top-v*S.aglen,1,0])},{alpha:1-clamp(r.t*4)})}
+ if(r.ag&&r.t>.82){const t=(r.t-.82)/1.0*.9,w=.14*VIS,H2=w*S.aglen/S.staff[3]*ASP,top=lerp(1.05,.1,ease(clamp(t/.75)))-Math.max(0,t-.75)*.12;
+  dab([.5,top+H2*.45],.3,[1,.82,.45,.6],'soft');line([.5,-.05],[.5,top],.0022,[.8,.62,.3,1]);
+  cloth('flag-agentia',20,48,(u,v)=>{const a=u*9+v*2.2+T*2.4;return[.5+(u-.5)*w*(1-.04*v)+.006*v*Math.sin(T*1.7+v*2),top+v*H2+.004*Math.sin(a),1.06+.18*Math.cos(a)*(.3+v),.12+.08*Math.cos(a)]},{tint:[1,.96,.88]})}
+ if(r.fade)rect('white',0,0,1,1,[.91,.69,.44,r.fade]);
+ gl.uniform3f(uV,V0[0],V0[1],V0[2])}
+canvasTex('sky',8,256,(g,w,h)=>{const l=g.createLinearGradient(0,0,0,h);l.addColorStop(0,'#e8b070');l.addColorStop(.35,'#9a6436');l.addColorStop(.75,'#3a2214');l.addColorStop(1,'#1d1009');g.fillStyle=l;g.fillRect(0,0,w,h)});
+
+/* ---------- time: draws only while something moves ---------- */
+const jobs=new Set();let raf=0,last=0;
+function wake(){if(!raf)raf=win.requestAnimationFrame(tick)}
+const visible=()=>root.isConnected&&stage.clientWidth>0;
+let asleep=0,hushed=false;
+function sleep(){last=0;if(AC&&AC.state==='running'){AC.suspend();hushed=true}
+ if(!asleep){let n=0;asleep=win.setInterval(()=>{if(visible()){win.clearInterval(asleep);asleep=0;layout()}else if(++n>1200){win.clearInterval(asleep);asleep=0}},500)}}
+function tick(ms){raf=0;if(!visible()){sleep();return}
+ if(hushed){hushed=false;AC.resume()}
+ const t=ms/1000,dt=Math.min(.05,last?t-last:.016);last=t;T=t;
+ let sw=false;
+ try{
+  for(const j of[...jobs])j(dt,t);
+  for(const d of[...st.drips]){d.s+=dt*3;d.p[2]-=d.s*dt*.25;if(d.p[2]<d.floor)st.drips.splice(st.drips.indexOf(d),1)}
+  for(const i in st.swing)if(t-st.swing[i].t<6)sw=true;else delete st.swing[i];
+  if(st.agSwing&&t-st.agSwing.t>6)st.agSwing=null;
+  render();prove();
+ }catch(e){oops(e);top.classList.remove('live')}
+ if(jobs.size||st.drips.length||sw||st.agSwing)wake();else last=0}
+/* the canvas is let through only once a real picture is on it */
+function prove(){if(shownLive||!ready||gl.isContextLost())return;const w=cv.width,h=cv.height;if(w<8||h<8)return;const px=new Uint8Array(4);let n=0;
+ for(const[x,y]of[[.5,.5],[.62,.4],[.3,.25],[.75,.6],[.45,.8]]){gl.readPixels(Math.floor(x*w),Math.floor(y*h),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(px[0]+px[1]+px[2]>24)n++}
+ if(n>=4){shownLive=true;top.classList.add('live')}}
+const now=()=>performance.now()/1000;
+let speed=1,pace=1;
+const STOP={stop:true};
+function tween(dur,fn){return new Promise((done,no)=>{if(st.abort){no(STOP);return}let t=0;const j=dt=>{if(st.abort){jobs.delete(j);no(STOP);return}t+=dt*speed*(st.running?pace:1);const x=Math.min(1,t/dur);fn&&fn(x);if(x>=1){jobs.delete(j);done()}};jobs.add(j);wake()})}
+const wait=d=>tween(d);
+
+/* ---------- sound, made here ---------- */
+let AC=null,master,noiseBuf,muted=false;
+function audio(){if(AC){AC.resume();return}AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.8;master.connect(AC.destination);
+ noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=b*.5+(Math.random()*2-1)*.5;d[i]=b*1.6}}
+function env(g,t,a,peak,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function noise(t,type,f0,f1,q,a,peak,d){const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+a+d);const g=AC.createGain();env(g,t,a,peak,d);s.connect(f).connect(g).connect(master);s.start(t,Math.random());s.stop(t+a+d+.05);return g}
+function tone(t,type,f0,f1,a,peak,d,out){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+a+d);const g=AC.createGain();env(g,t,a,peak,d);o.connect(g).connect(out||master);o.start(t);o.stop(t+a+d+.05)}
+const snd={
+ ink(){if(!AC)return;const t=AC.currentTime;for(let i=0;i<4;i++){const s=t+i*.11+Math.random()*.04;tone(s,'sine',210-i*18,70,.012,.22,.11);noise(s,'lowpass',900,240,2,.01,.16,.1)}},
+ rubber(d){if(!AC)return;const t=AC.currentTime;const g=noise(t,'bandpass',720,1150,1.6,d*.25,.3,d*.75);noise(t,'highpass',3200,2600,.7,d*.3,.05,d*.7);
+  const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=31;lg.gain.value=.09;l.connect(lg).connect(g.gain);l.start(t);l.stop(t+d);tone(t,'triangle',64,88,.1,.09,d*.8)},
+ lift(){if(!AC)return;const t=AC.currentTime;noise(t,'bandpass',260,2600,5,.3,.34,.12);tone(t+.34,'sine',150,520,.008,.2,.06);noise(t+.42,'bandpass',1800,900,3,.01,.12,.18);tone(t,'square',92,128,.02,.018,.3)},
+ paper(){if(!AC)return;const t=AC.currentTime;noise(t,'lowpass',500,1900,.6,.22,.34,.4);noise(t+.35,'lowpass',1400,380,.6,.1,.22,.5);noise(t+.1,'highpass',4200,2500,.5,.15,.03,.3)},
+ peg(){if(!AC)return;const t=AC.currentTime;for(const s of[0,.085]){tone(t+s,'triangle',1250,760,.002,.2,.045);noise(t+s,'bandpass',2900,2400,6,.002,.3,.04)}tone(t,'sine',190,120,.004,.14,.1)},
+ cord(){if(!AC)return;const t=AC.currentTime;noise(t,'bandpass',1500,520,2,.08,.26,.5);tone(t+.5,'sine',96,52,.02,.4,.5);noise(t+.55,'lowpass',900,200,.7,.4,.4,1.6)},
+ drip(){if(!AC)return;tone(AC.currentTime,'sine',900,320,.004,.09,.07)}
+};
+/* the machine's music: only in the whole run */
+let song=null;
+function hz(n){return 220*Math.pow(2,n/12)}
+function playRun(times){if(!AC)return;song=AC.createGain();song.gain.value=.9;song.connect(master);const t0=AC.currentTime+.05;
+ const roots=[-12,-12,-7,-7,-5,-5,-9,-9,-12,-7,-5,-2,0];let t=t0;
+ times.forEach((d,i)=>{const r=roots[i],beat=d/(d>2.6?4:d>1.7?3:2);
+  tone(t,'sine',hz(r-12),hz(r-12),.02,.34,d*.9,song);
+  for(let b=0;t+b*beat<t+d-.02;b++){const s=t+b*beat;tone(s,'sine',120,46,.004,b?.22:.42,.16,song);
+   [0,7,12,16,19][(i+b)%5];const n=r+[12,19,24,16,28][(i+b*2)%5];tone(s,'triangle',hz(n),hz(n),.006,.14,beat*.9,song);tone(s+beat/2,'triangle',hz(n+7),hz(n+7),.006,.06,beat*.6,song);
+   noise(s+beat/2,'highpass',6000,5000,1,.002,.05+i*.006,.05).connect(song)}
+  t+=d});
+ for(const n of[0,4,7,12])tone(t,'triangle',hz(n-12),hz(n-12),.05,.12,1.6,song)}
+function playAgentia(){if(!AC)return;song=AC.createGain();song.gain.value=1;song.connect(master);const t=AC.currentTime+.05;
+ const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(2600,t+3.6);f.connect(song);
+ for(const[n,at]of[[-24,0],[-17,0],[-12,.5],[-5,1.4],[0,2.2],[4,3.0],[7,3.6]])for(const det of[-.06,.07])tone(t+at,'sawtooth',hz(n+det),hz(n+det),1.3,.05,6.2-at,f);
+ for(const[n,at]of[[12,2.2],[19,3.0],[24,3.8]]){tone(t+at,'sine',hz(n),hz(n),.01,.14,2.6,song);tone(t+at,'sine',hz(n)*2.76,hz(n)*2.76,.01,.04,1.2,song)}}
+function hush(){if(AC&&song){const g=song;g.gain.setTargetAtTime(0,AC.currentTime,.1);song=null;setTimeout(()=>g.disconnect(),600)}}
+
+/* ---------- words ---------- */
+const words=$('#words'),say=$('#say');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+let shown=null;
+function show(k){shown=k;if(!k){words.innerHTML=say.innerHTML='<p class="psh-hint">Press a tin and print its flag. Project Agentia waits rolled on its own staff.</p>';return}
+ const p=P.find(p=>p.key===k);words.innerHTML=say.innerHTML=`<h2><a class="internal-link" data-href="${esc(p.page)}" href="${esc(p.page)}">${esc(p.name)}</a></h2><p class="psh-line">${esc(p.line)}</p><p class="psh-holds">${esc(p.holds)}</p>`}
+
+/* ---------- the work of the press ---------- */
+let queue=Promise.resolve(), busy=false, dragging=null, chosen=null, hoistTimer=0;
+const count=()=>K.filter(k=>st.hung[k]).length;
+function ropeState(){const full=count()===N;const some=count()>0,r=$('#rope');r.classList.toggle('ready',full);r.disabled=!some;r.querySelector('span').textContent=full?'Pull the rope':some?'Rope':'';
+ D.projects.slice(0,N).forEach((p,i)=>$('#tin'+i).classList.toggle('done',!!st.hung[p.key]||!!(st.bed&&st.bed.k===p.key)))}
+async function moveScreen(a){const a0=st.ang;if(a0===a)return;await tween(.75*Math.abs(a-a0)/UPA,x=>st.ang=lerp(a0,a,ease(x)))}
+async function hoist(fast){if(!st.bed||st.bed.hoist)return;clearTimeout(hoistTimer);const b=st.bed,i=K.indexOf(b.k);snd.paper();
+ b.hoist={i,t:0,back:fast?1:.6};let dr=0;
+ await tween(fast?1.0:1.9,x=>{b.hoist.t=x;if(x>dr&&x<.8){dr+=.11;const c=ink(b.k);st.drips.push({p:[lerp(bx,S.slots[i],x)+(Math.random()-.5)*.1,lerp(by,S.LY,x)-.1,lerp(.2,.6,x)],s:0,c,floor:.035});if(Math.random()<.5)snd.drip()}});
+ st.hung[b.k]={};st.swing[i]={a:.22,t:T};st.bed=null;snd.peg();ropeState();wake()}
+async function lay(k,from,fast){
+ if(st.bed)await hoist(true);
+ if(st.hung[k]){delete st.hung[k];ropeState()}
+ st.mesh={k,p:0};st.bead={k,v:.93,grow:0,from};await moveScreen(0);
+ st.knife={u:0,lift:.12};await tween(.18,x=>st.knife.lift=.12*(1-x));snd.ink();
+ await tween(fast?.35:.6,x=>{st.knife.u=ease(x);st.bead.grow=ease(x)});
+ await tween(.16,x=>st.knife.lift=.14*x);st.knife=null}
+const startY=()=>my0-.005, endY=()=>my1+.04;
+async function takeSqueegee(){st.pull={y:startY(),lift:.14};await tween(.3,x=>st.pull.lift=.14*(1-ease(x)));st.bead=null}
+function setPull(p){const y=lerp(startY(),endY(),p);st.pull.y=y;st.mesh.p=Math.max(st.mesh.p,clamp((my0-y+.02)/(my0-my1)))}
+async function stroke(from,dur){snd.rubber(dur*(1-from));await tween(dur*(1-from),x=>setPull(from+(1-from)*(x*.35+ease(x)*.65)));st.mesh.p=1}
+async function peel(fast){
+ await tween(fast?.15:.3,x=>st.pull.lift=.2*x);st.pull=null;
+ const k=st.mesh.k;st.bed={k,wet:1};show(k);st.mesh=null;snd.lift();st.threads=1;
+ await tween(fast?.6:1.15,x=>st.ang=UPA*(x<.25?x*.3:lerp(.075,1,ease((x-.25)/.75))));st.threads=0;ropeState()}
+function rest(){clearTimeout(hoistTimer);hoistTimer=setTimeout(()=>{if(!st.running&&!busy)run1(()=>hoist(false))},5200)}
+function run1(fn){if(st.running)return queue;busy=true;queue=queue.then(fn).catch(oops).then(()=>{busy=false;wake()});return queue}
+/* press a tin: ink, squeegee (yours if you take it), lift */
+let waiting=null;
+async function printOne(k,hand){
+ await lay(k);await takeSqueegee();
+ if(!dragging){await new Promise(go=>{waiting=go;const t=setTimeout(()=>{if(!dragging){waiting=null;go()}},hand?3500:1100)})}
+ waiting=null;
+ if(!st.pull)return;
+ const done=clamp((startY()-st.pull.y)/(startY()-endY()));await stroke(done,1.25);await peel();rest()}
+function press(k){if(st.running||st.rise||busy)return;if(!ready){show(k);return}audio();clearTimeout(hoistTimer);
+ if(st.bed&&st.bed.k===k){show(k);return}
+ run1(()=>printOne(k))}
+function takeDown(i){const k=K[i];if(!ready||busy||st.running||!st.hung[k])return;audio();run1(async()=>{
+ if(st.bed)await hoist(true);
+ st.bed={k,wet:.5,hoist:{i,t:1,back:.4}};delete st.hung[k];ropeState();snd.peg();snd.paper();await moveScreen(UPA);
+ await tween(1.3,x=>st.bed.hoist.t=1-x);st.bed.hoist=null;show(k);rest()})}
+
+/* Project Agentia */
+async function openAgentia(withMusic){if(st.ag>.99)return;snd.cord();if(withMusic)playAgentia();show('agentia');
+ await wait(.45);await tween(withMusic?4.6:3,x=>{st.ag=x<.7?Math.pow(x/.7,2.1)*.93:.93+.07*ease((x-.7)/.3);st.agLight=ease(x)});st.agSwing={a:.6,t:T};snd.paper();$('#agb').setAttribute('aria-pressed','true')}
+function agentiaPress(){if(st.running||st.rise)return;if(!ready){show('agentia');return}audio();if(st.ag>.99){show('agentia');st.agSwing={a:.3,t:T};snd.paper();wake()}else if(!busy)run1(()=>openAgentia(false))}
+
+/* ---------- the whole run ---------- */
+function look(to,d){const v0=V.slice();return tween(d,x=>{const e=ease(x);V=[lerp(v0[0],to[0],e),lerp(v0[1],to[1],e),lerp(v0[2],to[2],e)]})}
+const at=(p,z)=>{const q=proj(p);return[clamp(q[0],.5/z,1-.5/z),clamp(q[1],.5/z,1-.5/z),z]};
+const DUR=[3.5,3.0,2.7,2.4,2.2,2.0,1.7,1.5,1.4,1.4,1.4,1.5,1.9], FAST=1.45;
+async function wholeRun(){
+ if(st.running||busy||st.rise)return;if(!ready){o.open('Where the Projects stand');return}audio();clearTimeout(hoistTimer);st.running=true;top.classList.add('running');$('#run').disabled=true;
+ st.hung={};st.bed=null;st.ag=0;st.agLight=0;st.glow=0;ropeState();show(null);words.innerHTML='';
+ const call=$('#call');playRun(DUR);pace=FAST;
+ const bedC=[bx,by,.03];let prev=null;
+ for(let n=0;n<N;n++){const k=K[n],d=DUR[n],p=P[n];call.innerHTML='<h2>'+esc(p.name)+'</h2><p class="psh-line">'+esc(p.line)+'</p>';call.classList.add('on');
+  const t0=now();speed=1;
+  const full=(kind)=>({0:1.0,1:1,2:1})[kind];
+  if(n===0){look([.5,.5,1],.3);speed=1.25;await lay(k,prev);await takeSqueegee();await stroke(0,1.2);await peel();await hoist(false)}
+  else if(n===1){speed=1.3;look(at([bx,.2,.05],2.2),.9);await lay(k,prev);await takeSqueegee();look(at([bx,-.12,.05],2.0),1.1);await stroke(0,1.2);look([.5,.5,1],.8);await peel();await hoist(true)}
+  else if(n===2){speed=1.4;look([.5,.5,1],.3);await lay(k,prev,true);st.inset={k,p:0};snd.rubber(1.3);await tween(1.7,x=>st.inset.p=ease(x));await wait(.2);st.inset=null;st.mesh.p=1;await takeSqueegee();setPull(1);await peel(true);await hoist(true)}
+  else if(n===3){speed=1.5;await lay(k,prev,true);await takeSqueegee();await stroke(0,.9);look(at([bx,0,.25],2.1),.5);await peel();await wait(.3);look([.5,.5,1],.6);await hoist(true)}
+  else if(n===4){speed=1.6;await lay(k,prev,true);await takeSqueegee();await stroke(0,.9);await peel(true);
+    look(at([bx,.3,.6],1.7),.8);await hoist(false);look([.5,.5,1],.4)}
+  else{ /* faster and faster: the stroke from a new side each time, the colors dragging into each other */
+    speed=[1.9,2.1,2.3,2.4,2.4,2.4,2.3,1.9][n-5];
+    const z=[1.6,1.35,1.9,1.45,1.7,1.3,1.8,1.25][n-5];
+    const eye=[[bx,-.25,.05],[S.slots[n],S.LY,S.LZ-.2],[bx,.1,.1],[bx-.35,-.1,.1],[bx+.1,-.3,.05],[S.slots[n]-.2,S.LY,S.LZ-.25],[bx,.3,.15],[bx,0,.3]][n-5];
+    look(at(eye,z),.45);
+    await lay(k,prev,true);await takeSqueegee();
+    if(n===9){st.inset={k,p:0};snd.rubber(.6);await tween(.9,x=>st.inset.p=x);st.inset=null;setPull(1)}else await stroke(0,.95);
+    await peel(true);await hoist(true)}
+  prev=k;speed=1;const left=d-(now()-t0);if(left>0&&n<N-1)await wait(left)}
+ call.classList.remove('on');pace=1;
+ await look([.5,.5,1],.8);await tween(.9,x=>st.glow=x);for(let i=0;i<N;i++)st.swing[i]={a:.16,t:T+i*.05};
+ hush();await wait(.9);
+ await tween(1.0,x=>st.dim=x*.6);
+ look(at([S.staff[0]-.3,S.staff[1],.45],1.2),2.4);
+ await openAgentia(true);await wait(1.0);
+ await look([.5,.5,1],1.2);await tween(.8,x=>st.dim=.6*(1-x));
+ show('agentia');await wait(2.0);
+ await tween(.9,x=>st.rope=ease(x));
+ await goUp()}
+function calmDown(){ /* a stopped run stays on the page with what hangs */
+ st.abort=false;hush();if(st.bed){if(st.bed.hoist){st.hung[st.bed.k]={}}else st.hung[st.bed.k]={};st.bed=null}
+ Object.assign(st,{mesh:null,bead:null,knife:null,pull:null,inset:null,rise:null,threads:0,ang:UPA,dim:0,glow:0,rope:0,drips:[],running:false});
+ if(st.ag>0&&st.ag<1){st.ag=0;st.agLight=0}
+ V=[.5,.5,1];speed=1;pace=1;busy=false;$('#call').classList.remove('on');top.classList.remove('running','rising');$('#run').disabled=false;show(shown);ropeState();wake()}
+function stop(){if(!(st.running||st.rise)||st.abort)return;st.abort=true;hush();wake()}
+async function wholeRunSafe(){try{await wholeRun()}catch(e){if(e!==STOP)oops(e);calmDown()}}
+
+/* ---------- the rope: what hangs goes up into the hall ---------- */
+async function goUp(){
+ st.running=false;busy=true;clearTimeout(hoistTimer);snd.cord();top.classList.add('running','rising');V=[.5,.5,1];
+ const who=K.map(k=>!!st.hung[k]), ag=st.ag>.99||who.every(Boolean);
+ st.rise={t:0,fade:0,who,ag};snd.paper();win.setTimeout(()=>{if(st.rise)snd.paper()},500);
+ await tween(3.4,x=>st.rise.t=x*.999);
+ if(ag){snd.cord();await tween(2.6,x=>st.rise.t=.999+x*.721)}
+ /* the page opens on the brightest cloth: Agentia alone, the light behind it */
+ try{window.kmsHandover=Date.now()}catch(e){}
+ o.open('Where the Projects stand');
+ /* if the page is still here (a link the browser did not follow), put the shop back */
+ await wait(1.4);st.running=true;calmDown()}
+async function rise(){if(!count()||st.rise||busy||st.running)return;audio();try{await tween(.6,x=>st.rope=ease(x));await goUp()}catch(e){if(e!==STOP)oops(e);calmDown()}}
+
+/* ---------- hands ---------- */
+const pc=v=>(v*100).toFixed(3)+'%';
+/* edges, not heights: the piece sheet forces height:auto on every button */
+function place(el,x0,y0,x1,y1){Object.assign(el.style,{left:pc(x0),top:pc(y0),width:pc(x1-x0),bottom:pc(1-y1)});el.dataset.h=y1-y0}
+const hot=$('#hot');
+P.slice(0,N).forEach((p,i)=>{const b=doc.createElement('button');b.type='button';b.className='psh-tin psh-tin'+i;b.setAttribute('aria-label','Print the flag of '+p.name);
+ const[c,l,f]=S.tins[i],r=c[0]-l[0];place(b,c[0]-r,c[1]-r*ASP*.6,c[0]+r,Math.min(1,f[1]));b.innerHTML='<span>'+esc(p.name.replace(/^Project ?/,''))+'</span>';b.onclick=()=>press(p.key);hot.appendChild(b)});
+K.forEach((k,i)=>{const b=doc.createElement('button');b.type='button';b.className='psh-hung psh-hung'+i;b.setAttribute('aria-label','Take down the flag of '+P[i].name);
+ const a=proj([S.slots[i]-S.fw/2,S.LY,lineZ(S.slots[i])]),c=proj([S.slots[i]+S.fw/2,S.LY,lineZ(S.slots[i])-S.fw*2-.02]);place(b,a[0],a[1],c[0],c[1]);b.onclick=()=>takeDown(i);hot.appendChild(b)});
+{const[ax,ay,top,aw]=S.staff,a=proj([ax-aw/2,ay,top+.07]),c=proj([ax+aw/2,ay,.14]);const b=$('#agb');place(b,a[0],a[1],c[0],c[1]);b.onclick=agentiaPress}
+const sq=$('#sq');{const[x0,y0,x1,y1]=S.boxes.rest;place(sq,x0,y0,x1,y1)}
+function yAt(ev){const r=stage.getBoundingClientRect(),sy=(ev.clientY-r.top)/r.height;const a=proj([S.pull[0],startY(),S.pull[2]])[1],b=proj([S.pull[0],endY(),S.pull[2]])[1];return(sy-a)/(b-a)}
+function inMesh(ev){const r=stage.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height,a=meshPt(0,1),b=meshPt(1,0);return x>a[0]-.02&&x<b[0]+.02&&y>a[1]-.04&&y<b[1]+.04}
+let down=null;
+on(view,'pointerdown',ev=>{if(st.running||st.rise){stop();return}
+ if(st.pull&&st.mesh&&waiting&&(inMesh(ev)||ev.target===sq)){audio();dragging={off:yAt(ev),p:0};view.setPointerCapture(ev.pointerId);ev.preventDefault();snd.rubber(.5)}
+ else if(ev.target===sq&&!busy){audio();ev.preventDefault();clearTimeout(hoistTimer);const k=K.find(k=>!st.hung[k]&&!(st.bed&&st.bed.k===k))||K[0];run1(()=>printOne(k,true))}});
+let lastRub=0;
+on(view,'pointermove',ev=>{if(!dragging||!st.pull)return;const p=clamp(yAt(ev)-dragging.off);if(p>dragging.p){if(now()-lastRub>.28&&p-dragging.p>.004){snd.rubber(.4);lastRub=now()}dragging.p=p;setPull(p);wake()}
+ if(dragging.p>.96){dragging=null;waiting&&waiting()}});
+on(win,'pointerup',()=>{if(!dragging)return;dragging=null;waiting&&waiting()});
+on(sq,'keydown',ev=>{if(ev.key==='Enter'&&!busy){audio();run1(()=>printOne(K.find(k=>!st.hung[k])||K[0]))}});
+$('#run').onclick=()=>wholeRunSafe();
+$('#rope').onclick=rise;
+on(doc,'keydown',e=>{if(e.key==='Escape')stop()});
+on(root,'pointerdown',e=>{if((st.running||st.rise)&&!e.target.closest('.psh-view'))stop()},true);
+on(root,'click',e=>{const a=e.target.closest('a[data-href]');if(a){e.preventDefault();e.stopPropagation();o.open(a.getAttribute('data-href'),e)}});
+let ry=null;on($('#rope'),'pointerdown',e=>{ry=e.clientY});on(win,'pointerup',e=>{if(ry!==null&&e.clientY-ry>30)rise();ry=null});
+{const R=S.rope,y=lerp(R[1][1],R[2][1],.45);place($('#rope'),R[2][0]-.028,R[0][1],R[2][0]+.028,y+.085)}
+$('#mute').onclick=()=>{audio();muted=!muted;master.gain.value=muted?0:.8;$('#mute').textContent=muted?'Sound on':'Sound off'};
+/* the words lie on their pinned sheet; on a narrow window they go under the frame */
+function layout(){if(!visible())return;const c=S.sheet,x0=Math.max(c[0][0],c[3][0])+.008,x1=Math.min(c[1][0],c[2][0])-.008,y0=Math.max(c[2][1],c[3][1])+.014,y1=Math.min(c[0][1],c[1][1])-.008,w=stage.clientWidth;VIS=w?Math.min(1,view.clientWidth/w):1;
+ place(words,x0,y0,x1,y1);place($('#call'),x0,y0,x1,y1);top.style.setProperty('--wf',Math.max(17,Math.min(21,(x1-x0)*w/30))+'px');top.classList.toggle('tight',w<760);top.classList.toggle('small',(x1-x0)*w<400||(y1-y0)*w/ASP<290);
+ const two=(S.tins[1][0][0]-S.tins[0][0][0])*w<100;
+ P.slice(0,N).forEach((p,i)=>{const b=$('#tin'+i),h=b.dataset.h*w/ASP;b.style.setProperty('--lab',(h*(two&&i%2?.12:.66))+'px')});
+ wake()}
+const ro=new win.ResizeObserver(layout);ro.observe(view);ro.observe(stage);
+const seen=new win.IntersectionObserver(en=>{if(en.some(e=>e.isIntersecting))layout()});seen.observe(view);
+listen(cv);initGL();show(null);ropeState();layout();wake();
+win.press_test={st,go:press,run:wholeRunSafe,rise,stop,ag:agentiaPress,hangAll(){K.forEach(k=>st.hung[k]={});ropeState();wake()},get busy(){return busy||st.running},set speed(v){speed=v}};
+}
+/* Obsidian hands over an element that is not in the page yet, may give it no width, and may take it out and put it back:
+   build once, when it is really there; after that it only sleeps and wakes. */
+function mountPress(root,D,o){
+ const win=root.ownerDocument.defaultView;let done=false,timer=0,ro=null,n=0;
+ function go(){if(done||!root.isConnected||!root.clientWidth)return;done=true;if(ro)ro.disconnect();win.clearInterval(timer);
+  PressPiece(root,D,o).catch(e=>{root.dataset.err=String(e&&e.stack||e);console.error(e)})}
+ ro=new win.ResizeObserver(go);ro.observe(root);timer=win.setInterval(()=>{go();if(++n>2400)win.clearInterval(timer)},500);go();
+}
+KPiece.kinds.printshop = function (root, d, t) {
+  root.className = 'kpc kpc-printshop';
+  mountPress(root, d, { open: function (p, e) { if (window.app && window.app.workspace) window.app.workspace.openLinkText(p, '', !!(e && (e.ctrlKey || e.metaKey))); else if (d.ways && d.ways[p]) location.href = d.ways[p]; } });
+};
 
 
 for(const s of document.querySelectorAll('script.kpc-data')){const r=s.previousElementSibling,D=JSON.parse(s.textContent);KPiece(r,D);const way=()=>{for(const a of r.querySelectorAll('a[data-href]')){const u=(D.ways||{})[a.dataset.href];if(u!=null){a.setAttribute('href',u||'./');a.removeAttribute('data-href')}}};way();r.addEventListener('click',way,true);new MutationObserver(way).observe(r,{childList:true,subtree:true,attributes:true,attributeFilter:['data-href']})}

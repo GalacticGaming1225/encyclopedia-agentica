@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("ak",{"akrasia":[72],"aktion":[889],"aksumite":[1251],"aksum":[1251],"aka":[1766,2842,138,512,72,2183],"akropolis":[3622],"akershus":[4453],"akram":[4730],"ako":[5015],"akvarium":[5409]});
+window.SEARCH_SHARD("ak",{"akrasia":[72],"aktion":[889],"aksumite":[1251],"aksum":[1251],"aka":[1766,2857,138,512,72,2183],"akropolis":[3637],"akershus":[4468],"akram":[4745],"ako":[5030],"akvarium":[5424]});

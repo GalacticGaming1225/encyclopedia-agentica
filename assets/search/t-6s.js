@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("6s",{"6sided":[1468,3875]});
+window.SEARCH_SHARD("6s",{"6sided":[1468,3890]});

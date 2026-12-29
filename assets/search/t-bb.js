@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("bb",{"bbe":[1291],"bbc":[6890],"bboard":[7305]});
+window.SEARCH_SHARD("bb",{"bbe":[1291],"bbc":[2560,4345],"bboard":[7320]});
