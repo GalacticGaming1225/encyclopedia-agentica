@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("kc",{"kclssa":[1817]});
+window.SEARCH_SHARD("kc",{"kclssa":[1818]});

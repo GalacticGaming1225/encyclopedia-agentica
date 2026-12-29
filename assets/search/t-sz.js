@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("sz",{"szaaman":[648],"szymon":[1682],"szanto":[3209],"szkieletor2":[5765]});
+window.SEARCH_SHARD("sz",{"szaaman":[648],"szymon":[1683],"szanto":[3212],"szkieletor2":[5768]});

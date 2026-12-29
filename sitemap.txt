@@ -1489,6 +1489,7 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoni
 https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/enabling-and-inhibiting-conditions/
 https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/enforcing-written-rules/
 https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/epistemic-authority-and-deference/
+https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/epistemic-collapse/
 https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/epistemic-injustice/
 https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/epistemic-institutions/
 https://galacticgaming1225.github.io/encyclopedia-agentica/knowledge-and-reasoning/epistemic-usurpation/
@@ -2739,6 +2740,7 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/a
 https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/anger-and-aggression/
 https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/animal-minds/
 https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/animal-pain/
+https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/anti-agent-behavior/
 https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/anxiety-and-real-danger/
 https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/appeals-to-evolution/
 https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/architecture-marker/
@@ -2773,6 +2775,7 @@ https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/b
 https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/body-image/
 https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/body-schema/
 https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/born-baby-and-fetus-standing/
+https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/brain-rot-and-algorithmic-control/
 https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/branches-of-agency/
 https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/brute-emergence-objection/
 https://galacticgaming1225.github.io/encyclopedia-agentica/mind-and-experience/burdensome-forms-and-procedures/
