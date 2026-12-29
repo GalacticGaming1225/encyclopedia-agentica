@@ -8636,12 +8636,11 @@ function pressSound() {
 }
 KPiece.kinds["field-power"].sound = pressSound;
 
-/* field-reality: the sounding plate. A brass plate strewn with sand stands on a slate bench under one lamp,
-   and the twelve subjects are engraved on the rail beside it. Sand drawn by hand holds any shape until the bow
-   moves the plate; then it can rest only where the plate is still. A name asks the plate for its own figure,
-   and pressed again goes in. One switch sweeps every tone and opens a page.
-   d.title, d.first, d.way, d.plate:[{name, words, m, n, s, hz}]. */
-
+/* field-reality: the sounding plate of the film, under the reader's hand. A brass plate strewn with sand on slate, one lamp,
+   a bow at its edge, the twelve subjects engraved on brass tags beside it. Sand drawn by hand holds any shape until the bow
+   moves the plate; then it can rest only where the plate is still. A name asks the plate for its own figure, and pressed again
+   goes in. One plate sweeps every tone, lifts the sand into the turning world as the film does, and opens a page.
+   d.title, d.first, d.way, d.plate:[{name, words, m, n, s, hz}]; d.media (or the file media/field-reality.json): {still, sand}. */
 /* the standing wave of a square plate: cos(n pi x) cos(m pi y) + s cos(m pi x) cos(n pi y), x and y from 0 to 1 */
 var realityWave = {
   at: function (M, x, y) { var a = Math.PI * M.n, b = Math.PI * M.m; return Math.cos(a * x) * Math.cos(b * y) + M.s * Math.cos(b * x) * Math.cos(a * y); },
@@ -8659,283 +8658,396 @@ var realityWave = {
   }
 };
 
+/* The film's plate, sand, bow and lamp (plan/work/films/reality/scene.js), made to be worked by hand.
+   The shaders and the grain's motion are the film's. New here: a wide camera, brass name tags lying on the slate,
+   the plate's shadow, a finger in the sand. realityStage(canvas,o) draws only when asked; it holds no loop. */
+var realityStage = function (canvas, o) {
+  var gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  if (!gl) return null;
+  gl.getExtension('EXT_color_buffer_float'); gl.getExtension('OES_texture_float_linear');
+  var W = canvas.width, H = canvas.height, ss = o.ss || 1.3, SW = Math.round(W * ss), SH = Math.round(H * ss);
+  var FW = 2600, FH = 1100, N = 22000, dia = .0108;
+  var clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); }, sm = function (a, b, x) { var u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }, lerp = function (a, b, u) { return a + (b - a) * u; };
+  var seed = 17, R = function () { return (seed = seed * 16807 % 2147483647) / 2147483647; };
+
+  /* ---- the sand ---- */
+  var P = new Float32Array(N * 3), Q = new Float32Array(N * 3), V = new Float32Array(N * 3), TONE = new Float32Array(N), REST = new Float32Array(N), U = new Float32Array(N), HX = new Float32Array(N * 3);
+  var i;
+  for (i = 0; i < N; i++) { TONE[i] = R(); U[i] = R(); var x, y; do { x = R() * 2 - 1; y = R() * 2 - 1; } while (R() > .35 + .65 * (.5 + .5 * Math.sin(3.1 * x + 1.7 * Math.sin(2.3 * y)) * Math.cos(2.7 * y - x))); P[i * 3] = x * .985; P[i * 3 + 1] = y * .985; }
+  var G = 64, bins = new Uint16Array(G * G);
+  function binOf(j) { return clamp((P[j + 1] + 1) * G / 2 | 0, 0, G - 1) * G + clamp((P[j] + 1) * G / 2 | 0, 0, G - 1); }
+  function count() { bins.fill(0); for (var i = 0; i < N; i++) bins[binOf(i * 3)]++; }
+  // one thirtieth of a second of the plate. s: the stroke {m,n,s} or null; A its strength; since: seconds under the bow. returns grains still moving
+  function step(s, A, since) {
+    Q.set(P); count();
+    var SUB = 3, dt = 1 / 30 / SUB, grav = 5.2;
+    for (var k = 0; k < SUB; k++) for (var i = 0; i < N; i++) {
+      var j = i * 3, x = P[j], y = P[j + 1], z = P[j + 2], onPlate = z <= REST[i] + 1e-4 && V[j + 2] <= 0;
+      if (onPlate) {
+        V[j] *= .55; V[j + 1] *= .55; V[j + 2] = 0; z = REST[i];
+        if (s && A > .02) {
+          var M = s.m, Nn = s.n, S = s.s, a = Math.PI * Nn, b = Math.PI * M, u = (x + 1) / 2, v = (y + 1) / 2;
+          var cax = Math.cos(a * u), cbx = Math.cos(b * u), cay = Math.cos(a * v), cby = Math.cos(b * v), w = cax * cby + S * cbx * cay;
+          var gx = -a * Math.sin(a * u) * cby - S * b * Math.sin(b * u) * cay, gy = -b * cax * Math.sin(b * v) - S * a * cbx * Math.sin(a * v), g2 = gx * gx + gy * gy + 6;
+          var mag = Math.abs(w) * A, up, fly, dx, dy, l, far;
+          var wt = w - (U[i] - .5) * .012 * Math.sqrt(gx * gx + gy * gy);
+          if (R() < .00022) { x = R() * 1.9 - .95; y = R() * 1.9 - .95; z = REST[i] + .03 + .05 * R(); V[j] = V[j + 1] = 0; V[j + 2] = -.01; P[j] = x; P[j + 1] = y; P[j + 2] = z; Q[j] = x; Q[j + 1] = y; Q[j + 2] = z; continue; }
+          if (since < 1.0 && R() < .20 * (1 - since * .8)) { up = (.35 + .65 * R()) * (1 - since * .6); fly = 2 * up / grav; V[j] = ((R() - .5) * .16) / fly; V[j + 1] = ((R() - .5) * .16) / fly; V[j + 2] = up; }
+          else if (mag > .035 && R() < mag * 1.4 + .12) {
+            up = (.20 + .55 * R()) * Math.sqrt(Math.min(mag, 1.6)); fly = 2 * up / grav;
+            dx = -wt * gx / g2 * 2; dy = -wt * gy / g2 * 2; l = Math.sqrt(dx * dx + dy * dy); far = .55 / (M + Nn); if (l > far) { dx *= far / l; dy *= far / l; }
+            var pull = .55 + .5 * R(), jit = .05 * Math.min(mag, 1) + .004;
+            V[j] = (dx * pull + (R() - .5) * jit) / fly; V[j + 1] = (dy * pull + (R() - .5) * jit) / fly; V[j + 2] = up;
+          } else if (Math.abs(wt) * A > .004) { dx = -wt * gx / g2 * 2; dy = -wt * gy / g2 * 2; x += dx * .05 * A + (R() - .5) * .0014 * A; y += dy * .05 * A + (R() - .5) * .0014 * A; }
+        }
+      }
+      V[j + 2] -= grav * dt; x += V[j] * dt; y += V[j + 1] * dt; z += V[j + 2] * dt;
+      if (x < -.99) { x = -.99; V[j] *= -.4; } if (x > .99) { x = .99; V[j] *= -.4; } if (y < -.99) { y = -.99; V[j + 1] *= -.4; } if (y > .99) { y = .99; V[j + 1] *= -.4; }
+      var rh = x * x + y * y; if (rh < .0049) { var lr = Math.sqrt(rh) || 1e-3; x *= .07 / lr; y *= .07 / lr; }
+      if (z < REST[i]) { z = REST[i]; if (V[j + 2] < -.22) { V[j + 2] *= -.28; V[j] *= .5; V[j + 1] *= .5; } else V[j + 2] = 0; }
+      P[j] = x; P[j + 1] = y; P[j + 2] = z;
+    }
+    var air = 0;
+    for (var n = 0; n < N; n++) { var c = bins[binOf(n * 3)]; REST[n] += (U[n] * Math.min(.030, Math.max(0, c - 9) * .00042) - REST[n]) * .25; if (P[n * 3 + 2] > REST[n] + .006) air++; }
+    return air;
+  }
+  // the bow changes its note all at once: every grain is tossed, so no figure is made only of the last one's crossings
+  function toss(far) { for (var i = 0; i < N; i++) { var j = i * 3, up = .25 + .45 * R(), fly = 2 * up / 5.2; V[j] = (R() - .5) * far / fly; V[j + 1] = (R() - .5) * far / fly; V[j + 2] = up; P[j + 2] = Math.max(P[j + 2], REST[i] + .002); } }
+  // a finger through the sand, from a to b on the plate
+  function finger(ax, ay, bx, by) {
+    var rad = .05, d = Math.hypot(bx - ax, by - ay), steps = Math.max(1, Math.ceil(d / .015));
+    Q.set(P);
+    for (var k = 1; k <= steps; k++) { var fx = ax + (bx - ax) * k / steps, fy = ay + (by - ay) * k / steps;
+      for (var i = 0; i < N; i++) { var j = i * 3, dx = P[j] - fx, dy = P[j + 1] - fy, l = dx * dx + dy * dy;
+        if (l < rad * rad) { l = Math.sqrt(l) || .001; var out = rad * (1 + R() * .45); P[j] = clamp(fx + dx / l * out, -.99, .99); P[j + 1] = clamp(fy + dy / l * out, -.99, .99); P[j + 2] = Math.max(P[j + 2], R() * .022); V[j] = V[j + 1] = V[j + 2] = 0; } } }
+  }
+  function settleRest() { count(); for (var i = 0; i < N; i++) { var c = bins[binOf(i * 3)]; REST[i] = U[i] * Math.min(.030, Math.max(0, c - 9) * .00042); P[i * 3 + 2] = REST[i]; } Q.set(P); V.fill(0); }
+  // the figure is simply there (reduced motion)
+  function lay(M) { for (var i = 0; i < N; i++) { var q = o.wave.settle(M, R(), R(), 16); P[i * 3] = clamp(q[0] * 2 - 1 + (R() - .5) * .014, -.99, .99); P[i * 3 + 1] = clamp(q[1] * 2 - 1 + (R() - .5) * .014, -.99, .99); } settleRest(); }
+  function pack() { var a = new Int16Array(N * 2); for (var i = 0; i < N; i++) { a[i * 2] = Math.round(P[i * 3] * 32000); a[i * 2 + 1] = Math.round(P[i * 3 + 1] * 32000); } var b = new Uint8Array(a.buffer), s = ''; for (var k = 0; k < b.length; k += 8192) s += String.fromCharCode.apply(null, b.subarray(k, k + 8192)); return btoa(s); }
+  function unpack(s) { var t = atob(s), b = new Uint8Array(t.length); for (var k = 0; k < t.length; k++) b[k] = t.charCodeAt(k); var a = new Int16Array(b.buffer); for (var i = 0; i < N; i++) { P[i * 3] = a[i * 2] / 32000; P[i * 3 + 1] = a[i * 2 + 1] / 32000; } settleRest(); }
+  // the film's last movement: the sand leaves the plate and becomes a turning globe. g: seconds since it lifted
+  function globe(g) {
+    Q.set(P);
+    for (var i = 0; i < N; i++) { var j = i * 3, u = sm(U[i] * 1.0, 2.1 + U[i] * 1.2, g); if (u <= 0) continue;
+      var h = 1 - 2 * ((i + .5) / N), r = Math.sqrt(1 - h * h), rr = (i % 9 == 0) ? 1.0 + .38 * U[i] * U[i] : .80 + .05 * Math.sin(i);
+      var land = Math.sin(h * 7 + Math.cos(i * 2.399963) * 3) + Math.sin(i * 2.399963 * 3 + h * 4) * .7, lift = land > .3 ? 1.045 : 1;
+      var tx = Math.cos(i * 2.399963 + g * .2) * r * rr * lift, tz = h * rr * lift + 1.0, ty = Math.sin(i * 2.399963 + g * .2) * r * rr * lift;
+      var f = 1 - Math.pow(1 - u, 3), sw = (1 - f) * f * 2.2, cx = HX[j], cy = HX[j + 1];
+      P[j] = lerp(cx, tx, f) + (-cy) * sw * .5; P[j + 1] = lerp(cy, ty, f) + cx * sw * .5; P[j + 2] = lerp(HX[j + 2], tz, f); }
+  }
+  function hold() { HX.set(P); V.fill(0); }
+  function unhold() { P.set(HX); Q.set(HX); settleRest(); }
+
+  /* ---- matrices and camera ---- */
+  var sub = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }, cross = function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }, dot = function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }, norm = function (a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  var ASP = FW / FH;
+  function camAt(g) { // g 0: the page's view; 1: drawn back to see the globe
+    var el = lerp(57, 17, g) * Math.PI / 180, yaw = lerp(-.13, -.2, g), d = lerp(4.08, 7.3, g), tg = [lerp(.02, 0, g), lerp(-.10, 0, g), lerp(-.03, .86, g)];
+    var eye = [tg[0] + d * Math.cos(el) * Math.sin(yaw), tg[1] - d * Math.cos(el) * Math.cos(yaw), tg[2] + d * Math.sin(el)];
+    return { eye: eye, tg: tg, fov: 29, cx: lerp((1150 / FW) * 2 - 1, 0, g), cy: 0 };
+  }
+  var cam = camAt(0);
+  function basis(c) { var f = norm(sub(c.tg, c.eye)), r = norm(cross(f, [0, 0, 1])), u = cross(r, f); return { f: f, r: r, u: u, s: 1 / Math.tan(c.fov * Math.PI / 360) }; }
+  function view(c, mirror) { var k = basis(c), f = k.f, r = k.r, u = k.u, n = .05, fa = 40, s = k.s, eye = c.eye;
+    var v = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, eye), -dot(u, eye), dot(f, eye), 1];
+    var p = [s / ASP, 0, 0, 0, 0, s, 0, 0, -c.cx, -c.cy, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0], m = new Float32Array(16);
+    for (var col = 0; col < 4; col++) for (var row = 0; row < 4; row++) { var q = 0; for (var t = 0; t < 4; t++) q += p[t * 4 + row] * v[col * 4 + t]; m[col * 4 + row] = (mirror && col === 2) ? -q : q; }
+    return m; }
+  // where a point of the frame (0..2600, 0..1100) meets the level z
+  function ray(fx, fy, z, c) { c = c || cam; var k = basis(c), nx = fx / FW * 2 - 1, ny = 1 - fy / FH * 2;
+    var a = (nx - c.cx) * ASP / k.s, b = (ny - c.cy) / k.s, d = [k.f[0] + k.r[0] * a + k.u[0] * b, k.f[1] + k.r[1] * a + k.u[1] * b, k.f[2] + k.r[2] * a + k.u[2] * b], t = (z - c.eye[2]) / d[2];
+    return [c.eye[0] + d[0] * t, c.eye[1] + d[1] * t, z]; }
+  function screen(p) { var k = basis(cam), q = sub(p, cam.eye), zf = dot(q, k.f); return [((dot(q, k.r) / zf * k.s / ASP + cam.cx) + 1) * FW / 2, (1 - (dot(q, k.u) / zf * k.s + cam.cy)) * FH / 2]; }
+
+  /* ---- GL ---- */
+  function prog(vs, fs) { var p = gl.createProgram(); [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (t) { var h = gl.createShader(t[0]); gl.shaderSource(h, '#version 300 es\nprecision highp float;\n' + t[1]); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); }); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw Error(gl.getProgramInfoLog(p)); return p; }
+  var locs = new Map();
+  function loc(p, n) { var m = locs.get(p); if (!m) locs.set(p, m = {}); return n in m ? m[n] : (m[n] = gl.getUniformLocation(p, n)); }
+  function set(p, obj) { gl.useProgram(p); for (var k in obj) { var v = obj[k], l = loc(p, k); if (l === null) continue;
+    if (v.tex !== undefined) { gl.activeTexture(gl.TEXTURE0 + v.unit); gl.bindTexture(gl.TEXTURE_2D, v.tex); gl.uniform1i(l, v.unit); } else if (typeof v === 'number') gl.uniform1f(l, v); else if (v.length === 16) gl.uniformMatrix4fv(l, false, v); else gl['uniform' + v.length + 'fv'](l, v); } }
+  function tex(w, h, f, levels, min) { var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, levels, f, w, h); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, min === gl.NEAREST ? gl.NEAREST : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+  function fbo(w, h, depth, mip) { var t = tex(w, h, gl.RGBA16F, mip ? Math.floor(Math.log2(Math.min(w, h))) : 1, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR), f = gl.createFramebuffer(), d = null; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    if (depth) { d = tex(w, h, gl.DEPTH_COMPONENT24, 1, gl.NEAREST); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, d, 0); } return { f: f, t: t, d: d, w: w, h: h }; }
+  var scene = fbo(SW, SH, true), refl = fbo(1300, 550, true, true), shadow = fbo(o.sh || 2048, o.sh || 2048);
+  var NOISE = 'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n' +
+    'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}\n' +
+    'const vec3 L=normalize(vec3(-.62,.28,.56));\n' +
+    'vec3 sky(vec3 r){float a=smoothstep(.86,.985,dot(r,normalize(vec3(-.55,.55,.55)))), b=smoothstep(.80,.99,dot(r,normalize(vec3(.75,.45,.32)))), c=smoothstep(.55,1.,dot(r,normalize(vec3(.05,.9,.40))));\n' +
+    ' return vec3(.012,.018,.028)+vec3(2.3,2.0,1.6)*a+vec3(.20,.34,.62)*b*.8+vec3(.20,.17,.14)*c+vec3(.05,.07,.10)*max(r.z,0.);}\n';
+  var MESH = prog('layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float m;uniform mat4 VP;out vec3 P,N;out float M;void main(){P=p;N=n;M=m;gl_Position=VP*vec4(p,1.);}',
+    NOISE + `in vec3 P,N;in float M;uniform vec3 eye;uniform sampler2D sh,rf;uniform vec2 res;uniform float amp,time,dim,sel,gone,bon;uniform vec4 bsh;uniform vec3 mode;out vec4 o;
+float wv(vec2 q){float a=3.14159265*mode.y,b=3.14159265*mode.x;return cos(a*q.x)*cos(b*q.y)+mode.z*cos(b*q.x)*cos(a*q.y);}
+void main(){vec3 n=normalize(N),v=normalize(eye-P),c;int m=int(M+.5);
+  if(m>=9&&m<30&&gone>.99) discard;
+  if(m==0){
+    vec2 q=P.xy*.5+.5; float br=vn(vec2(P.x*3.,P.y*260.))*.6+vn(vec2(P.x*9.+7.,P.y*720.))*.4; float br2=vn(vec2(P.x*2.+3.,P.y*90.));
+    float scr=smoothstep(.9,1.,vn(vec2((P.x+P.y*.6)*2.,(P.y-P.x*.6)*190.)))*.5; float blot=vn(P.xy*2.3+4.)*.6+vn(P.xy*7.)*.4;
+    float fade=clamp(1.-fwidth(P.y)*220.,0.,1.);
+    vec3 nn=normalize(vec3(0.,(br-.5)*.22*fade+(br2-.5)*.05,1.));
+    if(amp>.001){float e=.004;vec2 g=vec2(wv(q+vec2(e,0))-wv(q-vec2(e,0)),wv(q+vec2(0,e))-wv(q-vec2(0,e)))/(2.*e);nn=normalize(nn+vec3(-g,0.)*amp*.0042*sin(time*23.));}
+    float pool=.22+1.0*exp(-dot(P.xy-vec2(-.25,.15),P.xy-vec2(-.25,.15))*.65);
+    vec3 base=mix(vec3(.42,.25,.065),vec3(.60,.40,.13),blot)*(.86+.28*br*fade+.14*(1.-fade));
+    float s=texture(sh,q).a; float lit=1.-clamp(s,0.,.88);
+    vec3 T=vec3(1,0,0), H=normalize(L+v); float th=dot(T,H); float an=pow(max(1.-th*th,0.),90.)*max(dot(nn,H),0.);
+    vec3 r=reflect(-v,nn); float fr=.55+.45*pow(1.-max(dot(nn,v),0.),3.);
+    c=base*(.05+.38*max(dot(nn,L),0.)*lit*pool)+base*an*.95*lit*pool+base*sky(normalize(r+vec3(0.,(br-.5)*.5,0.)))*fr*(.45+.4*pool);
+    vec2 sc=gl_FragCoord.xy/res; vec4 rr=vec4(0); for(int i=-3;i<=3;i++){rr+=textureLod(rf,sc+vec2((br-.5)*.002,float(i)*.0022),1.6);} rr/=7.;
+    c=mix(c,rr.rgb*vec3(.95,.76,.45),clamp(rr.a*.62*fr,0.,.7)); c+=vec3(.9,.7,.35)*scr*an*.6*fade;
+    c*=1.-.35*smoothstep(.985,1.,max(abs(P.x),abs(P.y))); c+=vec3(1.,.86,.55)*smoothstep(.978,.992,max(abs(P.x),abs(P.y)))*(1.-smoothstep(.992,1.,max(abs(P.x),abs(P.y))))*.35;
+    c*=1.-.45*(1.-smoothstep(.085,.17,length(P.xy-vec2(.025,-.015))));
+    c*=1.14;
+    { vec2 pa=P.xy-bsh.xy, ba=bsh.zw-bsh.xy; float t_=clamp(dot(pa,ba)/max(dot(ba,ba),1e-4),0.,1.); float d_=length(pa-ba*t_); c*=1.-.5*bon*(1.-smoothstep(.008,.07,d_)); }
+  } else if(m==1||m==2){
+    vec3 base=m==1?vec3(.55,.36,.12):vec3(.46,.31,.11); float br=vn(vec2(P.x*40.+P.y*40.,P.z*600.)); vec3 H=normalize(L+v);
+    c=base*(.12+.6*max(dot(n,L),0.))*(.85+.3*br)+base*sky(reflect(-v,n))*.8+vec3(1.,.9,.7)*pow(max(dot(n,H),0.),60.)*(m==2?1.8:.8)+(m==2?sky(reflect(-v,n))*.5+vec3(.25)*pow(abs(sin(atan(P.y,P.x)*30.)),8.)*max(dot(n,L),0.)*step(abs(n.z),.5):vec3(0));
+  } else if(m==8){ vec3 H=normalize(L+v); c=vec3(.012,.015,.022)*(.4+1.4*max(dot(n,L),0.))+sky(reflect(-v,n))*.008+vec3(.5,.55,.65)*pow(max(dot(n,H),0.),40.)*.04;
+  } else if(m==3){
+    float a=vn(P.xy*3.)*.5+vn(P.xy*13.)*.3+vn(P.xy*70.)*.2; c=vec3(.030,.040,.055)*(.5+a)*(.5+1.3*max(dot(n,L),0.));
+    c+=vec3(.05,.07,.10)*smoothstep(.93,1.,vn(P.xy*vec2(5.,60.)))*.5;
+    vec2 cast_=P.xy+L.xy/L.z*.62; vec2 d=abs(cast_)-vec2(1.0); c*=.28+.72*smoothstep(-.09,.22,max(d.x,d.y));
+    c*=exp(-dot(P.xy,P.xy)*.075);
+  } else if(m==30){ vec3 H=normalize(L+v); float a_=P.x*190.+P.y*130., b_=P.z*240.-P.y*90.;
+    vec3 pearl=.62+.38*cos(vec3(0.,2.1,4.2)+a_*.35+b_*.5+dot(v,n)*9.); c=mix(vec3(.62,.64,.66),pearl,.38)*(.7+.5*max(dot(n,L),0.))+vec3(1.)*pow(max(dot(n,H),0.),30.)*.6;
+  } else if(m==31){ float fz=vn(P.xy*420.)*.6+vn(P.xy*160.)*.4; c=vec3(.085,.014,.012)*(.55+.9*fz)*(.45+1.1*max(dot(n,L),0.));
+  } else if(m==32){ vec3 H=normalize(L+v), H2=normalize(normalize(vec3(.75,.45,.5))+v), rf_=reflect(-v,n); float tr=.9+.2*vn(vec2(length(P.xy)*900.,P.z*900.));
+    vec3 base=vec3(.58,.39,.13); c=base*(.07+.42*max(dot(n,L),0.))*tr+base*sky(rf_)*.85+vec3(1.,.9,.66)*pow(max(dot(n,H),0.),70.)*1.5+vec3(.35,.5,.85)*pow(max(dot(n,H2),0.),50.)*.35;
+  } else if(m>=10){ // a brass tag lying on the slate. N carries its own across, down and width over height
+    vec2 uv=N.xy; float as_=N.z; vec2 e=vec2(min(uv.x,1.-uv.x)*as_,min(uv.y,1.-uv.y)); float rim=min(e.x,e.y);
+    float on=abs(float(m-10)-sel)<.5?1.:0.;
+    float br=vn(vec2(uv.x*3.,uv.y*190.+float(m)*9.))*.6+vn(vec2(uv.x*14.,uv.y*60.))*.4; float blot=vn(vec2(uv.x*as_*1.7,uv.y*2.)+float(m)*3.);
+    vec3 base=mix(vec3(.105,.070,.024),vec3(.185,.128,.046),blot)*(.82+.36*br);
+    float lamp=.55+.65*exp(-dot(P.xy-vec2(-.25,.15),P.xy-vec2(-.25,.15))*.10);
+    c=base*(.40+.60*lamp)+vec3(.075,.052,.018)*smoothstep(.75,0.,abs(uv.x*.6+uv.y*.4-.28))*lamp;
+    float bev=1.-smoothstep(.05,.12,rim); float side=(uv.y<.5&&e.y<=e.x)||(uv.x<.5&&e.x<e.y)?1.:0.;
+    c=mix(c,side>.5?vec3(.55,.40,.17):vec3(.028,.018,.005),bev*.9);
+    if(m==22) for(int k=0;k<2;k++){vec2 s=vec2((uv.x-(k==0?0.:1.))*as_+(k==0?-.34:.34),uv.y-.5); float l=length(s); if(l<.10){c=mix(vec3(.55,.42,.18),vec3(.06,.04,.01),smoothstep(-.06,.09,s.x+s.y)); if(abs(s.x-s.y)<.018)c*=.25;}}
+    c=mix(c,c*vec3(2.5,2.2,1.6)+vec3(.09,.05,.0),on);
+  } else if(m==9){ c=vec3(.003,.004,.007);
+  } else {
+    vec3 H=normalize(L+v), H2=normalize(normalize(vec3(.75,.45,.5))+v), H3=normalize(normalize(vec3(.1,-.7,.7))+v);
+    if(m==5){ // horsehair: pale strands lying side by side
+      float x_=N.x*30.; float st=h21(vec2(floor(x_),3.)); float fr_=abs(fract(x_)-.5); float wob=vn(vec2(x_*.7,N.y*14.));
+      c=vec3(.80,.72,.54)*(.62+.34*st+.12*wob)*(1.-.22*smoothstep(.3,.5,fr_))*(.82+.18*sin(N.x*3.14159));
+    } else if(m==4){ // pernambuco under varnish
+      float g_=vn(vec2(P.y*9.+P.x*30.,(P.x+P.z)*520.)); vec3 base=mix(vec3(.030,.0065,.003),vec3(.095,.025,.008),g_);
+      c=base*(.35+1.1*max(dot(n,L),0.))+base*sky(reflect(-v,n))*.35+vec3(1.,.82,.6)*pow(max(dot(n,H),0.),90.)*.55+vec3(1.,.72,.45)*pow(max(dot(n,H3),0.),60.)*.32+vec3(.55,.7,1.)*pow(max(dot(n,H2),0.),60.)*.45;
+    } else if(m==6){ // ebony
+      c=vec3(.0022,.0017,.0017)*(.6+1.2*max(dot(n,L),0.))+sky(reflect(-v,n))*.006+vec3(.9,.92,1.)*pow(max(dot(n,H),0.),80.)*.12+vec3(.6,.7,.9)*pow(max(dot(n,H3),0.),40.)*.02;
+    } else { // silver
+      c=vec3(.34,.35,.38)*(.3+.8*max(dot(n,L),0.))+sky(reflect(-v,n))*.55+vec3(1.)*pow(max(dot(n,H),0.),30.)*.9+vec3(.8,.85,1.)*pow(max(dot(n,H3),0.),16.)*.35;
+    }
+  }
+  if(m>=9&&m<30) c=mix(c,vec3(.010,.014,.022),gone);
+  o=vec4(c*dim,1.);}`);
+  var SAND = prog(`layout(location=0) in vec3 p;layout(location=1) in vec3 q;layout(location=2) in float tone;uniform mat4 VP;uniform vec2 res;uniform float f,shadowPass,mir,globe,dia,shpx;out vec2 A,B;out float T,D,Sz,Z;out vec3 W3;
+void main(){float d=dia*(.7+.6*fract(tone*7.31))*(fract(tone*3.7)>.99?1.45:1.)*(1.+globe*.35);
+  if(shadowPass>.5){vec3 l=normalize(vec3(-.62,.28,.56));vec2 s=p.xy-l.xy*(max(p.z,0.)+d*.45)/l.z;gl_Position=vec4(s,0.,1.);Z=p.z;gl_PointSize=d*shpx*.5*(1.55+p.z*14.);A=B=vec2(0);T=tone;Sz=gl_PointSize;D=d;W3=p;return;}
+  vec3 pp=p+vec3(0,0,d*.45), qq=q+vec3(0,0,d*.45); if(mir>.5){pp.z=-pp.z;qq.z=-qq.z;}
+  vec4 a=VP*vec4(pp,1.),b=VP*vec4(mix(pp,qq,.32),1.); vec2 sa=(a.xy/a.w*.5+.5)*res, sb=(b.xy/b.w*.5+.5)*res;
+  if(length(sa-sb)>res.y*.12) sb=sa;
+  Sz=d*f/a.w; A=sa; B=sb; T=tone; D=d; W3=p; Z=p.z; vec2 mid=(sa+sb)*.5;
+  gl_Position=vec4((mid/res*2.-1.)*a.w, a.z, a.w); gl_PointSize=clamp(Sz*1.25+length(sa-sb),1.6,400.);}`,
+    NOISE + `in vec2 A,B;in float T,D,Sz,Z;in vec3 W3;uniform float shadowPass,dim,mir,globe,time;uniform vec3 eye;out vec4 o;
+void main(){
+  if(shadowPass>.5){vec2 c=gl_PointCoord*2.-1.;float a=smoothstep(1.,.15,length(c))*.80/(1.+Z*16.);if(Z>.5)a=0.;o=vec4(0,0,0,a);return;}
+  vec2 fc=gl_FragCoord.xy, ab=B-A; float h=clamp(dot(fc-A,ab)/max(dot(ab,ab),1e-4),0.,1.); vec2 d=(fc-A-ab*h)/max(Sz*.5,.8);
+  float an=atan(d.y,d.x); float rr=1.+.16*sin(an*2.+T*40.)+.12*sin(an*3.+T*91.)+.05*sin(an*5.+T*17.); float l=length(d)/rr; if(l>1.)discard;
+  float z=sqrt(max(0.,1.-l*l)); vec3 v=normalize(eye-W3); vec3 rt=normalize(cross(-v,vec3(0,0,1))), up=cross(rt,-v);
+  vec3 n=normalize(rt*d.x/rr+up*d.y/rr+v*z*1.1);
+  vec3 face=floor(n*2.2+T*9.); n=normalize(n+(vec3(h21(face.xz+T),h21(face.yz+3.),h21(face.xy+5.))-.5)*1.25);
+  float k=fract(T*13.7); vec3 base=k<.62?mix(vec3(.58,.43,.24),vec3(.80,.66,.44),fract(T*5.)):k<.80?vec3(.88,.84,.74):k<.92?vec3(.40,.23,.11):vec3(.10,.08,.08);
+  float dif=max(dot(n,L),0.), wrap=max(dot(n,L)*.5+.5,0.);
+  float pool=.35+1.05*exp(-dot(W3.xy-vec2(-.25,.15),W3.xy-vec2(-.25,.15))*.55); pool=mix(pool,1.15,globe);
+  vec3 c=base*(vec3(1.25,1.13,.95)*dif*.95*pool+vec3(.10,.14,.22)*wrap+vec3(.05,.05,.06));
+  c+=vec3(.55,.38,.14)*max(-n.z,0.)*.35*(1.-globe);
+  vec3 H=normalize(L+v); float glint=pow(max(dot(n,H),0.),40.); c+=vec3(1.,.96,.86)*glint*(k<.80&&k>.62?1.5:.3);
+  if(fract(T*41.)>.992) c+=vec3(2.2,2.0,1.6)*pow(max(sin(T*900.+time*5.+dot(v,vec3(30,17,9))),0.),30.);
+  if(globe>0.){c*=1.+.4*globe; float back=dot(normalize(W3-vec3(0,0,1.)+1e-4),v); c*=mix(1.,.30+.85*smoothstep(-.5,.7,back),globe); c+=vec3(.16,.28,.55)*pow(1.-abs(back),4.)*globe*.5;}
+  if(mir>.5) c*=.9;
+  o=vec4(c*dim,1.);}`);
+  var TRI = 'out vec2 u;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);u=p;gl_Position=vec4(p*2.-1.,0.,1.);}';
+  var POST = prog(TRI, NOISE + `in vec2 u;uniform sampler2D col,dep;uniform float focus,ap,time,globe;uniform vec2 res;out vec4 o;
+float lin(float d){float n=.05,f=40.;return 2.*n*f/(f+n-(d*2.-1.)*(f-n));}
+float coc(float z){return clamp(abs(z-focus)/z*ap*26.,0.,30.)*res.y/1620.;}
+void main(){float zc=lin(texture(dep,u).r),c0=coc(zc);vec3 sum=texture(col,u).rgb;float w=1.;vec3 glow=vec3(0);vec2 px=1./res; float R=30.*res.y/1620.;
+ float jit=h21(u*913.)*6.28;
+ for(int i=1;i<32;i++){float r=sqrt(float(i)/32.)*R,a=float(i)*2.39996+jit*.15;vec2 q=u+vec2(cos(a),sin(a))*r*px;float zs=lin(texture(dep,q).r),cs=coc(zs);if(zs>zc)cs=min(cs,c0*1.5+.5);float k=smoothstep(r-2.,r+1.,cs);sum+=mix(sum/w,texture(col,q).rgb,k);w+=1.;}
+ vec3 c=sum/w;
+ for(int i=0;i<24;i++){float r=(6.+float(i)*2.2)*res.y/1620.,a=float(i)*2.39996;vec3 s=texture(col,u+vec2(cos(a),sin(a))*r*px).rgb;glow+=max(s-1.,0.)/(1.+float(6+i*2)*.08);}
+ c+=glow*.05;
+ c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);
+ c=pow(clamp(c,0.,1.),vec3(1./2.05));
+ float lum=dot(c,vec3(.3,.6,.1)); c=mix(c,c*vec3(.86,.96,1.18),(1.-smoothstep(0.,.45,lum))*.6);
+ c*=1.-.45*smoothstep(.45,.80,length(u-.5));
+ c+=(h21(u*1620.)-.5)/255.;
+ o=vec4(c,1.);}`);
+  /* geometry */
+  function mesh() { var a = []; var v = function (p, n, m) { a.push(p[0], p[1], p[2], n[0], n[1], n[2], m); };
+    var quad = function (p, q, r, s, n, m) { v(p, n, m); v(q, n, m); v(r, n, m); v(p, n, m); v(r, n, m); v(s, n, m); };
+    var cyl = function (x, y, r, z0, z1, m, seg, cap) { for (var i = 0; i < seg; i++) { var a0 = i / seg * 6.28318, a1 = (i + 1) / seg * 6.28318, p = [x + Math.cos(a0) * r, y + Math.sin(a0) * r], q = [x + Math.cos(a1) * r, y + Math.sin(a1) * r];
+      var n0 = [Math.cos(a0), Math.sin(a0), 0], n1 = [Math.cos(a1), Math.sin(a1), 0]; v([p[0], p[1], z0], n0, m); v([q[0], q[1], z0], n1, m); v([q[0], q[1], z1], n1, m); v([p[0], p[1], z0], n0, m); v([q[0], q[1], z1], n1, m); v([p[0], p[1], z1], n0, m);
+      if (cap) { v([x, y, z1], [0, 0, 1], m); v([p[0], p[1], z1], [0, 0, 1], m); v([q[0], q[1], z1], [0, 0, 1], m); } } };
+    return { a: a, v: v, quad: quad, cyl: cyl }; }
+  // a flat plate whose outline on the screen is exactly the given rectangle of the frame
+  function tag(m, r, mat, z) { var c = camAt(0), x = r[0], y = r[1], w = r[2], h = r[3], k = w / h;
+    var p = [ray(x, y, z, c), ray(x + w, y, z, c), ray(x + w, y + h, z, c), ray(x, y + h, z, c)], uv = [[0, 0, k], [1, 0, k], [1, 1, k], [0, 1, k]];
+    [0, 1, 2, 0, 2, 3].forEach(function (j) { m.v(p[j], uv[j], mat); }); }
+  function shade(m, r, z) { var c = camAt(0), x = r[0] + 9, y = r[1] + 12, w = r[2], h = r[3];
+    m.quad(ray(x, y, z, c), ray(x + w, y, z, c), ray(x + w, y + h, z, c), ray(x, y + h, z, c), [0, 0, 1], 9); }
+  function world(top) { var m = mesh();
+    if (top) m.quad([-1, -1, 0], [1, -1, 0], [1, 1, 0], [-1, 1, 0], [0, 0, 1], 0);
+    else { m.quad([-1, -1, -.055], [1, -1, -.055], [1, -1, 0], [-1, -1, 0], [0, -1, 0], 1); m.quad([1, -1, -.055], [1, 1, -.055], [1, 1, 0], [1, -1, 0], [1, 0, 0], 1);
+      m.quad([1, 1, -.055], [-1, 1, -.055], [-1, 1, 0], [1, 1, 0], [0, 1, 0], 1); m.quad([-1, 1, -.055], [-1, -1, -.055], [-1, -1, 0], [-1, 1, 0], [-1, 0, 0], 1);
+      m.cyl(0, 0, .11, -.62, -.055, 8, 48, false); m.cyl(0, 0, .34, -.62, -.575, 8, 48, true);
+      m.quad([-9, -9, -.62], [9, -9, -.62], [9, 9, -.62], [-9, 9, -.62], [0, 0, 1], 3);
+      (o.tags || []).forEach(function (r, i) { shade(m, r, -.6195); });
+      (o.tags || []).forEach(function (r, i) { tag(m, r, 10 + i, -.60); });
+      knob(m); }
+    return m; }
+  // the bow: a violin bow laid across the right edge, its hair on the brass, frog toward the reader. draw: along its own length
+  var BOW = { c: [1.015, -.16, .022], d: [-.105, 1, .006], len: 1.74 };
+  function bowFrame(draw) {
+    var a = norm(BOW.d), g0 = [.93, 0, .37], k = dot(g0, a), g = norm([g0[0] - a[0] * k, g0[1] - a[1] * k, g0[2] - a[2] * k]), w = cross(a, g); if (w[2] < 0) w = [-w[0], -w[1], -w[2]];
+    var o = [BOW.c[0] + a[0] * (draw - BOW.len * .48), BOW.c[1] + a[1] * (draw - BOW.len * .48), BOW.c[2] + a[2] * (draw - BOW.len * .48)];
+    return { a: a, g: g, w: w, o: o, at: function (u, h, v) { return [o[0] + a[0] * u + g[0] * h + w[0] * v, o[1] + a[1] * u + g[1] * h + w[1] * v, o[2] + a[2] * u + g[2] * h + w[2] * v]; } };
+  }
+  function bowGeo(draw) { var m = mesh(), f = bowFrame(draw), L = BOW.len, i, k;
+    // how far the stick stands from the hair: high over the frog, nearest a little past the middle, up again at the head
+    var gap = function (u) { var s = u / L; return s < .6 ? lerp(.092, .044, Math.sin(s / .6 * 1.5708)) : lerp(.044, .066, Math.pow((s - .6) / .4, 2)); };
+    function tube(u0, u1, hf, rf, mat, seg, sides) { for (var i = 0; i < seg; i++) { var s0 = lerp(u0, u1, i / seg), s1 = lerp(u0, u1, (i + 1) / seg);
+      for (var k = 0; k < sides; k++) { var a0 = k / sides * 6.28318, a1 = (k + 1) / sides * 6.28318;
+        var pt = function (u, a) { return f.at(u, hf(u) + Math.cos(a) * rf(u), Math.sin(a) * rf(u)); }, n = function (a) { return [f.g[0] * Math.cos(a) + f.w[0] * Math.sin(a), f.g[1] * Math.cos(a) + f.w[1] * Math.sin(a), f.g[2] * Math.cos(a) + f.w[2] * Math.sin(a)]; };
+        m.v(pt(s0, a0), n(a0), mat); m.v(pt(s0, a1), n(a1), mat); m.v(pt(s1, a1), n(a1), mat); m.v(pt(s0, a0), n(a0), mat); m.v(pt(s1, a1), n(a1), mat); m.v(pt(s1, a0), n(a0), mat); } } }
+    // a flat shape seen from the side (u along, h from the hair), given thickness th
+    function slab(pts, th, mat) { var i, n = pts.length;
+      [1, -1].forEach(function (sg) { var no = [f.w[0] * sg, f.w[1] * sg, f.w[2] * sg]; for (i = 1; i < n - 1; i++) [pts[0], pts[i], pts[i + 1]].forEach(function (q) { m.v(f.at(q[0], q[1], th * sg), no, mat); }); });
+      for (i = 0; i < n; i++) { var p = pts[i], q = pts[(i + 1) % n], du = q[0] - p[0], dh = q[1] - p[1], l = Math.hypot(du, dh) || 1, nu = dh / l, nh = -du / l, no = [f.a[0] * nu + f.g[0] * nh, f.a[1] * nu + f.g[1] * nh, f.a[2] * nu + f.g[2] * nh];
+        m.quad(f.at(p[0], p[1], th), f.at(q[0], q[1], th), f.at(q[0], q[1], -th), f.at(p[0], p[1], -th), no, mat); } }
+    function disc(u, h, v, rad, mat) { for (var i = 0; i < 24; i++) { var a0 = i / 24 * 6.28318, a1 = (i + 1) / 24 * 6.28318; [[0, 0], [Math.cos(a0), Math.sin(a0)], [Math.cos(a1), Math.sin(a1)]].forEach(function (q) { m.v(f.at(u + q[0] * rad, h + q[1] * rad, v), f.w, mat); }); } }
+    // the hair: one flat ribbon, turned a little to the light. its own across and along stand where the normal would
+    var hw = .028, u0 = .2, u1 = L - .035;
+    for (i = 0; i < 24; i++) { var a = lerp(u0, u1, i / 24), b = lerp(u0, u1, (i + 1) / 24);
+      var p0 = f.at(a, -hw, -.007), p1 = f.at(b, -hw, -.007), p2 = f.at(b, .011, .007), p3 = f.at(a, .011, .007);
+      m.v(p0, [0, a, 0], 5); m.v(p1, [0, b, 0], 5); m.v(p2, [1, b, 0], 5); m.v(p0, [0, a, 0], 5); m.v(p2, [1, b, 0], 5); m.v(p3, [1, a, 0], 5); }
+    // the stick: dark varnished wood, tapering to the head
+    tube(.02, L - .02, gap, function (u) { return lerp(.0185, .0095, Math.pow(u / L, 1.4)); }, 4, 56, 14);
+    // silver winding and leather grip ahead of the frog
+    tube(.215, .33, gap, function () { return .0205; }, 7, 28, 14);
+    for (i = 0; i < 9; i++) tube(.217 + i * .0128, .223 + i * .0128, gap, function () { return .0213; }, 6, 1, 14);
+    tube(.33, .39, gap, function () { return .021; }, 6, 2, 14);
+    // the frog: black, with its thumb hollow, a silver ferrule where the hair leaves it, a silver slide under, and the pearl eye
+    var top = gap(.11) - .012;
+    slab([[.045, -.014], [.2, -.014], [.205, .012], [.17, .022], [.152, .045], [.168, top], [.05, top], [.035, .03]], .027, 6);
+    slab([[.188, -.018], [.212, -.018], [.212, .012], [.188, .012]], .0295, 7);
+    slab([[.05, -.021], [.188, -.021], [.188, -.012], [.05, -.012]], .022, 7);
+    disc(.108, .036, .0278, .024, 7); disc(.108, .036, .0284, .019, 30);
+    // the screw at the end: silver, with its ring of black
+    var gh = gap(0);
+    tube(-.035, .02, function () { return gh; }, function () { return .022; }, 7, 1, 8);
+    tube(-.05, -.035, function () { return gh; }, function () { return .02; }, 6, 1, 8);
+    tube(-.075, -.05, function () { return gh; }, function () { return .023; }, 7, 1, 8);
+    for (i = 0; i < 8; i++) { var a0 = i / 8 * 6.28318, a1 = (i + 1) / 8 * 6.28318; m.v(f.at(-.075, gh, 0), [-f.a[0], -f.a[1], -f.a[2]], 7); m.v(f.at(-.075, gh + Math.cos(a0) * .023, Math.sin(a0) * .023), [-f.a[0], -f.a[1], -f.a[2]], 7); m.v(f.at(-.075, gh + Math.cos(a1) * .023, Math.sin(a1) * .023), [-f.a[0], -f.a[1], -f.a[2]], 7); }
+    // the head: the stick turns down to the hair in a point, faced with ivory and silver
+    var th = gap(L);
+    slab([[L - .085, th - .008], [L - .02, th + .012], [L + .012, th - .006], [L + .006, .03], [L + .022, -.004], [L - .045, -.004], [L - .038, .026]], .0125, 4);
+    slab([[L - .05, -.012], [L + .024, -.012], [L + .022, -.003], [L - .047, -.003]], .0145, 7);
+    return m.a; }
+  // a turned brass knob on a felt washer
+  function knob(m) {
+    function lathe(prof, mat) { for (var i = 0; i < prof.length - 1; i++) { var r0 = prof[i][0], z0 = prof[i][1], r1 = prof[i + 1][0], z1 = prof[i + 1][1], dr = r1 - r0, dz = z1 - z0, l = Math.hypot(dr, dz) || 1;
+      for (var k = 0; k < 40; k++) { var a0 = k / 40 * 6.28318, a1 = (k + 1) / 40 * 6.28318;
+        var pt = function (r, z, a) { return [Math.cos(a) * r, Math.sin(a) * r, z]; }, n = function (a) { return [Math.cos(a) * dz / l, Math.sin(a) * dz / l, -dr / l]; };
+        m.v(pt(r0, z0, a0), n(a0), mat); m.v(pt(r0, z0, a1), n(a1), mat); m.v(pt(r1, z1, a1), n(a1), mat); m.v(pt(r0, z0, a0), n(a0), mat); m.v(pt(r1, z1, a1), n(a1), mat); m.v(pt(r1, z1, a0), n(a0), mat); } } }
+    lathe([[.068, 0], [.07, .007], [.064, .013], [.04, .014]], 31);
+    lathe([[.047, .012], [.05, .019], [.046, .026], [.028, .029], [.021, .038], [.02, .046], [.027, .053], [.038, .060], [.042, .069], [.039, .078], [.028, .086], [.014, .091], [0, .092]], 32);
+  }
+  function vao(data) { var v = gl.createVertexArray(); gl.bindVertexArray(v); var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
+    [[0, 3, 0], [1, 3, 12], [2, 1, 24]].forEach(function (q) { gl.enableVertexAttribArray(q[0]); gl.vertexAttribPointer(q[0], q[1], gl.FLOAT, false, 28, q[2]); }); return { v: v, b: b, n: data.length / 7 }; }
+  var topV = vao(world(true).a), restV = vao(world(false).a), bowV = vao([0, 0, 0, 0, 0, 0, 0]);
+  var sandV = gl.createVertexArray(); gl.bindVertexArray(sandV); var bp = gl.createBuffer(), bq = gl.createBuffer(), bt = gl.createBuffer();
+  [[bp, 0, 3, P], [bq, 1, 3, Q], [bt, 2, 1, TONE]].forEach(function (q) { gl.bindBuffer(gl.ARRAY_BUFFER, q[0]); gl.bufferData(gl.ARRAY_BUFFER, q[3], gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(q[1]); gl.vertexAttribPointer(q[1], q[2], gl.FLOAT, false, 0, 0); });
+  var nil = gl.createVertexArray();
+  // f: {M, amp, time, zc, away, globe, sel}
+  function draw(f) {
+    var g = f.globe || 0; cam = camAt(g);
+    var M = f.M || { m: 5, n: 3, s: 1 }, t = f.time || 0, amp = f.amp || 0, mode = [M.m, M.n, M.s];
+    var draw_ = f.zc === undefined ? 0 : f.zc + .04, bow = bowGeo(draw_ + g * 0);
+    if (g > .02) bow = [];
+    gl.bindBuffer(gl.ARRAY_BUFFER, bowV.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bow), gl.DYNAMIC_DRAW); bowV.n = bow.length / 7;
+    var bf = bowFrame(draw_), shade_ = function (u) { var q = bf.at(u, .03, 0); return [q[0] + .09 * Math.max(0, q[2]) / .56 + .022, q[1] - .03]; }, sa_ = shade_(0), sb_ = shade_(BOW.len);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferSubData(gl.ARRAY_BUFFER, 0, P); gl.bindBuffer(gl.ARRAY_BUFFER, bq); gl.bufferSubData(gl.ARRAY_BUFFER, 0, Q);
+    var VP = view(cam), VM = view(cam, true), tanf = Math.tan(cam.fov * Math.PI / 360), k;
+    var sandU = function (vp, w, h, extra) { var u = { VP: vp, res: [w, h], f: h / (2 * tanf), eye: cam.eye, dim: 1, globe: g, time: t, dia: dia, shadowPass: 0, mir: 0, shpx: shadow.w }; for (k in extra) u[k] = extra[k]; return u; };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadow.f); gl.viewport(0, 0, shadow.w, shadow.h); gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ZERO, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    set(SAND, sandU(VP, shadow.w, shadow.h, { shadowPass: 1 })); gl.bindVertexArray(sandV); gl.drawArrays(gl.POINTS, 0, N); gl.disable(gl.BLEND);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, refl.f); gl.viewport(0, 0, refl.w, refl.h); gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
+    var meshU = { bsh: [sa_[0], sa_[1], sb_[0], sb_[1]], bon: g > .02 ? 0 : 1, eye: cam.eye, dim: 1, res: [SW, SH], amp: amp, time: t, mode: mode, sel: f.sel === undefined ? -1 : f.sel, gone: Math.min(1, g * 9) };
+    set(MESH, { VP: VM, eye: [cam.eye[0], cam.eye[1], -cam.eye[2]], dim: 1, res: [refl.w, refl.h], amp: 0, time: t, mode: mode, sh: { tex: null, unit: 0 }, rf: { tex: null, unit: 1 } });
+        gl.bindVertexArray(bowV.v); gl.drawArrays(gl.TRIANGLES, 0, bowV.n); gl.bindVertexArray(restV.v); gl.drawArrays(gl.TRIANGLES, restV.n - studN, studN);
+    set(SAND, sandU(VM, refl.w, refl.h, { mir: 1 })); gl.bindVertexArray(sandV); gl.drawArrays(gl.POINTS, 0, N);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, refl.t); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, scene.f); gl.viewport(0, 0, SW, SH); gl.clearColor(.004, .006, .012, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    meshU.VP = VP; meshU.sh = { tex: shadow.t, unit: 0 }; meshU.rf = { tex: refl.t, unit: 1 };
+    set(MESH, meshU);
+    gl.bindVertexArray(topV.v); gl.drawArrays(gl.TRIANGLES, 0, topV.n); gl.bindVertexArray(restV.v); gl.drawArrays(gl.TRIANGLES, 0, restV.n); gl.bindVertexArray(bowV.v); gl.drawArrays(gl.TRIANGLES, 0, bowV.n);
+    set(SAND, sandU(VP, SW, SH, {})); gl.bindVertexArray(sandV); gl.drawArrays(gl.POINTS, 0, N);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST);
+    set(POST, { col: { tex: scene.t, unit: 0 }, dep: { tex: scene.d, unit: 1 }, focus: Math.hypot.apply(Math, sub(cam.tg, cam.eye)), ap: .22 + g * .3, time: t, globe: g, res: [W, H] }); gl.bindVertexArray(nil); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  var studN = (function () { var m = mesh(); knob(m); return m.a.length / 7; })();
+  return { gl: gl, N: N, toss: toss, step: step, finger: finger, lay: lay, pack: pack, unpack: unpack, globe: globe, hold: hold, unhold: unhold, draw: draw, ray: ray, screen: screen, settleRest: settleRest, restCam: function () { cam = camAt(0); },
+    screen: screen, pos: P, lose: function () { var e = gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); } };
+};
+
 KPiece.kinds["field-reality"] = function (root, d, t) {
   var P = "kpc-field-reality", e = t.esc, S = d.plate, calm = t.calm || matchMedia("(prefers-reduced-motion:reduce)").matches;
-  var LAST = { m: 5, n: 3, s: 1 };   // the quiet figure the sweep leaves behind
-  function link(page, text, cls) { return '<a class="internal-link ' + P + "-" + cls + '" data-href="' + e(page) + '" href="' + e(page) + '">' + e(text) + "</a>"; }
-  root.innerHTML = '<div class="' + P + '-lab"><div class="' + P + '-bed" aria-hidden="true"><canvas class="' + P + '-slate"></canvas></div>' +
-    '<p class="' + P + '-title">' + e(d.title) + "</p>" +
-    '<div class="' + P + '-card" aria-live="polite"></div>' +
-    '<div class="' + P + '-left"><div class="' + P + '-stage"><canvas class="' + P + '-ghost" aria-hidden="true"></canvas><canvas class="' + P + '-base" aria-hidden="true"></canvas><canvas class="' + P + '-wave" aria-hidden="true"></canvas><div class="' + P + '-gleam" aria-hidden="true"><i></i></div><canvas class="' + P + '-sand" role="img" aria-label="A brass plate strewn with sand"></canvas><canvas class="' + P + '-clamp" aria-hidden="true"></canvas><canvas class="' + P + '-bow" aria-hidden="true"></canvas></div>' +
-    '<button type="button" class="' + P + '-switch"><span class="' + P + '-knife" aria-hidden="true"><canvas class="' + P + '-slab"></canvas><canvas class="' + P + '-blade"></canvas><canvas class="' + P + '-jaws"></canvas></span><span class="' + P + '-label">Sweep every tone</span></button></div>' +
-    '<ol class="' + P + '-freq" aria-label="Frequency rail">' + S.map(function (s, i) {
-      return '<li><a class="internal-link ' + P + '-mark" data-i="' + i + '" data-href="' + e(s.name) + '" href="' + e(s.name) + '"><span>' + e(s.name) + "</span><small>" + Math.round(s.hz) + " Hz</small></a></li>"; }).join("") + "</ol>" +
-    link(d.way, d.way, "way") + "</div>";
+  var LAST = { m: 5, n: 3, s: 1 }, FINAL = { m: 7, n: 5, s: 1 };
+  var TAGS = S.map(function (s, i) { return [1925, 52 + i * 84, 655, 66]; }), SWEEP = [45, 950, 500, 92];
+  function link(page, inner, cls, more) { return '<a class="internal-link ' + P + "-" + cls + '" data-href="' + e(page) + '" href="' + e(page) + '"' + (more || "") + ">" + inner + "</a>"; }
+  function at(r) { return 'style="left:' + r[0] / 26 + "%;top:" + r[1] / 11 + "%;width:" + r[2] / 26 + "%;height:" + r[3] / 11 + '%"'; }
+  root.innerHTML = '<div class="' + P + '-lab"><div class="' + P + '-frame"><div class="' + P + '-view"><div class="' + P + '-scene">' +
+    '<img class="' + P + '-still" alt="A brass plate on slate, its sand standing in a figure, a violin bow at its edge">' +
+    '<div class="' + P + '-gl"></div><div class="' + P + '-plate" aria-hidden="true"></div>' +
+    '<div class="' + P + '-words"><p class="' + P + '-title">' + e(d.title) + '</p><div class="' + P + '-card" aria-live="polite"></div></div>' +
+    '<ol class="' + P + '-freq" aria-label="Subjects">' + S.map(function (s, i) {
+      return "<li " + at(TAGS[i]) + ">" + link(s.name, "<span>" + e(s.name) + "</span><small>" + Math.round(s.hz) + " Hz</small>", "mark", ' data-i="' + i + '"') + "</li>"; }).join("") + "</ol>" +
+    '<button type="button" class="' + P + '-switch" ' + at(SWEEP) + ">Sweep every tone</button></div></div></div>" +
+    link(d.way, e(d.way), "way", ' tabindex="-1" aria-hidden="true"') + "</div>";
   function $(c) { return root.querySelector("." + P + "-" + c); }
-  var lab = $("lab"), stage = $("stage"), base = $("base"), sand = $("sand"), clamp = $("clamp"), bow = $("bow"), card = $("card"), sw = $("switch"), way = $("way"),
-    slate = $("slate"), ghost = $("ghost"), gleam = $("gleam"), waveC = $("wave");
-  way.setAttribute("tabindex", "-1"); way.setAttribute("aria-hidden", "true");
+  var lab = $("lab"), scene = $("scene"), still = $("still"), holder = $("gl"), plate = $("plate"), card = $("card"), sw = $("switch"), way = $("way");
   var marks = [].slice.call(root.querySelectorAll("." + P + "-mark"));
+  var media = null, stage = null, canvas = null, saved = null, broken = false, cur = -1;
+  var fig = LAST, zc = -.04, drawnSel = -1;
 
-  // ---- where things stand on the stage ----
-  var W = 0, H = 0, K = 1, PW, PH, CX, Y0, TH, PER = .42, img = null, px32 = null, gs = 2, PADX = 0, PADY = 0;
-  function proj(u, v, z) { var w = 1 + PER * (1 - v); return [CX + (u - .5) * PW / w, Y0 + PH * v / w - (z || 0) / w]; }
-  function unproj(x, y) { var tt = (y - Y0) / PH, v = tt * (1 + PER) / (1 + tt * PER); return [.5 + (x - CX) * (1 + PER * (1 - v)) / PW, v]; }
+  // ---- the stills and the sand they were rendered from ----
+  var loading = (d.media ? Promise.resolve(d.media) : (window.app && window.app.vault
+    ? window.app.vault.adapter.read(window.app.vault.configDir + "/plugins/encyclopedia-rooms/media/field-reality.json").then(JSON.parse)
+    : fetch((document.body.dataset.root || "") + "assets/header/media/field-reality.json").then(function (r) { return r.json(); })))
+    .then(function (m) { media = m; still.src = m.still; return m; }, function () { broken = true; });
 
-  // ---- the sand ----
-  var N = 10000, ALL = 10000, X = new Float32Array(N), Y = new Float32Array(N), Z = new Float32Array(N), VX = new Float32Array(N), VY = new Float32Array(N), VZ = new Float32Array(N), TONE = new Uint8Array(N);
-  var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-  function sprinkle() {
-    var side = Math.ceil(Math.sqrt(N));
-    for (var i = 0; i < ALL; i++) { var k = (i * 7919) % N; TONE[i] = rnd() * 4 | 0; X[i] = Math.min(1, Math.max(0, (k % side + rnd() * 1.7 - .35) / side)); Y[i] = Math.min(1, Math.max(0, ((k / side | 0) + rnd() * 1.7 - .35) / side)); Z[i] = 0; }
+  // ---- the plate is made only when it is first wanted, and only where it can be seen ----
+  function engine() {
+    if (stage || broken || !media || !root.isConnected) return stage;
+    var w = scene.clientWidth; if (!w) return null;
+    canvas = document.createElement("canvas");
+    canvas.width = Math.max(900, Math.min(2600, Math.round(w * Math.min(1.5, window.devicePixelRatio || 1) * 1.1))); canvas.height = Math.round(canvas.width * 11 / 26);
+    canvas.setAttribute("aria-hidden", "true");
+    try { stage = realityStage(canvas, { wave: realityWave, tags: TAGS.concat([SWEEP]), ss: 1.35 }); } catch (x) { stage = null; }
+    if (!stage) { broken = true; return null; }
+    stage.unpack(saved || media.sand); stage.built = w;
+    canvas.addEventListener("webglcontextlost", function (ev) { ev.preventDefault(); if (stage) { saved = stage.pack(); drop(); } });
+    holder.appendChild(canvas);
+    return stage;
   }
-  function rgba(r, g, b, a) { return ((a << 24) | (b << 16) | (g << 8) | r) >>> 0; }
-  var LIGHT = [rgba(255, 250, 232, 255), rgba(248, 236, 204, 255), rgba(232, 218, 184, 255), rgba(255, 255, 248, 255)],
-      DARK = [rgba(186, 160, 108, 255), rgba(166, 139, 90, 255), rgba(146, 120, 76, 255), rgba(206, 186, 138, 255)], SHADE = rgba(14, 10, 0, 196);
-  var BINS = 120, bin = new Uint16Array(BINS * BINS), RISE = new Float32Array(N), dust = [];
-  for (var ri = 0; ri < N; ri++) RISE[ri] = .12 + .88 * Math.abs(Math.sin(ri * 12.9898) * 43758.5453 % 1);
-  function paint() {
-    if (!img) return;
-    px32.fill(0); bin.fill(0);
-    for (var b = 0; b < N; b++) bin[Math.min(BINS - 1, Y[b] * BINS | 0) * BINS + Math.min(BINS - 1, X[b] * BINS | 0)]++;
-    var w = img.width, h = img.height, i, j, x, y, o, p = PER, g = gs;
-    for (i = 0; i < N; i++) {
-      var v = Y[i], q = 1 / (1 + p * (1 - v)), sx = (PADX + CX + (X[i] - .5) * PW * q) * K, sy = (PADY + Y0 + PH * v * q) * K, pile = bin[Math.min(BINS - 1, v * BINS | 0) * BINS + Math.min(BINS - 1, X[i] * BINS | 0)] - 2, z = (Z[i] + (pile > 0 ? Math.min(pile, 16) * .5 * RISE[i] : 0)) * K;
-      x = sx | 0; y = (sy - z * q) | 0;
-      if (x < 1 || y < 1 || x >= w - 4 || y >= h - 4) continue;
-      // its shadow, falling down and to the right, farther off the higher it is
-      var hx = (sx + 1 + z * .45) | 0, hy = (sy + 1 + z * .2) | 0;
-      if (z > 40 * K) { hy = (sy + 2) | 0; hx = (sx + 14) | 0; }
-      if (hx > 0 && hx < w - 3 && hy > 0 && hy < h - 3 && (z <= 40 * K || !(i & 3))) { o = hy * w + hx; px32[o + 1] = SHADE; px32[o + w] = SHADE; px32[o + w + 1] = SHADE; }
-      o = y * w + x; var c = LIGHT[TONE[i]], k = DARK[TONE[i]];
-      px32[o] = c; px32[o + 1] = c; px32[o + w] = c; px32[o + w + 1] = k;
-      if (g > 2) { px32[o + 2] = c; px32[o + w + 2] = k; px32[o + 2 * w] = c; px32[o + 2 * w + 1] = k; }
-    }
-    var sg = sand.getContext("2d"); sg.putImageData(img, 0, 0);
-    for (var m = dust.length - 1; m >= 0; m--) { var p = dust[m]; p.x += p.vx; p.y += p.vy; p.vy += .012; p.a -= .022; if (p.a <= 0) { dust.splice(m, 1); continue; } sg.fillStyle = "rgba(255,236,200," + p.a.toFixed(2) + ")"; sg.fillRect((PADX + p.x) * K, (PADY + p.y) * K, p.r * K, p.r * K); }
+  function drop() { halt(); stage = null; if (canvas) canvas.remove(); canvas = null; lab.classList.remove(P + "-live", P + "-sweeping", P + "-world"); }
+  function paint(f) {
+    f = f || {}; f.M = f.M || fig; if (f.zc === undefined) f.zc = zc; if (f.sel === undefined) f.sel = cur; if (f.time === undefined) f.time = clock;
+    stage.draw(f); drawnSel = f.sel; lab.classList.add(P + "-live");
   }
-  // one frame of a plate that is sounding: each grain is thrown as far as the plate under it is moving
-  function shake(M, amp, dt) {
-    var a = Math.PI * M.n, b = Math.PI * M.m, fine = Math.pow((M.m * M.m + M.n * M.n) / 5, .3), kick = .03 / fine * amp * Math.sqrt(dt), pull = Math.min(.2, .034 * amp * dt), far = .25 / (M.m + M.n);
-    for (var i = 0; i < N; i++) {
-      var x = X[i], y = Y[i], cax = Math.cos(a * x), cbx = Math.cos(b * x), cay = Math.cos(a * y), cby = Math.cos(b * y), u = cax * cby + M.s * cbx * cay, au = u < 0 ? -u : u;
-      var gx = -a * Math.sin(a * x) * cby - M.s * b * Math.sin(b * x) * cay, gy = -b * cax * Math.sin(b * y) - M.s * a * cbx * Math.sin(a * y), g = gx * gx + gy * gy + 6;
-      var dx = -u * gx / g, dy = -u * gy / g, l = Math.sqrt(dx * dx + dy * dy);
-      if (l > far) { dx *= far / l; dy *= far / l; }
-      x += dx * pull * 1.6 + (Math.random() - .5) * (kick * au + .0006 * amp); y += dy * pull * 1.6 + (Math.random() - .5) * (kick * au + .0006 * amp);
-      X[i] = x < 0 ? -x : x > 1 ? 2 - x : x; Y[i] = y < 0 ? -y : y > 1 ? 2 - y : y;
-      if (au > .3 && Math.random() < .14 * amp) Z[i] = Math.max(Z[i], au * Math.random() * 22 * Math.min(1.5, amp));
-      else Z[i] *= .8;
-    }
-  }
-
-  // ---- the brass, the iron, the bow ----
-  function path(g, pts) { g.beginPath(); pts.forEach(function (p, i) { g[i ? "lineTo" : "moveTo"](p[0], p[1]); }); g.closePath(); }
-  function grad(g, x0, y0, x1, y1, stops) { var q = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(function (s, i) { q.addColorStop(i / (stops.length - 1), s); }); return q; }
-  function sized(c, w, h) { c.width = Math.round(w * K); c.height = Math.round(h * K); c.style.width = w + "px"; c.style.height = h + "px"; var g = c.getContext("2d"); g.setTransform(K, 0, 0, K, 0, 0); return g; }
-  function face() { return [proj(0, 0), proj(1, 0), proj(1, 1), proj(0, 1)]; }
-  function inset(u) { return [proj(u, u), proj(1 - u, u), proj(1 - u, 1 - u), proj(u, 1 - u)]; }
-  function blob(g, x, y, rx, ry, col, a) { g.save(); g.translate(x, y); g.scale(1, ry / rx); var q = g.createRadialGradient(0, 0, 0, 0, 0, rx); q.addColorStop(0, "rgba(" + col + "," + a + ")"); q.addColorStop(1, "rgba(" + col + ",0)"); g.fillStyle = q; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore(); }
-  function speck(g, x, y, r) { g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(x + 1, y + 1, r, r); g.fillStyle = rnd() < .5 ? "#f3e8c8" : "#cdbb8c"; g.fillRect(x, y, r, r); }
-  // cast iron: a dark body, a mottled skin, one lit edge
-  function cast(g, make, x0, x1, y0, y1) {
-    g.beginPath(); make(); g.fillStyle = grad(g, x0, y0, x1, y1, ["#6a7076", "#3a3e43", "#212327", "#0d0e10"]); g.fill();
-    g.save(); g.clip(); var area = Math.abs((x1 - x0) * (y1 - y0 || 30));
-    for (var i = 0; i < Math.min(2400, area / 3 + 300); i++) { g.fillStyle = rnd() < .45 ? "rgba(200,208,214,.14)" : "rgba(0,0,0,.35)"; g.fillRect(x0 + rnd() * (x1 - x0), Math.min(y0, y1) - 30 + rnd() * (Math.abs(y1 - y0) + 60), 1 + rnd(), 1 + rnd()); }
-    g.restore();
-  }
-  function drawStand(g, footY) {
-    var cw = PW * .075, R = PW * .3, hubY = footY - PW * .075, top = Y0 + PH * .7;
-    function leg(ax, ay, w, back) {
-      var fx = CX + ax, fy = footY + ay;
-      blob(g, fx + 9, fy + 7, w * 2.3, w * .8, "0,0,0", .85);
-      cast(g, function () { g.moveTo(CX - w * .55, hubY - w * .5); g.quadraticCurveTo(CX + ax * .55, hubY - w * .5 + ay * .15, fx - (ax < 0 ? -1 : 1) * w * .1, fy - w * .55); g.lineTo(fx + w * .2 * (ax < 0 ? -1 : 1), fy + w * .1); g.quadraticCurveTo(CX + ax * .5, hubY + w * 1.05 + ay * .3, CX + w * .5, hubY + w * .55); g.closePath(); }, Math.min(CX, fx) - w, Math.max(CX, fx) + w, hubY - w, fy + w);
-      g.strokeStyle = back ? "rgba(190,200,210,.22)" : "rgba(214,224,232,.5)"; g.lineWidth = 1.3; g.beginPath(); g.moveTo(CX, hubY - w * .48); g.quadraticCurveTo(CX + ax * .55, hubY - w * .5 + ay * .15, fx, fy - w * .55); g.stroke();
-      cast(g, function () { g.ellipse(fx, fy, w * .95, w * .42, 0, 0, 7); }, fx - w, fx + w, fy - w * .5, fy + w * .5);
-      g.strokeStyle = "rgba(214,224,232,.45)"; g.beginPath(); g.ellipse(fx, fy - 1, w * .85, w * .35, 0, 3.3, 5.9); g.stroke();
-    }
-    var lw = PW * .045;
-    leg(PW * .05, -PW * .085, lw * .7, true); leg(-R, PW * .012, lw, false); leg(R, PW * .022, lw, false);
-    // the hub, flanged, with its bolts
-    cast(g, function () { g.ellipse(CX, hubY + 4, cw * 1.35, cw * .5, 0, 0, 7); }, CX - cw * 1.4, CX + cw * 1.4, hubY - cw * .5, hubY + cw);
-    cast(g, function () { g.ellipse(CX, hubY - 4, cw * 1.2, cw * .42, 0, 0, 7); }, CX - cw * 1.2, CX + cw * 1.2, hubY - cw, hubY + cw * .4);
-    [-.82, .82].forEach(function (s) { g.fillStyle = "#14161a"; g.beginPath(); g.ellipse(CX + s * cw, hubY - 3, 5, 3.4, 0, 0, 7); g.fill(); g.fillStyle = "#8d949b"; g.beginPath(); g.ellipse(CX + s * cw - 1, hubY - 5, 4, 2.6, 0, 0, 7); g.fill(); });
-    // the turned pillar: steps, beads and a waist
-    var rows = [[top, .5], [hubY - PW * .12, .5], [hubY - PW * .112, .72], [hubY - PW * .098, .72], [hubY - PW * .09, .46], [hubY - PW * .05, .6], [hubY - PW * .03, .8], [hubY - PW * .02, .66], [hubY - 4, .95]];
-    g.beginPath(); rows.forEach(function (r, i) { g[i ? "lineTo" : "moveTo"](CX - cw * r[1], r[0]); }); rows.slice().reverse().forEach(function (r) { g.lineTo(CX + cw * r[1], r[0]); }); g.closePath();
-    g.fillStyle = grad(g, CX - cw * .9, 0, CX + cw * .9, 0, ["#0d0e10", "#5e656c", "#c3ccd4", "#4c5258", "#1c1e21", "#383c41", "#0b0c0e"]); g.fill();
-    rows.forEach(function (r, i) { if (!i) return; g.fillStyle = "rgba(0,0,0,.45)"; g.fillRect(CX - cw * r[1], r[0] - .5, cw * r[1] * 2, 1.4); g.fillStyle = "rgba(220,230,238,.28)"; g.fillRect(CX - cw * r[1], r[0] + 1, cw * r[1] * 1.3, 1); });
-    // the knurled clamp screw
-    var sy = Math.min(Y0 + PH + TH + PW * .03, hubY - PW * .15), sx = CX + cw * .46;
-    g.fillStyle = grad(g, 0, sy - 5, 0, sy + 5, ["#d8dfe4", "#6b7278", "#23262a"]); g.fillRect(sx, sy - 4.5, cw * .62, 9);
-    var kx = sx + cw * .62, kw = cw * .5, kh = cw * .72;
-    g.save(); g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 6; g.shadowOffsetY = 4; g.fillStyle = grad(g, 0, sy - kh / 2, 0, sy + kh / 2, ["#f4dc98", "#b79443", "#6d531c", "#2e2008"]); g.fillRect(kx, sy - kh / 2, kw, kh); g.restore();
-    for (var y = sy - kh / 2 + 1; y < sy + kh / 2 - 1; y += 3) { g.fillStyle = "rgba(40,26,0,.6)"; g.fillRect(kx + 1, y, kw - 2, 1.2); g.fillStyle = "rgba(255,240,190,.45)"; g.fillRect(kx + 1, y + 1.3, kw - 2, .8); }
-    g.fillStyle = "#d9bb68"; g.beginPath(); g.ellipse(kx + kw, sy, 3.5, kh / 2, 0, 0, 7); g.fill();
-  }
-  var WV = null;
-  function waveGrid() {
-    var x0 = CX - PW / 2, w = PW, h = PH, cw = Math.max(2, Math.round(w / 230 * 10) / 10), nx = Math.round(w / cw), ny = Math.round(h / cw);
-    waveC.width = nx; waveC.height = ny; waveC.style.left = x0 + "px"; waveC.style.top = Y0 + "px"; waveC.style.width = w + "px"; waveC.style.height = h + "px";
-    var U = new Float32Array(nx * ny), V = new Float32Array(nx * ny), inside = new Uint8Array(nx * ny);
-    for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) { var q = unproj(x0 + (i + .5) * w / nx, Y0 + (j + .5) * h / ny), k = j * nx + i; U[k] = q[0]; V[k] = q[1]; inside[k] = q[0] >= .013 && q[0] <= .987 && q[1] >= .013 && q[1] <= .987 ? 1 : 0; }
-    WV = { g: waveC.getContext("2d"), nx: nx, ny: ny, x: x0, w: w, h: h, U: U, V: V, inside: inside, F: {}, img: null };
-    WV.img = WV.g.createImageData(nx, ny); if (PRE) { PRE.lit = 0; setTimeout(later, 30); }
-  }
-  function still() { if (WV) { WV.g.clearRect(0, 0, WV.nx, WV.ny); WV.drawn = 0; WV.last = null; } }
-  function field(M) {
-    var key = M.m + "," + M.n + "," + M.s, F = WV.F[key]; if (F) return F;
-    var n = WV.nx * WV.ny, a = Math.PI * M.n, b = Math.PI * M.m, norm = Math.sqrt(a * a + b * b);
-    F = WV.F[key] = { u: new Float32Array(n), s: new Float32Array(n) };
-    for (var i = 0; i < n; i++) {
-      var x = WV.U[i], y = WV.V[i];
-      F.u[i] = Math.abs(realityWave.at(M, x, y));
-      var gx = -a * Math.sin(a * x) * Math.cos(b * y) - M.s * b * Math.sin(b * x) * Math.cos(a * y), gy = -b * Math.cos(a * x) * Math.sin(b * y) - M.s * a * Math.cos(b * x) * Math.sin(a * y);
-      F.s[i] = (gx * .75 + gy * .66) / norm;
-    }
-    return F;
-  }
-  function swell(M, amp, now) {
-    if (!WV) return;
-    if (WV.last === M && now - WV.drawn < 28) return;
-    WV.last = M; WV.drawn = now; WV.ph = -(WV.ph || 1);
-    var i, n = WV.nx * WV.ny, F = field(M);
-    var d = WV.img.data, ph = WV.ph * (.7 + .3 * Math.sin(now / 90)), A = Math.min(1, amp);
-    for (i = 0; i < n; i++) {
-      var o = i * 4;
-      if (!WV.inside[i]) { d[o + 3] = 0; continue; }
-      var au = F.u[i], l = F.s[i] * ph, al;
-      if (au < .16) { d[o] = 36; d[o + 1] = 20; d[o + 2] = 0; al = (1 - au / .16) * .5; }
-      else if (l > 0) { d[o] = 255; d[o + 1] = 246; d[o + 2] = 204; al = Math.min(.8, l * l * .65 + l * .22); }
-      else { d[o] = 52; d[o + 1] = 30; d[o + 2] = 0; al = Math.min(.62, -l * .55); }
-      d[o + 3] = al * A * 255;
-    }
-    WV.g.putImageData(WV.img, 0, 0);
-  }
-  function drawBase() {
-    var g = sized(base, W, H), keep = seed; seed = 91;
-    var F = face(), A = F[0], B = F[1], C = F[2], D = F[3], footY = H - PW * .06, i, x, y, l, r, p;
-    // the plate's shadow on the bench
-    g.save(); g.shadowColor = "rgba(0,0,0,.8)"; g.shadowBlur = 30; g.shadowOffsetX = W * 2 + 20; g.shadowOffsetY = 40; path(g, [[A[0] - W * 2, A[1]], [B[0] - W * 2, B[1]], [C[0] - W * 2, C[1]], [D[0] - W * 2, D[1]]]); g.fillStyle = "#000"; g.fill(); g.restore();
-    drawStand(g, footY);
-    for (i = 0; i < 190; i++) { var side = rnd(); x = side < .3 ? D[0] - rnd() * rnd() * 46 : side < .45 ? C[0] + rnd() * rnd() * 40 : CX + (rnd() - .5) * PW * 1.1; y = side < .45 ? Y0 + PH * (.55 + rnd() * .55) : footY - PW * .07 + (rnd() - .35) * PW * .11; speck(g, x, y, rnd() < .12 ? 2.4 : 1.4); }
-    // the thickness of the plate: a dark milled face between two bright chamfers
-    path(g, [D, C, [C[0] - 3, C[1] + TH], [D[0] + 3, D[1] + TH]]); g.fillStyle = grad(g, D[0], 0, C[0], 0, ["#8a641c", "#e0b84e", "#60440e", "#a57e28", "#372604"]); g.fill();
-    g.save(); g.clip(); for (i = 0; i < 1100; i++) { x = D[0] + rnd() * PW; g.fillStyle = rnd() < .5 ? "rgba(255,238,170,.14)" : "rgba(0,0,0,.2)"; g.fillRect(x, D[1] + rnd() * TH, 5 + rnd() * 30, .8); } g.restore();
-    g.fillStyle = grad(g, D[0], 0, C[0], 0, ["#fff5c8", "#ffffff", "#e6c260", "#fff3bc", "#96721f"]); g.fillRect(D[0], D[1] - 1.2, C[0] - D[0], 3.6);
-    g.fillStyle = grad(g, D[0], 0, C[0], 0, ["#e8c35c", "#ffe48c", "#735214", "#c49b38", "#503806"]); g.fillRect(D[0] + 3, D[1] + TH - 2.6, C[0] - D[0] - 6, 2.4);
-    // the face: warm yellow brass
-    path(g, F); g.save(); g.fillStyle = grad(g, A[0], A[1], C[0], C[1], ["#d3ab4a", "#b58c30", "#9c7624", "#ad862e", "#7a5a16"]); g.fill(); g.clip();
-    var c = proj(.5, .5), sq = PH / PW * .92;
-    // turned on a lathe: two soft fans of light, and very fine rings
-    if (g.createConicGradient) { g.save(); g.translate(c[0], c[1]); g.scale(1, sq); var cg = g.createConicGradient(-2.35, 0, 0), a = function (v) { return "rgba(255,240,180," + v + ")"; }; [[0, .34], [.07, .12], [.16, 0], [.34, 0], [.43, .1], [.5, .28], [.57, .1], [.66, 0], [.84, 0], [.93, .12], [1, .34]].forEach(function (s) { cg.addColorStop(s[0], a(s[1])); }); g.fillStyle = cg; g.fillRect(-PW, -PW, PW * 2, PW * 2); g.restore(); }
-    for (r = 6, i = 0; r < PW * .76; r += 1.7, i++) { g.strokeStyle = i % 2 ? "rgba(255,240,184," + (.05 + rnd() * .07) + ")" : "rgba(70,42,0," + (.05 + rnd() * .08) + ")"; g.lineWidth = .7; g.beginPath(); g.ellipse(c[0], c[1], r, r * sq, 0, 0, 7); g.stroke(); }
-    for (i = 0; i < 5000; i++) { g.fillStyle = rnd() < .5 ? "rgba(255,242,190,.08)" : "rgba(60,36,0,.1)"; g.fillRect(D[0] + rnd() * PW, Y0 + rnd() * PH, 1, 1); }
-    for (i = 0; i < 26; i++) { x = D[0] + rnd() * PW; y = Y0 + rnd() * PH; l = 5 + rnd() * rnd() * 50; var an = rnd() * 6.283; g.lineWidth = .6; g.strokeStyle = "rgba(255,246,200,.22)"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(an) * l, y + Math.sin(an) * l * .6); g.stroke(); }
-    // patina where no cloth reaches: the four corners and the seat of the screw
-    F.forEach(function (q) { blob(g, q[0], q[1], PW * .15, PW * .1, "48,30,6", .72); });
-    g.save(); g.translate(c[0], c[1]); g.scale(1, sq); var ring = g.createRadialGradient(0, 0, PW * .02, 0, 0, PW * .115); ring.addColorStop(0, "rgba(40,24,2,.8)"); ring.addColorStop(.55, "rgba(66,42,6,.38)"); ring.addColorStop(1, "rgba(66,42,6,0)"); g.fillStyle = ring; g.fillRect(-PW * .13, -PW * .13, PW * .26, PW * .26); g.restore();
-    var lamp = g.createRadialGradient(A[0] + PW * .06, A[1] + PH * .2, 0, A[0] + PW * .06, A[1] + PH * .2, PW * 1.05); lamp.addColorStop(0, "rgba(255,240,188,.22)"); lamp.addColorStop(.45, "rgba(255,230,160,0)"); lamp.addColorStop(1, "rgba(30,14,0,.34)"); g.fillStyle = lamp; g.fillRect(0, 0, W, H);
-    g.restore();
-    // the chamfer round the face
-    var I = inset(.013);
-    [[0, 1, "rgba(255,250,214,.85)"], [3, 0, "rgba(255,246,196,.7)"], [1, 2, "rgba(36,28,4,.7)"], [2, 3, "rgba(255,246,190,.55)"]].forEach(function (s) { path(g, [F[s[0]], F[s[1]], I[s[1]], I[s[0]]]); g.fillStyle = s[2]; g.fill(); });
-    g.lineWidth = 1; g.strokeStyle = "rgba(30,22,0,.55)"; path(g, I); g.stroke();
-    blob(g, D[0] + 3, D[1], 26, 7, "255,255,240", .95); blob(g, A[0] + 6, A[1] + 1, 18, 5, "255,255,240", .7);
-    seed = keep;
-    // the ghost of the plate, seen only when it shivers hard
-    var gg = ghost.getContext("2d"); ghost.width = base.width; ghost.height = base.height; ghost.style.width = base.style.width; ghost.style.height = base.style.height; gg.drawImage(base, 0, 0);
-    gleam.style.width = W + "px"; gleam.style.height = H + "px";
-    gleam.style.clipPath = "polygon(" + inset(.015).map(function (q) { return q[0].toFixed(1) + "px " + q[1].toFixed(1) + "px"; }).join(",") + ")";
-    var rz = sized(clamp, W, H);
-    for (i = 0; i < 130; i++) { p = proj(1 - rnd() * rnd() * .09, .6 + (rnd() - .5) * .28); rz.fillStyle = "rgba(255," + (225 + rnd() * 25 | 0) + ",180," + (.25 + rnd() * .5) + ")"; rz.fillRect(p[0], p[1], rnd() < .1 ? 2 : 1, 1); }
-    // the clamp at the centre: washer, knurled brass nut, slotted stud
-    var k = rz, R = PW * .046, lift = R * .62;
-    function disc(x, y, rx, fill) { k.beginPath(); k.ellipse(x, y, rx, rx * .74, 0, 0, 7); k.fillStyle = fill; k.fill(); }
-    k.save(); k.shadowColor = "rgba(0,0,0,.75)"; k.shadowBlur = 9; k.shadowOffsetX = 8; k.shadowOffsetY = 8; disc(c[0], c[1], R, "#222529"); k.restore();
-    disc(c[0], c[1] - 2, R, grad(k, c[0] - R, c[1] - R, c[0] + R, c[1] + R, ["#d7dde2", "#5a6066", "#191b1e"]));
-    for (i = 0; i < 40; i++) { var t2 = i / 40 * 6.283, co = Math.cos(t2), si = Math.sin(t2); if (si < -.15) continue; k.strokeStyle = i % 2 ? "#f6dd96" : "#5d4514"; k.lineWidth = 2.4; k.beginPath(); k.moveTo(c[0] + co * R * .68, c[1] - 3 + si * R * .5); k.lineTo(c[0] + co * R * .68, c[1] - lift + si * R * .5); k.stroke(); }
-    disc(c[0], c[1] - lift, R * .68, grad(k, c[0] - R, c[1] - R, c[0] + R, c[1] + R, ["#fff0bc", "#c2a250", "#4d3c10"]));
-    disc(c[0], c[1] - lift - 2, R * .3, grad(k, c[0] - R * .4, c[1] - R, c[0] + R * .4, c[1], ["#eef2f4", "#6d747a"]));
-    k.strokeStyle = "rgba(20,14,0,.85)"; k.lineWidth = Math.max(1.6, R * .1); k.beginPath(); k.moveTo(c[0] - R * .24, c[1] - lift + R * .12); k.lineTo(c[0] + R * .24, c[1] - lift - R * .24); k.stroke();
-  }
-  // the bench: a slab of slate, cleft and worn, running out into the dark
-  function drawSlate() {
-    var w = lab.clientWidth, h = 1600; if (!w) return;   // drawn once for the width: nothing on it moves when the card grows
-    var g = sized(slate, w, h), keep = seed, i, x, y, l; seed = 17;
-    g.fillStyle = grad(g, 0, 0, w, h, ["#3a4145", "#2a3034", "#1c2124", "#121619"]); g.fillRect(0, 0, w, h);
-    for (i = 0; i < 90; i++) { x = rnd() * w; y = rnd() * h; blob(g, x, y, 30 + rnd() * 150, 8 + rnd() * 40, i % 2 ? "150,168,176" : "0,0,0", i % 2 ? .07 : .2); }
-    for (i = 0; i < 420; i++) { x = rnd() * w; y = rnd() * h; l = 10 + rnd() * rnd() * 150; var d = l * .16 + (rnd() - .5) * 5; g.lineWidth = .5 + rnd() * 1.3; g.strokeStyle = "rgba(0,0,0,.34)"; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y + d * .2, x + l, y + d); g.stroke(); g.strokeStyle = "rgba(180,196,204,.12)"; g.beginPath(); g.moveTo(x, y + 1.6); g.quadraticCurveTo(x + l / 2, y + d * .2 + 1.6, x + l, y + d + 1.6); g.stroke(); }
-    for (i = 0; i < w * h / 55; i++) { g.fillStyle = rnd() < .42 ? "rgba(190,204,212,.15)" : "rgba(0,0,0,.26)"; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 1.3, 1); }
-    for (i = 0; i < 26; i++) { x = rnd() * w; y = rnd() * h; var a = rnd() - .5; l = 20 + rnd() * 70; g.lineWidth = .7; g.strokeStyle = "rgba(205,216,222,.25)"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
-    var sr = stage.getBoundingClientRect(), lr = lab.getBoundingClientRect(), mx = sr.left - lr.left + CX, my = sr.top - lr.top + H - PW * .1;
-    for (i = 0; i < 260; i++) { var an = rnd() * 6.283, rr = .3 + rnd() * rnd() * .75; speck(g, mx + Math.cos(an) * rr * PW, my + Math.sin(an) * rr * PW * .22, rnd() < .1 ? 2.2 : 1.3); }
-    var light = g.createRadialGradient(w * .3, h * .2, 0, w * .3, h * .2, Math.max(w, h) * .9); light.addColorStop(0, "rgba(255,240,205,.14)"); light.addColorStop(.5, "rgba(0,0,0,0)"); light.addColorStop(1, "rgba(0,0,0,.45)"); g.fillStyle = light; g.fillRect(0, 0, w, h);
-    seed = keep;
-  }
-  // the knife switch: a slate slab, two porcelain blocks, brass jaws and a blade with an ebony grip
-  function drawSwitch() {
-    var g = sized($("slab"), 180, 96), keep = seed, i; seed = 29;
-    function block(x, y, w, h, stops, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); g.fillStyle = grad(g, x, y, x + w * .5, y + h, stops); g.fill(); }
-    g.save(); g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 7; g.shadowOffsetY = 5; block(4, 40, 172, 48, ["#59646a", "#353d42", "#1c2125"], 4); g.restore();
-    for (i = 0; i < 700; i++) { g.fillStyle = rnd() < .45 ? "rgba(190,204,212,.2)" : "rgba(0,0,0,.3)"; g.fillRect(5 + rnd() * 169, 41 + rnd() * 45, 1 + rnd(), 1); }
-    g.fillStyle = "rgba(220,232,238,.4)"; g.fillRect(7, 41, 166, 1.2); g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(7, 84, 166, 3);
-    [14, 126].forEach(function (x) {
-      g.save(); g.shadowColor = "rgba(0,0,0,.65)"; g.shadowBlur = 6; g.shadowOffsetX = 3; g.shadowOffsetY = 4; block(x, 52, 40, 27, ["#fffdf4", "#e3ddcb", "#a59f8c"], 8); g.restore();
-      g.fillStyle = "rgba(255,255,255,.9)"; g.fillRect(x + 6, 54, 22, 1.6);
-      block(x + 8, 49, 24, 13, ["#f7e3a6", "#b4913f", "#5e4715"], 2);
-      [x + 8, x + 32].forEach(function (s) { g.fillStyle = "#4d3a10"; g.beginPath(); g.ellipse(s, 72, 4.6, 3.8, 0, 0, 7); g.fill(); g.fillStyle = "#e2c677"; g.beginPath(); g.ellipse(s - .5, 71, 3.8, 3, 0, 0, 7); g.fill(); g.strokeStyle = "#4d3a10"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(s - 3, 72); g.lineTo(s + 2.4, 69.6); g.stroke(); });
-      g.fillStyle = "#6a521a"; g.fillRect(x + 14, 40, 4, 14);
-    });
-    g = sized($("blade"), 170, 34);
-    g.save(); g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 5; g.shadowOffsetY = 4;
-    g.fillStyle = grad(g, 0, 13, 0, 23, ["#fff0bd", "#c8a650", "#8a6c25", "#4a370d"]); g.fillRect(3, 13, 126, 10); g.restore();
-    g.fillStyle = grad(g, 0, 6, 0, 30, ["#565051", "#1d1819", "#060405"]); g.beginPath(); g.moveTo(128, 12); g.quadraticCurveTo(146, 3, 160, 7); g.quadraticCurveTo(168, 18, 160, 29); g.quadraticCurveTo(146, 33, 128, 24); g.closePath(); g.fill();
-    g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(134, 11); g.quadraticCurveTo(147, 7, 158, 10); g.stroke();
-    g.fillStyle = grad(g, 0, 11, 0, 25, ["#f7e3a6", "#6d531c"]); g.fillRect(124, 11, 7, 14);
-    g.fillStyle = "#4d3a10"; g.beginPath(); g.arc(10, 18, 4, 0, 7); g.fill(); g.fillStyle = "#f0d995"; g.beginPath(); g.arc(9.4, 17.2, 2.8, 0, 7); g.fill();
-    g = sized($("jaws"), 180, 96);
-    [26, 46, 138, 158].forEach(function (x, j) { if (j === 0 || j === 1) x = j ? 36 : 22; else x = j === 2 ? 134 : 148; g.fillStyle = grad(g, x, 0, x + 6, 0, ["#fbe9b0", "#b3903d", "#53400f"]); g.fillRect(x, 40, 6, 17); g.fillStyle = "rgba(255,252,225,.8)"; g.fillRect(x, 40, 6, 1.4); });
-    seed = keep;
-  }
-  var BL = 300, BH = 58;
-  function drawBow() {
-    BL = Math.min(PH * 1.16, 500); var g = sized(bow, BL, BH), i;
-    g.save(); g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 8; g.shadowOffsetX = 6; g.shadowOffsetY = 9;
-    g.strokeStyle = grad(g, 0, 8, 0, 29, ["#c4683a", "#7c3218", "#3d1408", "#1f0903"]); g.lineCap = "round"; g.lineWidth = 9.5; g.beginPath(); g.moveTo(10, 17); g.bezierCurveTo(BL * .3, 27, BL * .7, 27, BL - 14, 13); g.stroke(); g.restore();
-    g.strokeStyle = "rgba(255,226,190,.85)"; g.lineWidth = 1.3; g.beginPath(); g.moveTo(14, 14); g.bezierCurveTo(BL * .3, 23.8, BL * .7, 23.8, BL - 18, 10.4); g.stroke();
-    g.strokeStyle = "rgba(255,170,110,.35)"; g.lineWidth = 2; g.beginPath(); g.moveTo(14, 17); g.bezierCurveTo(BL * .3, 26.6, BL * .7, 26.6, BL - 18, 13.4); g.stroke();
-    g.fillStyle = grad(g, 0, 34, 0, 46, ["#fffaf0", "#ded4b8", "#a89c7c"]); g.fillRect(24, 35, BL - 40, 10);
-    for (i = 0; i < 26; i++) { g.strokeStyle = i % 3 ? "rgba(255,253,240," + (.5 + rnd() * .5) + ")" : "rgba(130,118,86,.55)"; g.lineWidth = .55; var y = 35 + rnd() * 10; g.beginPath(); g.moveTo(24, y); g.lineTo(BL - 16, 35 + rnd() * 10); g.stroke(); }
-    g.fillStyle = grad(g, BL - 22, 0, BL, 0, ["#fffdf2", "#d9cda8"]); path(g, [[BL - 21, 9], [BL - 3, 7], [BL - 1, 14], [BL - 11, 48], [BL - 20, 48], [BL - 15, 18]]); g.fill();
-    g.fillStyle = grad(g, 0, 18, 0, 50, ["#5d524e", "#1b1412", "#040202"]); path(g, [[22, 18], [66, 20], [66, 31], [57, 34], [55, 49], [24, 49]]); g.fill();
-    g.fillStyle = "rgba(255,255,255,.4)"; g.fillRect(26, 22, 36, 1.4);
-    var pearl = g.createRadialGradient(37, 33, 1, 39, 35, 6); pearl.addColorStop(0, "#fff"); pearl.addColorStop(.5, "#bfe0e0"); pearl.addColorStop(1, "#8b7fa8"); g.fillStyle = pearl; g.beginPath(); g.arc(39, 35, 5, 0, 7); g.fill();
-    g.fillStyle = grad(g, 0, 13, 0, 25, ["#fdfdf8", "#8d8f8c"]); g.fillRect(2, 12, 14, 10);
-    for (i = 0; i < 15; i++) { g.fillStyle = i % 2 ? "#eceee6" : "#6e706c"; g.fillRect(70 + i * 3, 15.5 + i * .25, 3, 11); }
-  }
-  var bowV = .6, stroke = 0, away = 9;
-  function placeBow() {
-    var p = proj(1, bowV), tilt = 77, x = p[0] - BL / 2, y = p[1] - BH * .72;
-    bow.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + tilt + "deg) translate(" + stroke.toFixed(1) + "px," + (-5 - away).toFixed(1) + "px)";
-    bow.style.transformOrigin = (BL / 2) + "px " + (BH * .72) + "px";
-  }
-  function layout() {
-    var w = stage.clientWidth; if (!w) return false;
-    var tall = window.innerHeight || 900, wide = Math.min(800, w * (w < 500 ? .82 : .84), Math.max(470, (tall - 405) / .92));
-    if (w === W && Math.abs(wide - PW) < 1) return true;
-    W = w; K = Math.min(1.5, window.devicePixelRatio || 1);
-    var narrow = W < 500;
-    PW = wide; N = PW < 440 ? 7000 : ALL; PH = PW * (narrow ? .74 : .67); TH = Math.max(14, PW * .05); Y0 = narrow ? 30 : 42; CX = narrow ? W * .455 : W * .49;
-    H = Math.round(Y0 + PH + PW * (narrow ? .29 : .25)); stage.style.height = H + "px";
-    PADY = Math.round(PH * .34); PADX = Math.round(W * .08);
-    drawBase(); drawBow(); waveGrid(); sized(sand, W + PADX * 2, H + PADY).setTransform(1, 0, 0, 1, 0, 0);
-    sand.style.left = -PADX + "px"; sand.style.top = -PADY + "px";
-    img = sand.getContext("2d").createImageData(sand.width, sand.height); px32 = new Uint32Array(img.data.buffer);
-    gs = K > 1.2 ? 3 : 2; placeBow(); paint(); drawSlate(); return true;
-  }
-
-  // ---- sound ----
   var snd = KPiece.sound;
   function hit(o) { if (snd) snd.hit(o); }
   // a bowed note on brass: a soft fundamental, two weak partials a little out of tune, and the rosin
@@ -8948,37 +9060,42 @@ KPiece.kinds["field-reality"] = function (root, d, t) {
     hit({ at: at, noise: 1, f: Math.min(1900, hz * 4), q: 7, gain: gain * .5, attack: len * .1, decay: len * .5 });
   }
 
-  // ---- the loop: runs only while the plate is moving ----
-  var raf = 0, last = 0, mode = null, until = 0, began = 0, cur = -1, G = null;
-  function wake() { if (!raf && !G) { last = 0; raf = requestAnimationFrame(tick); } }
+
+  // ---- the loop: thirty frames a second, and only while something moves ----
+  var raf = 0, then = 0, clock = 0, bowing = null, quietFor = 0, G = null;
+  function halt() { cancelAnimationFrame(raf); raf = 0; bowing = null; if (G) { G.timers.forEach(clearTimeout); G = null; document.removeEventListener("keydown", esc, true); } }
+  function wake() { if (!raf && stage && !G) { then = 0; quietFor = 0; raf = requestAnimationFrame(tick); } }
+  function ease(a, b, x) { var u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); }
   function tick(now) {
     raf = 0;
-    if (G || !root.isConnected) return;
-    var dt = last ? Math.min(3, (now - last) / 16.7) : 1; last = now;
-    var left = (until - now) / 1000, busy = false;
-    if (mode && left > 0) {
-      var amp = Math.min(1, left / .7); shake(mode, amp, dt); swell(mode, amp, now); busy = true;
-      if (amp > .9 && Math.random() < .7) puff(2);
-      var went = Math.min(1, (now - began) / Math.max(600, until - began - 500)); stroke = (went * went * (3 - 2 * went) - .5) * Math.min(130, PH * .32); away = went < 1 ? 0 : 9; placeBow();
-      stage.classList.toggle(P + "-ringing", left > .5);
-    } else {
-      stage.classList.remove(P + "-ringing");
-      away = 9; placeBow(); still();
-      for (var i = 0; i < N; i++) if (Z[i]) { Z[i] *= .7; if (Z[i] < .3) Z[i] = 0; else busy = true; }
+    if (!stage || G) return;
+    if (!root.isConnected || !root.offsetWidth) { rest(); return; }
+    if (then && now - then < 30) { raf = requestAnimationFrame(tick); return; }
+    then = now; clock += 1 / 30;
+    var A = 0, since = 9, sweepZ = -.04;
+    if (bowing) {
+      since = (now - bowing.began) / 1000; var left = (bowing.until - now) / 1000;
+      A = ease(0, .35, since) * ease(-.5, .5, left) * bowing.gain;
+      sweepZ = -.04 + .2 * Math.sin(since * 2.3) * ease(0, .2, since) * ease(-.3, .6, left);
+      if (left < -.5) bowing = null;
     }
-    paint();
-    if (busy || dust.length) raf = requestAnimationFrame(tick);
+    zc = bowing ? sweepZ : -.04;
+    var air = stage.step(bowing ? fig : null, A, since);
+    quietFor = !bowing && air === 0 ? quietFor + 1 : 0;
+    paint({ amp: A });
+    if (quietFor < 5) raf = requestAnimationFrame(tick); else { if (snd && snd.rest) setTimeout(function () { if (!raf && !G) snd.rest(); }, 2500); }
   }
-  function puff(n) { var p = proj(.995, bowV); while (n--) dust.push({ x: p[0] + (Math.random() - .5) * 14, y: p[1] + (Math.random() - .5) * 30, vx: (Math.random() - .35) * .9, vy: -Math.random() * .7, a: .5 + Math.random() * .4, r: Math.random() < .2 ? 2 : 1.2 }); }
-  // the first bite of the bow: whatever shape was there is thrown to pieces
-  function scatter() { for (var i = 0; i < N; i++) { X[i] = Math.min(1, Math.max(0, X[i] + (Math.random() - .5) * .16)); Y[i] = Math.min(1, Math.max(0, Y[i] + (Math.random() - .5) * .16)); Z[i] = 3 + Math.random() * 26; } }
-  function excite(M, secs, held) { mode = M; if (!held) began = performance.now(); until = performance.now() + secs * 1000; wake(); }
-  // with reduced motion the figure is simply there
-  function lay(M) { for (var i = 0; i < N; i++) { var p = realityWave.settle(M, Math.random(), Math.random(), 14); X[i] = p[0]; Y[i] = p[1]; Z[i] = 0; } paint(); }
+  // put away mid-movement: the sand lies down where it is
+  function rest() { if (!stage) return; if (G) { abort(); return; } halt(); stage.settleRest(); zc = -.04; stage.restCam(); if (root.isConnected) paint({ amp: 0 }); }
+  function excite(M, secs, gain) {
+    var now = performance.now(), held = bowing && bowing.M === M;
+    fig = M; bowing = { M: M, began: held ? bowing.began : now, until: now + secs * 1000, gain: gain || (M.m >= 6 ? 1.35 : 1.05) };
+    wake();
+  }
 
   function say(i) {
     if (i < 0) card.innerHTML = '<p class="' + P + '-ask">Draw in the sand, then choose a name.</p><p>' + e(d.first[0]) + "</p>";
-    else card.innerHTML = '<p class="' + P + '-head"><b>' + e(S[i].name) + "</b><span>" + Math.round(S[i].hz) + " Hz</span></p><p>" + e(S[i].words[0]) + "</p><p>" + e(S[i].words[1]) + "</p>";
+    else card.innerHTML = '<p class="' + P + '-head"><b>' + e(S[i].name) + "</b><span>" + Math.round(S[i].hz) + " Hz</span></p><p>" + e(S[i].words[0]) + "</p><p>" + e(S[i].words[1]) + "</p><p class=\"" + P + '-to">' + link(S[i].name, "Open " + e(S[i].name), "go") + "</p>";
     card.classList.remove(P + "-in"); void card.offsetWidth; card.classList.add(P + "-in");
   }
   function choose(i) {
@@ -8986,14 +9103,14 @@ KPiece.kinds["field-reality"] = function (root, d, t) {
     marks.forEach(function (b, j) { if (j === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); b.parentNode.classList.toggle("on", i === j); });
     say(i);
   }
-  function play(i, quiet) {
+  function play(i) {
     if (G) return;
-    if (i < 0) i = 0;
     choose(i);
-    if (snd) snd.stop();
-    away = 0;
-    bowed(S[i].hz, 2.6, quiet ? .05 : .12);
-    if (calm) lay(S[i]); else { scatter(); excite(S[i], 2.9); }
+    if (snd) { snd.stop(); snd.warm(); }
+    bowed(S[i].hz, 2.8, .12);
+    if (!engine()) { fig = S[i]; return; }
+    if (calm) { fig = S[i]; stage.lay(S[i]); paint({ amp: 0 }); return; }
+    bowing = null; stage.toss(.3); excite(S[i], 3.4);
   }
   // a first press asks the plate; a second press on the same name goes in
   marks.forEach(function (b, i) { b.addEventListener("click", function (ev) {
@@ -9009,140 +9126,58 @@ KPiece.kinds["field-reality"] = function (root, d, t) {
     else location.href = location.protocol === "file:" ? href.replace(/\/$/, "/index.html") : href;
   }
 
-  // ---- the hand: the bow along the edge, a finger through the sand ----
+  // ---- the hand: a finger through the sand, or the bow taken up ----
   var hand = null;
-  function where(ev) { var r = stage.getBoundingClientRect(), k = r.width / W || 1; return [(ev.clientX - r.left) / k, (ev.clientY - r.top) / k]; }
-  function shine(f, v) { gleam.firstChild.style.transform = "translate(" + (f * 90).toFixed(1) + "%," + ((v || 0) * 50).toFixed(1) + "%) rotate(-18deg)"; }
-  stage.addEventListener("pointermove", function (ev) { if (!G && !calm && W) { var p = where(ev); shine((p[0] / W - .5) * .8, (p[1] / H - .4) * .6); } });
-  function down(ev) {
-    if (G || ev.button) return;
-    var p = where(ev), q = unproj(p[0], p[1]), onBow = ev.target === bow || (q[0] > .93 && q[0] < 1.12 && q[1] > -.02 && q[1] < 1.02);
-    if (!onBow && (q[0] < 0 || q[0] > 1 || q[1] < 0 || q[1] > 1)) return;
+  function where(ev) {
+    var r = scene.getBoundingClientRect(), fx = (ev.clientX - r.left) / r.width * 2600, fy = (ev.clientY - r.top) / r.height * 1100;
+    var q = stage.ray(fx, fy, 0); return { x: q[0], y: q[1], fx: fx, fy: fy };
+  }
+  plate.addEventListener("pointerdown", function (ev) {
+    if (G || ev.button || !engine()) return;
+    var p = where(ev), off = p.x - (1.04 - .105 * (p.y + .16)), onBow = off > -.05 && off < .2 && p.y > -1.15 && p.y < .85;
+    if (!onBow && (Math.abs(p.x) > 1 || Math.abs(p.y) > 1)) return;
     ev.preventDefault(); if (snd) snd.warm();
-    hand = { bow: onBow, at: p, q: q, moved: 0, sounded: 0 };
-    if (onBow) away = 0;
-    try { stage.setPointerCapture(ev.pointerId); } catch (x) {}
-    if (onBow) { bowV = Math.min(.9, Math.max(.1, q[1])); placeBow(); }
+    hand = { bow: onBow, at: p, sounded: 0 };
+    try { plate.setPointerCapture(ev.pointerId); } catch (x) {}
+    if (onBow) strike(ev); else { bowing = null; stage.finger(p.x, p.y, p.x + .001, p.y); zc = -.04; paint({ amp: 0 }); wake(); }
+  });
+  function strike() {
+    var i = cur < 0 ? 0 : cur; if (cur < 0) choose(0);
+    var now = performance.now(); if (now - hand.sounded > 150) { bowed(S[i].hz, .7, .07); hand.sounded = now; }
+    excite(S[i], 1.5);
   }
-  function move(ev) {
-    if (!hand || G) return;
-    var p = where(ev), q = unproj(p[0], p[1]), dist = Math.hypot(p[0] - hand.at[0], p[1] - hand.at[1]), now = performance.now();
-    hand.moved += dist;
-    if (hand.bow) {
-      if (dist < 2) return;
-      bowV = Math.min(.9, Math.max(.1, q[1])); var i = cur < 0 ? 0 : cur;
-      if (cur < 0) choose(0);
-      stroke = Math.max(-30, Math.min(30, stroke + (p[0] - hand.at[0] + p[1] - hand.at[1]) * .5)); placeBow();
-      if (now - hand.sounded > 150) { bowed(S[i].hz, .7, .045 + Math.min(.06, dist * .004)); hand.sounded = now; }
-      if (!hand.threw) { hand.threw = true; scatter(); }
-      puff(3); excite(S[i], 1.1, true);
-    } else {
-      var steps = Math.max(1, Math.ceil(dist / 4)), rad = .034;
-      for (var s = 1; s <= steps; s++) {
-        var fx = hand.q[0] + (q[0] - hand.q[0]) * s / steps, fy = hand.q[1] + (q[1] - hand.q[1]) * s / steps;
-        for (var n = 0; n < N; n++) {
-          var dx = X[n] - fx, dy = Y[n] - fy, l = dx * dx + dy * dy;
-          if (l < rad * rad) { l = Math.sqrt(l) || .001; var out = rad * (1 + Math.random() * .3); X[n] = Math.min(1, Math.max(0, fx + dx / l * out)); Y[n] = Math.min(1, Math.max(0, fy + dy / l * out)); }
-        }
-      }
-      if (now - hand.sounded > 90 && dist > 1) { hit({ noise: 1, f: 2100, q: .8, gain: .05, attack: .02, decay: .12 }); hand.sounded = now; }
-      if (!raf) paint();
+  plate.addEventListener("pointermove", function (ev) {
+    if (!hand || G || !stage) return;
+    var p = where(ev), dist = Math.hypot(p.fx - hand.at.fx, p.fy - hand.at.fy); if (dist < 4) return;
+    if (hand.bow) strike();
+    else {
+      stage.finger(hand.at.x, hand.at.y, p.x, p.y);
+      var now = performance.now(); if (now - hand.sounded > 90) { hit({ noise: 1, f: 2100, q: .8, gain: .05, attack: .02, decay: .12 }); hand.sounded = now; }
+      wake();
     }
-    hand.at = p; hand.q = q;
-  }
-  function up() { hand = null; }
-  stage.addEventListener("pointerdown", down); stage.addEventListener("pointermove", move); stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", function () { hand = null; });
+    hand.at = p;
+  });
+  plate.addEventListener("pointerup", function () { hand = null; }); plate.addEventListener("pointercancel", function () { hand = null; });
 
-  // ---- the sweep: every tone in turn, the cloud, silence, the last figure, the page ----
-  var LEN = [1.85, 1.65, 1.48, 1.33, 1.2, 1.09, 1, .93, .87, .82, .78, .76], T_UP = 0, T_STOP, T_FALL, T_OPEN;
+  // ---- the sweep: every tone in turn, the strongest stroke, then the sand leaves the plate and turns as a world, as the film ends ----
+  var LEN = [1.85, 1.65, 1.48, 1.33, 1.2, 1.09, 1, .93, .87, .82, .78, .76], T_UP = 0;
   LEN.forEach(function (l) { T_UP += l; });
-  var T_BOW;
-  T_STOP = T_UP + 1.4; T_FALL = T_STOP + .9; T_BOW = T_FALL + 1.4; T_OPEN = T_BOW + 2.1;   // under twenty seconds
+  var T_LIFT = T_UP + 2.4, T_OPEN = T_LIFT + 5.2;
   function sweepSound() {
     var at = .12;
     S.forEach(function (s, i) { bowed(s.hz, LEN[i] * 1.15, .065 + i * .0075, at); at += LEN[i]; });
-    // the last note climbs as the sand leaves the brass
-    [[1, .13], [1.5, .07], [2, .05]].forEach(function (p) { hit({ at: at, f: S[11].hz * p[0] * .75, to: S[11].hz * p[0] * 1.15, gain: p[1], attack: 1.35, decay: 1.4, type: "triangle" }); });
-    hit({ at: at, noise: 1, f: 500, to: 2000, q: 1.4, gain: .11, attack: 1.35, decay: .7 });
+    bowed(196, 2.3, .14, T_UP);
+    [[1, .12], [1.5, .07], [2, .05]].forEach(function (p) { hit({ at: T_LIFT, f: S[11].hz * p[0] * .5, to: S[11].hz * p[0], gain: p[1], attack: 2.2, decay: 2.6, type: "triangle" }); });
+    hit({ at: T_LIFT, noise: 1, f: 400, to: 2200, q: 1.4, gain: .1, attack: 2, decay: 1.4 });
   }
-  // grains for the cloud are stamped straight into the sand's own pixels (thousands of drawImage calls a frame stalled the machine).
-  // sharp ones in the plane of focus, soft large ones close to the eye, dim ones behind
-  var STAMP = { sharp: [255, 248, 222, 255, .62, 0], dim: [176, 158, 112, 217, .55, 0], soft: [255, 238, 196, 128, .35, 1], shade: [12, 8, 0, 140, .2, 1] }, stamps = {};
-  function stampOf(kind, dia) {
-    var row = stamps[kind] || (stamps[kind] = []), s = row[dia]; if (s) return s;
-    var q = STAMP[kind], r = dia / 2, out = [], x, y;
-    for (y = 0; y < dia; y++) for (x = 0; x < dia; x++) {
-      var far = Math.hypot(x + .5 - r, y + .5 - r) / r, a = q[3];
-      if (dia > 2) { if (q[5]) a *= far <= q[4] ? 1 - .3 * far / q[4] : Math.max(0, .7 * (1 - far) / (1 - q[4])); else a *= Math.max(0, Math.min(1, (q[4] + .42 - far) / .42)); }
-      if (a > 6) out.push(x, y, a | 0);
-    }
-    return (row[dia] = { n: out.length, at: new Int16Array(out), rgb: q[0] | q[1] << 8 | q[2] << 16 });
-  }
-  function offsets(at, w) {
-    var n = at.length / 3, o = new Int32Array(n), a = new Uint8Array(n), c = new Uint32Array(n), rgb = offsets.rgb;
-    for (var i = 0; i < n; i++) { o[i] = at[i * 3 + 1] * w + at[i * 3]; a[i] = at[i * 3 + 2]; c[i] = (a[i] << 24 | rgb) >>> 0; }
-    return { w: w, o: o, a: a, c: c };
-  }
-  function put(kind, x, y, size, fade) {
-    var dia = Math.max(2, Math.min(64, Math.round(size * K))), s = stampOf(kind, dia), w = img.width, x0 = ((PADX + x) * K - dia / 2) | 0, y0 = ((PADY + y) * K - dia / 2) | 0;
-    if (x0 < 0 || y0 < 0 || x0 + dia >= w || y0 + dia >= img.height) return;
-    var at = s.at, rgb = s.rgb;
-    if (dia <= 6) {
-      var base = y0 * w + x0, off = s.off || (offsets.rgb = rgb, s.off = offsets(at, w));
-      if (off.w !== w) { offsets.rgb = rgb; off = s.off = offsets(at, w); }
-      for (var m = 0, n = off.o.length; m < n; m++) if (off.a[m] > 110) px32[base + off.o[m]] = fade === undefined ? off.c[m] : ((off.a[m] * fade) << 24 | rgb) >>> 0;
-      return;
-    }
-    for (var i = 0; i < s.n; i += 3) {
-      var o = (y0 + at[i + 1]) * w + x0 + at[i], a = fade === undefined ? at[i + 2] : (at[i + 2] * fade) | 0, under = px32[o];
-      if (!under || a > 240) { px32[o] = (a << 24 | rgb) >>> 0; continue; }
-      var f = a / 255, g = 1 - f, na = a + (under >>> 24) * g;
-      px32[o] = ((na > 255 ? 255 : na) << 24 | ((rgb >>> 16 & 255) * f + (under >>> 16 & 255) * g) << 16 | ((rgb >>> 8 & 255) * f + (under >>> 8 & 255) * g) << 8 | ((rgb & 255) * f + (under & 255) * g)) >>> 0;
-    }
-  }
-  // a grain that has landed is written exactly as the resting sand is, with nothing made per grain
-  function dot(u, v, hop, i) {
-    var q = 1 / (1 + PER * (1 - v)), w = img.width, sx = (PADX + CX + (u - .5) * PW * q) * K, sy = (PADY + Y0 + PH * v * q) * K, x = sx | 0, y = (sy - hop * K) | 0;
-    if (x < 1 || y < 1 || x >= w - 4 || y >= img.height - 4) return;
-    var o = ((sy + 1) | 0) * w + ((sx + 1) | 0), c = LIGHT[TONE[i]];
-    px32[o + 1] = SHADE; px32[o + w] = SHADE; px32[o + w + 1] = SHADE;
-    o = y * w + x; px32[o] = c; px32[o + 1] = c; px32[o + w] = c; px32[o + w + 1] = DARK[TONE[i]];
-    if (gs > 2) { px32[o + 2] = c; px32[o + 2 * w] = c; px32[o + w + 2] = DARK[TONE[i]]; px32[o + 2 * w + 1] = DARK[TONE[i]]; }
-  }
-  function flush() { sand.getContext("2d").putImageData(img, 0, 0); }
-  // every figure of the sweep, and the cloud, are worked out beforehand in small pieces, so that nothing is computed while the bow is moving
-  var PRE = null;
-  function prepare(all) {
-    if (!PRE) {
-      PRE = { k: 0, j: 0, done: false, T: [], cx: new Float32Array(ALL), cy: new Float32Array(ALL), cd: new Float32Array(ALL), order: [], all: [], lit: 0 };
-      for (var f = 0; f <= S.length; f++) PRE.T.push([new Float32Array(ALL), new Float32Array(ALL)]);
-      for (var i = 0; i < ALL; i++) {
-        var u = Math.random() * 2 - 1, an = Math.random() * 6.283, rr = Math.pow(Math.random(), .45), flat = Math.sqrt(1 - u * u);
-        PRE.cx[i] = Math.cos(an) * flat * rr * (1 + Math.random() * .16); PRE.cd[i] = Math.sin(an) * flat * rr; PRE.cy[i] = u * rr;
-      }
-    }
-    var end = performance.now() + 5, c = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
-    while (!PRE.done && (all || performance.now() < end)) {
-      var k = PRE.k, stop = Math.min(ALL, PRE.j + 250), M = k < S.length ? S[k] : LAST;
-      for (var j = PRE.j; j < stop; j++) {
-        var from = k > 0 && k < S.length ? PRE.T[k - 1] : null, spread = .12 + k * .01;
-        var q = realityWave.settle(M, from ? c(from[0][j] + (Math.random() - .5) * spread) : Math.random(), from ? c(from[1][j] + (Math.random() - .5) * spread) : Math.random(), k < S.length ? 11 : 16);
-        PRE.T[k][0][j] = q[0]; PRE.T[k][1][j] = q[1];
-      }
-      PRE.j = stop;
-      if (stop === ALL) { PRE.j = 0; if (++PRE.k > S.length) { PRE.done = true; for (var d0 = 2; d0 <= 40; d0++) for (var kn in STAMP) stampOf(kn, d0); for (var n = 0; n < ALL; n++) PRE.all.push(n); PRE.all.sort(function (a, b) { return PRE.cd[a] - PRE.cd[b]; }); } }
-    }
-  }
-  function light(all) { if (!WV) return true; while (PRE.lit <= S.length) { field(PRE.lit < S.length ? S[PRE.lit] : LAST); PRE.lit++; if (!all) break; } return PRE.lit > S.length; }
-  function later() { if (!root.isConnected) return; var had = PRE && PRE.done; prepare(); var lit = had ? light() : false; if (!PRE.done || !lit) setTimeout(later, 30); }
-  function quiet() { lab.classList.remove(P + "-sweeping"); sw.setAttribute("aria-pressed", "false"); base.style.transform = sand.style.transform = clamp.style.transform = gleam.style.transform = waveC.style.transform = ghost.style.transform = ""; ghost.style.opacity = 0; stage.classList.remove(P + "-ringing"); shine(0); stroke = 0; bowV = .6; placeBow(); }
   function abort() {
     var r = G; if (!r) return; G = null;
-    cancelAnimationFrame(r.raf); r.timers.forEach(clearTimeout); document.removeEventListener("keydown", esc, true);
-    quiet(); still(); dust.length = 0;
-    for (var i = 0; i < N; i++) Z[i] = 0;
+    cancelAnimationFrame(raf); raf = 0; r.timers.forEach(clearTimeout); document.removeEventListener("keydown", esc, true);
+    lab.classList.remove(P + "-sweeping", P + "-world"); sw.setAttribute("aria-pressed", "false"); marks.forEach(function (b) { b.parentNode.classList.remove("on"); });
     if (snd && !r.opened) snd.stop();
-    paint();
+    if (!stage) return;
+    if (r.lifted) stage.unhold(); else stage.settleRest();
+    zc = -.04; stage.restCam(); if (root.isConnected) paint({ amp: 0 });
   }
   function esc(ev) { if (ev.key === "Escape" && G) { ev.preventDefault(); ev.stopPropagation(); abort(); } }
   function openPage() {
@@ -9150,129 +9185,64 @@ KPiece.kinds["field-reality"] = function (root, d, t) {
     if (r) r.opened = true;
     if (!root.isConnected || !root.offsetWidth) { abort(); return; }
     if (window.app && window.app.workspace) window.app.workspace.openLinkText(d.way, "", false); else way.click();
-    if (r) r.timers.push(setTimeout(abort, 700));
+    if (r) r.timers.push(setTimeout(abort, 900));
   }
   function start() {
     if (G) return;
-    if (calm) { openPage(); return; }
-    if (!layout()) return;
-    cancelAnimationFrame(raf); raf = 0; mode = null; until = 0; hand = null;
-    if (snd) snd.stop();
+    if (calm || !engine()) { openPage(); return; }
+    halt(); hand = null;
+    if (snd) { snd.stop(); snd.warm(); }
     hit({ f: 130, to: 55, gain: .3, decay: .16 }); hit({ noise: 1, type: "lowpass", f: 700, gain: .2, decay: .07 });
-    var sr = stage.getBoundingClientRect(), lr = lab.getBoundingClientRect();
-    lab.style.setProperty("--lx", (sr.left - lr.left + CX) + "px"); lab.style.setProperty("--ly", (sr.top - lr.top + Y0 + PH * .42) + "px"); lab.style.setProperty("--lr", PW + "px");
-    choose(-1); still(); dust.length = 0; lab.classList.add(P + "-sweeping"); sw.setAttribute("aria-pressed", "true"); stage.classList.add(P + "-ringing");
+    choose(-1); lab.classList.add(P + "-sweeping"); sw.setAttribute("aria-pressed", "true");
     document.addEventListener("keydown", esc, true);
-    prepare(true); light(true);
-    var r = G = { raf: 0, timers: [], opened: false }, t0 = performance.now(), was = t0, lastI = -1, phase = 0, i;
-    var tx = new Float32Array(N), ty = new Float32Array(N), ox = new Float32Array(N), oy = new Float32Array(N);
-    var cx3 = PRE.cx, cy3 = PRE.cy, cd = PRE.cd, fx = new Float32Array(N), fy = new Float32Array(N), sx0 = new Float32Array(N), sy0 = new Float32Array(N), order = PRE.order;
-    function aim(k) { var T = PRE.T[k]; for (var j = 0; j < N; j++) { ox[j] = X[j]; oy[j] = Y[j]; tx[j] = T[0][j]; ty[j] = T[1][j]; } }
-    function clear() { px32.fill(0); }
-    // where grain j hangs: a slow turn of a ball of sand, seen with depth
-    function hang(j, turn) {
-      var co = Math.cos(turn), si = Math.sin(turn), x = cx3[j] * co - cd[j] * si, d = cx3[j] * si + cd[j] * co, s = 1 / (1 - d * .42);
-      return [CX + x * PW * .42 * s, Y0 + PH * .17 + cy3[j] * PH * .29 * s, s, d, x];
-    }
-    function grain(x, y, s, d, j) {
-      var kind = d > .42 ? (j % 9 ? "sharp" : "soft") : d < -.3 ? "dim" : "sharp", size = d > .42 ? (j % 9 ? 4.4 * s : Math.min(22, 11 + (d - .42) * 46)) : d < -.3 ? 2.6 * s : 3 * s * s;
-      put(kind, x, y, size);
-    }
-    // the shadows stay down on the brass
-    function shadows(turn, a) {
-      for (var j = 0; j < N; j += 3) { var h = hang(j, turn), u = .5 + h[4] * .46 + .06, v = .52 + h[3] * .36 + cy3[j] * .06; if (u < 0 || u > 1 || v < 0 || v > 1) continue; var p = proj(u, v); put("shade", p[0], p[1], 6, a); }
-    }
-    order.length = 0; for (i = 0; i < ALL; i++) if (PRE.all[i] < N) order.push(PRE.all[i]);
+    var r = G = { timers: [], opened: false, lifted: false }, t0 = performance.now(), was = 0, owed = 0, k = -1;
     sweepSound();
     function frame(now) {
       if (G !== r) return;
       if (!root.isConnected || !root.offsetWidth) { abort(); return; }
-      var x = (now - t0) / 1000, dt = Math.min(3, Math.max(0, (now - was) / 16.7)), i, jig = 0, g; was = now;
+      if (now - was < 30) { raf = requestAnimationFrame(frame); return; }
+      owed += Math.min(.25, was ? (now - was) / 1000 : 1 / 30) * 66; was = now; clock += 1 / 30;
+      var x = (now - t0) / 1000, steps = Math.min(5, Math.floor(owed)); owed -= steps; if (owed > 5) owed = 5;
       if (x < T_UP) {
-        var at = 0, k = 0; while (k < 11 && x > at + LEN[k]) at += LEN[k++];
-        var p = Math.min(1, (x - at) / LEN[k]), M = S[k];
-        if (k !== lastI) { lastI = k; marks.forEach(function (b, j) { b.parentNode.classList.toggle("on", j === k); }); aim(k); for (i = 0; i < N; i += 2) Z[i] = Math.random() * (8 + k * 2.4); }
-        // the sand rushes, then the figure stands sharp for an instant
-        var go = Math.min(1, p / .7), e = go * go * (3 - 2 * go), loose = 1 - go;
-        for (i = 0; i < N; i++) {
-          X[i] = ox[i] + (tx[i] - ox[i]) * e + (Math.random() - .5) * .035 * loose; Y[i] = oy[i] + (ty[i] - oy[i]) * e + (Math.random() - .5) * .035 * loose;
-          Z[i] *= go < 1 ? .9 : 0;
-        }
-        jig = (p < .7 ? 1 : .2) * (.4 + Math.pow(k / 11, 2) * 7.5);
-        // one stroke of the bow to each tone: long at first, then ever shorter
-        var reach = 118 - k * 8, dir = k % 2 ? -1 : 1, sm = p * p * (3 - 2 * p);
-        stroke = dir * reach * (sm - .5) * Math.min(1, PH / 400); bowV = .56 + dir * (sm - .5) * (.34 - k * .022);
-        shine(-.42 + x / T_UP * .84);
-        swell(M, .3 + k / 11 * .7, now); if (Math.random() < .8) puff(3);
-        paint();
-      } else if (x < T_STOP + .001 || x < T_FALL) {
-        if (!phase) {
-          phase = 1; marks.forEach(function (b) { b.parentNode.classList.remove("on"); });
-          for (i = 0; i < N; i++) { var q = proj(X[i], Y[i]); sx0[i] = q[0]; sy0[i] = q[1]; }
-        }
-        var f = Math.min(1, (x - T_UP) / (T_STOP - T_UP)), ft = Math.min(x, T_STOP) - T_UP, turn = .5 * (1 - Math.pow(1 - f, 2));
-        if (x >= T_STOP && phase === 1) { phase = 2; still(); if (snd) snd.stop(); stage.classList.remove(P + "-ringing"); }
-        if (phase < 3) {
-          still(); dust.length = 0; clear(); shadows(turn, Math.min(1, f * 1.4));
-          for (var n = 0; n < N; n++) {
-            i = order[n];
-            var w = Math.min(1, Math.max(0, (ft - (i % 37) * .006) / 1.15)); w = 1 - Math.pow(1 - w, 3);
-            var h = hang(i, turn), px = sx0[i] + (h[0] - sx0[i]) * w, py = sy0[i] + (h[1] - sy0[i]) * w - Math.sin(w * 3.14) * 24;
-            grain(px, py, 1 + (h[2] - 1) * w, h[3] * w, i); fx[i] = px; fy[i] = py;
-          }
-          flush();
-          if (x >= T_STOP && ft >= 1.4) phase = 3;   // held: nothing moves, and nothing is drawn again
-        }
-        jig = x < T_STOP ? 8 * (1 - f) : 0; stroke = x < T_STOP ? -60 * Math.sin(Math.min(1, f * 1.15) * 3.1416) : 0;
-      } else if (x < T_BOW) {
-        // it comes down as it pleases: no figure at all
-        if (phase < 4) { phase = 4; var side = Math.ceil(Math.sqrt(N)); for (i = 0; i < N; i++) { var k2 = (i * 7919) % N; ox[i] = Math.min(1, Math.max(0, (k2 % side + Math.random()) / side)); oy[i] = Math.min(1, Math.max(0, ((k2 / side | 0) + Math.random()) / side)); } stroke = 0; bowV = .6; away = 9; }
-        var t2 = x - T_FALL;
-        if (phase === 4) {
-          clear(); var airborne = 0;
-          for (var m = 0; m < N; m++) {
-            i = order[m];
-            var fall = .55 + (i % 53) * .012, a2 = Math.min(1, t2 / fall), s2 = 1 / (1 - cd[i] * .42), land = proj(ox[i], oy[i]);
-            if (a2 < 1) airborne++;
-            grain(fx[i] + (land[0] - fx[i]) * a2, fy[i] + (land[1] - fy[i]) * a2 * a2, s2 + (1 - s2) * a2, cd[i] * (1 - a2), i);
-          }
-          flush();
-          if (!airborne) { for (i = 0; i < N; i++) { X[i] = ox[i]; Y[i] = oy[i]; Z[i] = 0; } phase = 5; paint(); }
-        }
+        var a = 0, i = 0; while (i < 11 && x > a + LEN[i]) a += LEN[i++];
+        var p = (x - a) / LEN[i];
+        if (i !== k) { k = i; fig = S[k]; stage.toss(.22); marks.forEach(function (b, j) { b.parentNode.classList.toggle("on", j === k); }); }
+        var A = ease(0, .12, p) * (1 + k * .05);
+        for (var q = 0; q < steps; q++) stage.step(fig, A, k ? 2 : x + q / 30);
+        zc = -.04 + (k % 2 ? -1 : 1) * (.17 - k * .005) * Math.sin((p - .5) * 3.14159);
+        paint({ amp: A, sel: k });
+      } else if (x < T_LIFT) {
+        if (k !== 12) { k = 12; fig = FINAL; stage.toss(.22); marks.forEach(function (b) { b.parentNode.classList.remove("on"); }); }
+        var u = x - T_UP, B = ease(0, .25, u) * (1 - ease(1.9, 2.4, u)) * 1.45;
+        for (var q = 0; q < steps; q++) stage.step(B > .02 ? fig : null, B, u + q / 30);
+        zc = -.04 + .2 * Math.sin(u * 2.6) * (1 - ease(1.9, 2.4, u));
+        paint({ amp: B, sel: -1 });
       } else {
-        if (phase < 6) {
-          if (phase < 5) for (i = 0; i < N; i++) { X[i] = ox[i]; Y[i] = oy[i]; }
-          phase = 6; scatter(); aim(S.length); bowed(196, 1.15, .14); stage.classList.add(P + "-ringing"); away = 0;
-        }
-        var p3 = Math.min(1, (x - T_BOW) / 1.25), e3 = p3 * p3 * (3 - 2 * p3);
-        for (i = 0; i < N; i++) { X[i] = ox[i] + (tx[i] - ox[i]) * e3 + (Math.random() - .5) * .03 * (1 - p3); Y[i] = oy[i] + (ty[i] - oy[i]) * e3 + (Math.random() - .5) * .03 * (1 - p3); Z[i] *= p3 < 1 ? .93 : 0; }
-        stroke = (e3 - .5) * 130; jig = p3 < 1 ? 4 * (1 - p3) : 0;
-        if (p3 < 1) { puff(3); swell(LAST, 1 - p3 * p3, now); paint(); } else { still(); away = 9; if (phase === 6) { phase = 7; dust.length = 0; stage.classList.remove(P + "-ringing"); paint(); } }
+        var g = x - T_LIFT;
+        if (!r.lifted) { r.lifted = true; stage.hold(); lab.classList.add(P + "-world"); }
+        stage.globe(Math.max(0, g - .7));
+        paint({ amp: 0, sel: -1, globe: ease(0, 1.5, g) });
       }
-      var jx = jig ? (Math.random() - .5) * jig : 0, jy = jig ? (Math.random() - .5) * jig : 0, tr = jig ? "translate(" + jx.toFixed(1) + "px," + jy.toFixed(1) + "px)" : "";
-      base.style.transform = clamp.style.transform = gleam.style.transform = waveC.style.transform = sand.style.transform = tr;
-      ghost.style.opacity = jig > 2.2 ? Math.min(.55, jig / 12) : 0; ghost.style.transform = jig > 2.2 ? "translate(" + (-jx * 2.2).toFixed(1) + "px," + (-jy * 2.2 - 2).toFixed(1) + "px)" : "";
-      placeBow();
-      if (x < T_OPEN) r.raf = requestAnimationFrame(frame);
+      if (x < T_OPEN + .4) raf = requestAnimationFrame(frame);
     }
-    r.raf = requestAnimationFrame(frame);
-    r.timers.push(setTimeout(function () { if (G === r) openPage(); }, T_OPEN * 1000 + 60));
+    raf = requestAnimationFrame(frame);
+    r.timers.push(setTimeout(function () { if (G === r) openPage(); }, T_OPEN * 1000));
   }
-  sw.addEventListener("click", function () { if (G) { if (performance.now() - pressed > 1200) openPage(); return; } pressed = performance.now(); start(); });
   var pressed = 0;
-  window.addEventListener("pagehide", abort); window.addEventListener("pageshow", abort);
+  sw.addEventListener("click", function () { if (G) { if (performance.now() - pressed > 1200) openPage(); return; } pressed = performance.now(); start(); });
 
   say(-1);
-  setTimeout(later, 600);
-  sw.addEventListener("pointerenter", function () { if (snd && snd.warm) snd.warm(); });
-  sprinkle();
-  drawSwitch();
   if (snd) snd.toggle(lab);
-  layout();
-  if (window.ResizeObserver) { new ResizeObserver(function () { if (!G) layout(); }).observe(stage); }
-  // only when the page itself is put away: scrolling past the plate leaves it exactly as it is
-  if (window.IntersectionObserver) new IntersectionObserver(function (es) { if (!es[es.length - 1].isIntersecting && !root.offsetWidth) { until = 0; abort(); } }).observe(stage);
-  document.addEventListener("visibilitychange", function again() { if (!root.isConnected) return document.removeEventListener("visibilitychange", again); if (document.hidden) { abort(); if (snd) snd.stop(); until = 0; } });
+  // the pointer coming near readies the plate, so the first press moves it at once
+  function ready() { loading.then(function () { if (engine() && !lab.classList.contains(P + "-live")) paint({ amp: 0, sel: -1 }); }); }
+  scene.addEventListener("pointerenter", ready); scene.addEventListener("focusin", ready); scene.addEventListener("pointerdown", ready);
+  window.addEventListener("pagehide", abort); window.addEventListener("pageshow", abort);
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    var w = scene.clientWidth; if (!stage || !w || G || raf) return;
+    if (Math.abs(w - stage.built) / stage.built > .15) { saved = stage.pack(); stage.lose(); drop(); if (engine()) paint({ amp: 0 }); }
+  }).observe(scene);
+  document.addEventListener("visibilitychange", function again() { if (!root.isConnected) return document.removeEventListener("visibilitychange", again); if (document.hidden) { rest(); if (snd) snd.stop(); } });
+  root.realityTest = { busy: function () { return !!(raf || G); }, stage: function () { return stage; }, ready: function () { return loading; } };
 };
 
 /* field-religion: the organ loft. A mosaic wall that re-lays itself, an organ whose drawknobs are the subjects, the choir book
@@ -13483,6 +13453,7 @@ KPiece.kinds.twocounts = function (root, d, t) {
   show(0);
 };
 
+/*!design d-d692b3fe*/
 /* kaleidoscope (Perception and memory): a brass and leather kaleidoscope seen from the eye end. The pieces are cut from photographs of
    real glass and stone; each subject has its own glass and its own lie of it. The ring carries the ten names. */
 KPiece.kinds.kaleidoscope = function (root, d, t) {
@@ -13772,7 +13743,8 @@ KPiece.kinds.kaleidoscope = function (root, d, t) {
   wake();
   if (snd) snd.toggle(root);
 };
-
+/*!design end*/
+/*!design d-1e17b427*/
 /* projectshall: the hall where thirteen flags part into the answers to four questions, and Project Agentia on its own staff. d: the hall's pictures and each Project's words. */
 KPiece.kinds.projectshall = function (kroot, d) {
 "use strict";
@@ -14027,7 +13999,8 @@ KPiece.kinds.projectshall=function(kroot,d,t){var done=false,timer=0,ro=null,n=0
  function go(){if(done||!kroot.isConnected||!kroot.clientWidth)return;done=true;if(ro)ro.disconnect();clearInterval(timer);
   try{make(kroot,d,t)}catch(e){kroot.dataset.err=String(e&&e.stack||e);console.error(e)}}
  if(window.ResizeObserver){ro=new ResizeObserver(go);ro.observe(kroot)}timer=setInterval(function(){go();if(++n>2400)clearInterval(timer)},500);go()}})();
-
+/*!design end*/
+/*!design d-54f96ea1*/
 /* printshop: one screen press for The Projects. */
 /* The screen press of The Projects. D: scene, pictures, words. o.open(page, event) opens a page. */
 async function PressPiece(root,D,o){
@@ -14461,6 +14434,6 @@ KPiece.kinds.printshop = function (root, d, t) {
   root.className = 'kpc kpc-printshop';
   mountPress(root, d, { open: function (p, e) { if (window.app && window.app.workspace) window.app.workspace.openLinkText(p, '', !!(e && (e.ctrlKey || e.metaKey))); else if (d.ways && d.ways[p]) location.href = d.ways[p]; } });
 };
-
+/*!design end*/
 
 for(const s of document.querySelectorAll('script.kpc-data')){const r=s.previousElementSibling,D=JSON.parse(s.textContent);KPiece(r,D);const way=()=>{for(const a of r.querySelectorAll('a[data-href]')){const u=(D.ways||{})[a.dataset.href];if(u!=null){a.setAttribute('href',u||'./');a.removeAttribute('data-href')}}};way();r.addEventListener('click',way,true);new MutationObserver(way).observe(r,{childList:true,subtree:true,attributes:true,attributeFilter:['data-href']})}
