@@ -350,7 +350,16 @@ KPiece.kinds["albums"] = function (root, d, t) {
   seek.addEventListener("change", function () { audio.currentTime = seek.value / 1000 * long(); drag = false; });
   // in Obsidian the page can be closed while the music plays: stop when it is gone
   if (obs) { var seen = false, w = setInterval(function () { if (root.isConnected) seen = true; else if (seen) { audio.pause(); clearInterval(w); } }, 1500); }
-  paint();
+  // a page's song links here: show its row, without playing
+  function sought() {
+    var at = obs ? window.encySongAt : new URLSearchParams(location.search).get("song"); if (!at) return;
+    var i = list.findIndex(function (o) { return o.f === at + ".m4a"; }); if (i < 0) return;
+    if (obs) window.encySongAt = null;
+    rows.forEach(function (r, k) { r.classList.toggle("ency-sought", k === i); });
+    setTimeout(function () { rows[i].scrollIntoView({ block: "center" }); }, 500);
+  }
+  if (obs) window.addEventListener("ency-song-at", sought);
+  sought(); paint();
 };
 
 /* amended: each amendment in its own words, and beside them what narrowed or got round them. All shown at rest. */
@@ -3096,8 +3105,10 @@ function ZKMusic(files) {
   const ramp = (p, to, over) => { const t = ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(to, t + Math.max(0.02, over)); };
   function drop(over) { if (!cur) return; const c = cur; cur = null; if (c.src) { ramp(c.g.gain, 0, over); c.src.stop(ctx.currentTime + over + 0.05); } }
   function clear() { timers.forEach(clearTimeout); timers = []; }
+  const quietRoom = () => { token++; clear(); if (ctx) drop(0.3); cur = null; };
   function play(name, fadeIn) {
     inside = true; if (!ready() || (cur && cur.name === name)) return;
+    window.KSong && KSong.quiet(quietRoom);
     clear(); const P = PART[name], my = ++token; drop(P.fade || 0.02); const c = cur = { name };
     const asked = ctx.currentTime;
     buffer(name).then(b => {
@@ -4359,12 +4370,13 @@ function mount(root, opts) {
     }));
   }
   function audioOn() {
-    if (ctx) { ctx.resume(); return; }
+    if (ctx) { ctx.resume(); window.KSong && KSong.quiet(hush); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC();
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .18;
     master = ctx.createGain(); master.gain.value = muted ? 0 : .9; master.connect(lim); lim.connect(ctx.destination);
     ctx.resume();
+    window.KSong && KSong.quiet(hush);
   }
   function play(key, when, gain, offset, dur) {
     if (!ctx || !buffers[key]) return null;
@@ -6066,6 +6078,7 @@ const makeSound=()=>{
     await Promise.all(Object.entries(data).map(async([k,u])=>{ const b=await (await fetch(u)).arrayBuffer(); bufs[k]=await off.decodeAudioData(b); }));
     await Promise.all(Object.entries(items||{}).map(async([k,u])=>{ things[k]=await off.decodeAudioData(await (await fetch(u)).arrayBuffer()); }));
     if(wanted==='show') play(Math.max(0,ac.currentTime-began)); else if(wanted==='bed') rest(); }
+  function songStill(){ wanted=null; show=hush(show,0.3); bed=hush(bed,0.3); }
   function ctx(){ if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)(); out=ac.createGain(); out.gain.value=on?0.9:0; out.connect(ac.destination); } if(ac.state==='suspended') ac.resume(); return ac; }
   function src(name, offset, o={}){ const b=bufs[name]; if(!b||!on) return null; const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=b; s.connect(g); g.connect(out);
     if(o.loop){ s.loop=true; s.loopStart=o.loopStart; s.loopEnd=o.loopEnd; } if(o.fade){ g.gain.setValueAtTime(0,ac.currentTime); g.gain.linearRampToValueAtTime(1,ac.currentTime+o.fade); }
@@ -6082,10 +6095,10 @@ const makeSound=()=>{
   return{ load,
     // a touch only readies the machine; nothing sounds until a thing is taken in or the ring is pulled
     wake(){ ctx(); },
-    item(i){ if(!ac||!on||!things[i])return; if(last){ try{last.stop()}catch(e){} } last=ac.createBufferSource(); last.buffer=things[i]; const g=ac.createGain(); g.gain.value=0.7; last.connect(g); g.connect(out); last.start(); },
-    start(){ ctx(); began=ac.currentTime; wanted='show'; if(cues){ bed=hush(bed,0.15); show=hush(show,0.1); play(0); } },
+    item(i){ if(!ac||!on||!things[i])return; window.KSong && KSong.quiet(songStill); if(last){ try{last.stop()}catch(e){} } last=ac.createBufferSource(); last.buffer=things[i]; const g=ac.createGain(); g.gain.value=0.7; last.connect(g); g.connect(out); last.start(); },
+    start(){ ctx(); window.KSong && KSong.quiet(songStill); began=ac.currentTime; wanted='show'; if(cues){ bed=hush(bed,0.15); show=hush(show,0.1); play(0); } },
     // the machinery's own noises, made here: a ratchet, an iron pole running down, a chain that parts, a plug that seats
-    fx(name){ ctx(); if(!on)return; const now=ac.currentTime;
+    fx(name){ ctx(); if(!on)return; window.KSong && KSong.quiet(songStill); const now=ac.currentTime;
       if(!ac.noise){ const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.sin(i*12.9898)*43758.5453%1; ac.noise=b; }
       const hit=(at,f,q,len,v)=>{ const s=ac.createBufferSource(), fl=ac.createBiquadFilter(), g=ac.createGain(); s.buffer=ac.noise; fl.type='bandpass'; fl.frequency.value=f; fl.Q.value=q; g.gain.setValueAtTime(v,now+at); g.gain.exponentialRampToValueAtTime(0.001,now+at+len); s.connect(fl); fl.connect(g); g.connect(out); s.start(now+at,Math.abs(Math.sin(at*31+f))*0.5,len+0.02); };
       const ring=(at,f,len,v)=>{ const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=f; g.gain.setValueAtTime(v,now+at); g.gain.exponentialRampToValueAtTime(0.001,now+at+len); o.connect(g); g.connect(out); o.start(now+at); o.stop(now+at+len+0.02); };
@@ -8256,6 +8269,7 @@ function pressSequence(root, wall, d, bills, go, lower, t) {
 function pressSound() {
   var c = null, out = null, noise = null;
   function on() { try { return localStorage.getItem("kpc-sound") !== "off"; } catch (e) { return true; } }
+  function hushPress() { if (out) { out.disconnect(); out = null; } }
   function ready() {
     var A = window.AudioContext || window.webkitAudioContext; if (!A || !on()) return null;
     if (!c) c = new A();
@@ -8324,7 +8338,7 @@ function pressSound() {
   return {
     score: score,
     warm: function () { ready(); },   // opening the line takes a moment: done while the pointer is on its way
-    play: function (cue, late) { if (!ready()) return; this.stop(); out = c.createGain(); out.gain.value = .5; out.connect(c.destination); score(c, out, cue, late); },
+    play: function (cue, late) { if (!ready()) return; this.stop(); window.KSong && KSong.quiet(hushPress);  out = c.createGain(); out.gain.value = .5; out.connect(c.destination); score(c, out, cue, late); },
     stop: function () { if (out) { out.disconnect(); out = null; } }
   };
 }
@@ -9538,6 +9552,7 @@ function religionLoft(root, d, t, P) {
       ctx.w8 = wave([1, .5, .26, .14, .09, .05, .03, .02]); ctx.w4 = wave([1, .34, .14, .06]); ctx.wm = wave([1, .2, .05]);
     }
     if (ctx.state === 'suspended') ctx.resume();
+    window.KSong && KSong.quiet(hush);
     return ctx;
   }
   function hush() {
@@ -13101,6 +13116,140 @@ KPiece.kinds.premise = function (root, d, t) {
   show(0);
 };
 
+/* The song of a page: one quiet rail under the trail. KSong(element, data), data = {own:[song], more:[{name, songs}], music, base?}.
+   One sound for all of them, so only one song ever plays. Nothing is fetched until the key is pressed.
+   KSong.quiet(hush) pauses the song when a page's own piece starts to sound; hush() is called when a song starts again.
+   KSong.only() silences everything else. */
+var KSong = (function () {
+  var W = window, audio = null, cur = null, views = [], hush = [], others = [], wait = false, bad = false, pending = null, watch = 0, home = null;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function clock(s) { return isFinite(s) && s >= 0 ? Math.floor(s / 60) + ":" + ("0" + Math.floor(s % 60)).slice(-2) : "0:00"; }
+  function obs() { return W.app && W.app.vault ? W.app : null; }
+  function url(f, v, base) {
+    if (base) return base + f;
+    var o = obs();
+    if (o) return o.vault.adapter.getResourcePath(o.vault.configDir + "/plugins/encyclopedia-rooms/media/albums/" + f);
+    return (document.body.dataset.root || "") + "assets/header/media/albums/" + f + (v ? "?v=" + v : "");
+  }
+  function mine() {
+    if (audio) return audio;
+    audio = new Audio(); audio.preload = "none"; audio.__ksong = true;
+    audio.addEventListener("playing", function () { wait = false; paint(); });
+    audio.addEventListener("waiting", function () { wait = !audio.paused; paint(); });
+    audio.addEventListener("play", paint); audio.addEventListener("pause", function () { wait = false; paint(); });
+    audio.addEventListener("timeupdate", paint); audio.addEventListener("durationchange", paint);
+    audio.addEventListener("loadedmetadata", function () { if (pending != null) { audio.currentTime = pending * audio.duration; pending = null; } paint(); });
+    audio.addEventListener("ended", function () { audio.currentTime = 0; paint(); });
+    audio.addEventListener("error", function () { if (cur) { bad = true; wait = false; paint(); } });
+    return audio;
+  }
+  function paint() { views.forEach(function (f) { f(); }); }
+  function only() {
+    others.forEach(function (m) { if (!m.paused) m.pause(); }); others = [];
+    if (W.KPiece && W.KPiece.radioOff) { W.KPiece.radioOff(); W.KPiece.radioOff = null; }
+    var h = hush; hush = []; h.forEach(function (f) { try { f(); } catch (x) {} });
+  }
+  function quiet(f) {
+    if (f && hush.indexOf(f) < 0) hush.push(f);
+    if (audio && !audio.paused) audio.pause();
+  }
+  // in Obsidian a page can be left or closed while its song plays; far parts of a long note are taken out while scrolling, so the view is watched, not the element
+  function follow(root) {
+    var w = W.app && W.app.workspace; home = null; clearInterval(watch);
+    if (!w || !w.iterateAllLeaves) return;
+    w.iterateAllLeaves(function (l) { if (!home && l.view && l.view.containerEl && l.view.containerEl.contains(root)) home = { leaf: l, file: l.view.file && l.view.file.path }; });
+    if (home) watch = setInterval(function () {
+      var v = home.leaf.view, box = v && v.containerEl;
+      if (!box || !box.isConnected || (v.file && v.file.path) !== home.file) { clearInterval(watch); audio.pause(); }
+    }, 500);
+  }
+  function start(s, root, base) {
+    var a = mine(); only();
+    if (cur !== s.id || bad) { cur = s.id; bad = false; pending = null; a.src = url(s.file, s.v, base); }
+    wait = a.readyState < 3; follow(root);
+    var p = a.play(); if (p) p.catch(function (x) { if (x && x.name !== "AbortError") { bad = true; wait = false; paint(); } });
+    paint();
+  }
+
+  var PLAY = "M4.2 2.4 13.4 8l-9.2 5.6z", PAUSE = "M3.6 2.6h3v10.8h-3zM9.4 2.6h3v10.8h-3z";
+  function make(root, d) {
+    var s = d.own[0], drag = false, all = d.own.slice();
+    (d.more || []).forEach(function (m) { all = all.concat(m.songs); });
+    var o = obs(), music = d.music || "#";
+    if (!o && location.protocol === "file:") music = music.replace(/(^|\/)(\?|$)/, "$1index.html$2");
+    root.innerHTML = '<div class="ency-song" role="group" aria-label="Song of this page"><div class="face">' +
+      '<button type="button" class="go" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p" d="' + PLAY + '"/><path class="q" d="' + PAUSE + '"/></svg></button>' +
+      '<div class="words"><b></b><span></span></div><a class="to">In The music</a>' +
+      '<div class="line"><em class="at" aria-live="polite">0:00</em><input type="range" min="0" max="1000" value="0" aria-label="Position in the song"><em class="of"></em></div></div>' +
+      (d.own.length > 1 ? list("More songs of this page", d.own.slice(1)) : "") + (d.more || []).map(function (m) { return list(m.name, m.songs); }).join("") + "</div>";
+    function list(name, songs) {
+      return '<details class="more"><summary>' + esc(name) + "<i>" + songs.length + " songs</i></summary><ol>" + songs.map(function (x) {
+        return '<li><button type="button" data-id="' + x.id + '"><span>' + esc(x.title) + "</span><i>" + clock(x.length) + "</i></button></li>"; }).join("") + "</ol></details>";
+    }
+    var card = root.firstChild, $ = function (q) { return card.querySelector(q); }, go = $(".go"), seek = $("input"), to = $(".to");
+    var dir = o ? "" : url("look/", 0, d.base);
+    ["black", "brass"].forEach(function (n) {
+      var u = o ? url("look/" + n + ".jpg") : new URL(dir + n + ".jpg", document.baseURI).href;
+      card.style.setProperty("--" + n, 'url("' + u + '")');
+    });
+    function named() {
+      $(".words b").textContent = s.title; $(".words span").textContent = s.say;
+      to.href = o ? "#" : music + (music.indexOf("?") < 0 ? "?" : "&") + "song=" + s.id;
+      card.querySelectorAll("button[data-id]").forEach(function (b) { b.classList.toggle("on", b.dataset.id === s.id); });
+    }
+    function view() {
+      var here = audio && cur === s.id, on = here && !audio.paused, D = (here && isFinite(audio.duration) && audio.duration) || s.length, t = here ? audio.currentTime : 0;
+      card.classList.toggle("on", !!on); card.classList.toggle("wait", !!(on && wait));
+      go.setAttribute("aria-label", on ? "Pause" : "Play");
+      if (!drag) seek.value = D ? Math.round(t / D * 1000) : 0;
+      seek.style.setProperty("--at", seek.value / 10 + "%");
+      var at = here && bad ? "This song could not be opened" : on && wait ? "Loading" : clock(drag ? seek.value / 1000 * D : t);
+      if ($(".at").textContent !== at) $(".at").textContent = at;
+      $(".of").textContent = clock(D);
+    }
+    go.addEventListener("click", function (ev) { ev.stopPropagation(); if (audio && cur === s.id && !audio.paused) audio.pause(); else start(s, root, d.base); });
+    card.querySelectorAll("button[data-id]").forEach(function (b) {
+      b.addEventListener("click", function (ev) {
+        ev.stopPropagation(); var x = all.filter(function (y) { return y.id === b.dataset.id; })[0];
+        if (x.id === s.id && audio && cur === s.id && !audio.paused) { audio.pause(); return; }
+        s = x; named(); start(s, root, d.base);
+      });
+    });
+    seek.addEventListener("input", function () { drag = true; view(); });
+    seek.addEventListener("change", function () {
+      drag = false; var f = seek.value / 1000, a = mine();
+      if (cur !== s.id) { cur = s.id; bad = false; a.src = url(s.file, s.v, d.base); pending = f; a.load(); }
+      else if (a.duration) a.currentTime = f * a.duration; else pending = f;
+      view();
+    });
+    if (o) to.addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopPropagation(); W.encySongAt = s.id;
+      Promise.resolve(o.workspace.openLinkText("The music", "", ev.ctrlKey || ev.metaKey)).then(function () { setTimeout(function () { W.dispatchEvent(new Event("ency-song-at")); }, 600); });
+    });
+    views.push(view); named(); view();
+  }
+
+  // any other sound of a page (a film, a record, a touched thing) pauses the song; muted films do not
+  var proto = W.HTMLMediaElement && W.HTMLMediaElement.prototype;
+  W.__encyHeard = function (m) { if (m.__ksong || m.muted) return; if (others.indexOf(m) < 0) others.push(m); quiet(); };
+  if (proto && !proto.__encyPlay) {
+    var play = proto.play; proto.__encyPlay = play;
+    proto.play = function () { if (W.__encyHeard) W.__encyHeard(this); return play.apply(this, arguments); };
+  }
+
+  make.quiet = quiet; make.only = only;
+  make.stop = function () { clearInterval(watch); if (audio) audio.pause(); };
+  make.forPage = function (M, title) {
+    var albums = ((M && M.albums) || []).filter(function (a) { return !a["private"]; }), own = [];
+    function song(a, t) { var f = a.key + "/" + ("0" + t.n).slice(-2) + ".m4a"; return { id: f.slice(0, -4), file: f, title: t.title, say: t.say || "", length: t.length || 0, album: a.name }; }
+    albums.forEach(function (a) { a.tracks.forEach(function (t) { if (t.page === title) own.push(song(a, t)); }); });
+    if (!own.length) return null;
+    return { own: own, more: albums.filter(function (a) { return a.page === title; }).map(function (a) { return { name: a.name, songs: a.tracks.map(function (t) { return song(a, t); }) }; }) };
+  };
+  return make;
+})();
+window.KSong = KSong;
+
 /* four things a landlord might do; choosing one shows which of the four legal relations it touches */
 KPiece.kinds["tenancy-acts"] = function (root, d, t) {
   root.innerHTML = '<div class="kpc-h"><h3>' + t.esc(d.title) + "</h3><p>" + t.esc(d.line) + '</p></div><div class="two"><div class="acts">' + d.acts.map(function (a, i) {
@@ -14127,5 +14276,330 @@ KPiece.kinds.printshop = function (root, d, t) {
 };
 
 
+/* The courthouse booth: flat Blender pictures stacked, a few of them moved, the numbers written live. One way in: the handle.
+   d.geo: the places of the pictures on a 2600 x 1100 stage (from layers.json). Media: media/voting-booth/.
+   d.base replaces where the media comes from (for trying it outside). Every step ends before the next can be asked for. */
+KPiece.kinds.votingbooth = function (root, d, t) {
+  var P = "vb", e = t.esc, G = d.geo, calm = t.calm;
+  var obs = !d.base && window.app && window.app.vault ? window.app : null;
+  function src(f) {
+    if (d.base) return d.base + f;
+    if (obs) return obs.vault.adapter.getResourcePath(obs.vault.configDir + "/plugins/encyclopedia-rooms/media/voting-booth/" + f);
+    return (document.body.dataset.root || "") + "assets/header/media/voting-booth/" + f + "?v=" + d.v;
+  }
+  function el(tag, cls, parent, html) { var x = document.createElement(tag); if (cls) x.className = P + "-" + cls; if (parent) parent.appendChild(x); if (html != null) x.innerHTML = html; return x; }
+  var pics = [];
+  function img(name, parent, cls) { var x = el("img", cls || "l", parent); x.alt = ""; x.draggable = false; x.decoding = "async"; x.dataset.f = name + ".webp"; pics.push(x); return x; }
+  function at(x, r, v) { x.style.left = (r[0] - v[0]) / v[2] * 100 + "%"; x.style.top = (r[1] - v[1]) / v[3] * 100 + "%"; x.style.width = r[2] / v[2] * 100 + "%"; x.style.setProperty("height", r[3] / v[3] * 100 + "%", "important"); }
+  function R(n) { var g = G.layers[n]; return [g.x, g.y, g.w, g.h]; }
 
+  root.innerHTML = "";
+  root.setAttribute("aria-label", d.title);
+  var stage = el("div", "stage", root), views = el("div", "views", stage), over = el("div", "over", stage);
+  var bar = el("div", "bar", root), words = el("div", "words", bar), line = el("p", "line", words), small = el("p", "small", words), go = el("button", "go", bar);
+  go.type = "button";
+  var pages = el("p", "pages", root);
+
+  /* ---------- the pieces of the picture ---------- */
+  var full = el("div", "view", views), plateV = el("div", "view", views), leverV = el("div", "view", views), roomV = el("div", "view", views);
+  var FULL = [0, 0, 2600, 1100], PLATE = R("phone_plate"), LEVER = [1577, -16, 1055, 340], ROOM = R("phone_room_lamp");
+  var world = el("div", "world"), head = el("div", "head"), lever = el("div", "lever");
+  var ERA = ["lamp", "bulb", "day"].map(function (n) {
+    var g = el("div", "era", world), bars = null;
+    var o = { g: g, room: img("room_" + n, g), phone: img("phone_room_" + n, g), door: img("doorway_" + n, g), cage: img("cage_" + n, g) };
+    o.barbox = el("div", "barbox", g); o.bars = img("bars_" + n, o.barbox, "fill");
+    o.r0 = img("roll0_" + n, g); o.r3 = img("roll3_" + n, g); o.r1 = img("roll1_" + n, g); o.name = n;
+    return o;
+  });
+  var coins = [1, 2, 3, 4, 5, 6].map(function (i) { return img("coins_" + i, world); });
+  var dim = el("div", "dim", world), board = img("ballot_board", world);
+  var CUR = ["L", "R"].map(function (s) {
+    return { s: s, closed: img("curtain" + s + "_closed", world, "cur"), rest: img("curtain" + s + "_rest", world, "cur"), open: img("curtain" + s + "_open", world, "cur"), state: "rest" };
+  });
+  var booth = img("booth", head), boothR = img("booth_reader", head);
+  var plate = img("phone_plate", head), plateR = img("phone_plate_reader", head), quad = img("phone_quadrant", lever);
+  var digits = el("div", "digits", head); digits.setAttribute("aria-hidden", "true");
+  var said = el("p", "sr", root); said.setAttribute("aria-live", "polite");
+  var HANDLE = []; for (var h = 1; h <= 12; h++) HANDLE.push(img("handle_" + (h < 10 ? "0" : "") + h, lever));
+  var hot = el("button", "hot", lever); hot.type = "button"; hot.setAttribute("aria-label", "Pull the handle to vote");
+  var still = el("img", "still", stage); still.alt = "A voting booth in a county courthouse about 1900: a counter of registered voters, a red handle, a half drawn curtain, and behind it the roll of voters and the registrar's window"; still.src = src("rest.webp");
+
+  function cell(r) { var c = el("span", "d", digits); el("i", null, c); c.r = r; return c; }
+  var YEAR = G.spots.year.map(cell), COUNT = G.spots.count.map(cell), READER = G.spots.reader.map(cell);
+  var comma = el("span", "comma", digits, ",");
+  function put(cells, value) {
+    var s = String(value); while (s.length < cells.length) s = " " + s;
+    cells.forEach(function (c, i) {
+      var v = s[i] === " " ? "" : s[i], f = c.firstChild; if (f.textContent === v) return;
+      f.textContent = v; f.classList.remove(P + "-roll"); void f.offsetWidth; if (!calm) f.classList.add(P + "-roll");
+    });
+  }
+  var year = 1897, count = 130344, reader = null;
+  function plateShow() {
+    var own = reader != null;
+    booth.style.opacity = !phone && !own ? 1 : 0; boothR.style.opacity = !phone && own ? 1 : 0;
+    plate.style.opacity = phone && !own ? 1 : 0; plateR.style.opacity = phone && own ? 1 : 0;
+    YEAR.concat(COUNT).forEach(function (c) { c.style.display = own ? "none" : ""; });
+    READER.forEach(function (c) { c.style.display = own ? "" : "none"; });
+    comma.style.display = !own && count >= 1000 ? "" : "none";
+    if (own) put(READER, reader); else { put(YEAR, year); put(COUNT, count); }
+  }
+  function tally(y, n) { year = y; count = n; reader = null; plateShow(); said.textContent = y + ": " + n.toLocaleString("en-US") + " Black voters registered in Louisiana"; snd("drum", .8); }
+
+  /* ---------- the two arrangements: one wide stage, or for a narrow leaf the counter, the handle and the room ---------- */
+  var phone = null;
+  function arrange(narrow) {
+    if (phone === narrow) return; phone = narrow;
+    root.classList.toggle(P + "-phone", phone);
+    full.style.display = phone ? "none" : ""; plateV.style.display = leverV.style.display = roomV.style.display = phone ? "" : "none";
+    if (phone) { plateV.appendChild(head); leverV.appendChild(lever); roomV.appendChild(world); } else { full.appendChild(world); full.appendChild(head); full.appendChild(lever); }
+    full.style.aspectRatio = "2600/1100"; plateV.style.aspectRatio = PLATE[2] + "/" + PLATE[3]; leverV.style.aspectRatio = LEVER[2] + "/" + LEVER[3]; roomV.style.aspectRatio = ROOM[2] + "/" + ROOM[3];
+    var W = phone ? ROOM : FULL, H = phone ? PLATE : FULL, L = phone ? LEVER : FULL;
+    ERA.forEach(function (o) {
+      at(o.room, R("room_" + o.name), FULL); at(o.phone, R("phone_room_" + o.name), ROOM);
+      o.room.style.display = phone ? "none" : ""; o.phone.style.display = phone ? "" : "none";
+      ["door", "cage"].forEach(function (k) { at(o[k], R((k === "door" ? "doorway_" : "cage_") + o.name), W); });
+      at(o.barbox, R("bars_" + o.name), W);
+      [["r0", "roll0_"], ["r1", "roll1_"], ["r3", "roll3_"]].forEach(function (k) { at(o[k[0]], R(k[1] + o.name), W); });
+    });
+    coins.forEach(function (c, i) { at(c, R("coins_" + (i + 1)), W); });
+    at(dim, phone ? ROOM : [110, 320, 2360, 780], W);
+    at(board, phone ? ROOM : R("ballot_board"), W);
+    CUR.forEach(function (c) { ["closed", "rest", "open"].forEach(function (s) { at(c[s], where(c.s, s), W); }); curtain(c.state, 0, c); });
+    at(booth, FULL, H); at(boothR, FULL, H); at(plate, PLATE, H); at(plateR, PLATE, H); booth.style.display = boothR.style.display = phone ? "none" : ""; plate.style.display = plateR.style.display = phone ? "" : "none";
+    G.spots.year.concat(G.spots.count, G.spots.reader).forEach(function (r, i) { at(YEAR.concat(COUNT, READER)[i], r, H); });
+    at(comma, [G.spots.count[3][0] - 24, 148, 36, 66], H);
+    digits.style.fontSize = (62 / H[2] * 100) + "cqw";
+    at(quad, R("phone_quadrant"), L); quad.style.display = phone ? "" : "none";
+    HANDLE.forEach(function (x, i) {
+      var r = R("handle_01"); at(x, r, L);
+      x.style.transformOrigin = ((G.spots.pivot[0] - r[0]) / r[2] * 100) + "% " + ((G.spots.pivot[1] - r[1]) / r[3] * 100) + "%";
+      x.style.transform = "scale(" + Math.min(1, (2578 - G.spots.pivot[0]) / d.reach.right[i]).toFixed(3) + "," + Math.min(1, (G.spots.pivot[1] - 4) / d.reach.up[i]).toFixed(3) + ")";
+    });
+    placeHot(); plateShow();
+  }
+  function where(side, state) {
+    var k = "curtain" + side + "_" + state;
+    if (!phone) return R(k);
+    var w = { closed: 575, rest: side === "L" ? 58 : 90, open: 40 }[state];
+    return [side === "L" ? ROOM[0] - 6 : ROOM[0] + ROOM[2] + 6 - w, -10, w, ROOM[3] + 20];
+  }
+  /* a curtain travels as the drawn-shut cloth, gathered toward its own side, and settles into the picture of where it stops */
+  function curtain(state, ms, only) {
+    (only ? [only] : CUR).forEach(function (c) {
+      var base = where(c.s, "closed"), to = where(c.s, state), k = to[2] / base[2];
+      var dx = c.s === "L" ? (to[0] - base[0]) / base[2] * 100 : (to[0] + to[2] - base[0] - base[2]) / base[2] * 100;
+      var move = "translateX(" + dx.toFixed(2) + "%) scaleX(" + k.toFixed(4) + ")";
+      c.closed.style.transformOrigin = (c.s === "L" ? "0" : "100%") + " 50%";
+      c.state = state; clearTimeout(c.timer);
+      function settle() { c.closed.style.transition = "opacity .25s"; c.rest.style.opacity = state === "rest" ? 1 : 0; c.open.style.opacity = state === "open" ? 1 : 0; c.closed.style.opacity = state === "closed" ? 1 : 0; }
+      if (!ms || calm) { c.closed.style.transition = "none"; c.closed.style.transform = move; settle(); return; }
+      c.closed.style.transition = "none"; c.closed.style.opacity = 1; c.rest.style.opacity = 0; c.open.style.opacity = 0;
+      void c.closed.offsetWidth;
+      c.closed.style.transition = "transform " + ms + "ms cubic-bezier(.45,.05,.3,1)"; c.closed.style.transform = move;
+      c.timer = setTimeout(settle, ms);
+    });
+  }
+
+  /* ---------- sound ---------- */
+  var made = {}, playing = [], music = {};
+  function on() { return !KPiece.sound || KPiece.sound.on; }
+  function load(n) { if (!made[n]) { made[n] = new Audio(); made[n].preload = "auto"; made[n].src = src(n + ".mp3"); } return made[n]; }
+  function snd(n, v) {
+    if (!on() || !root.isConnected) return;
+    var a = load(n).cloneNode(); a.volume = v == null ? 1 : v; playing.push(a);
+    a.addEventListener("ended", function () { var i = playing.indexOf(a); if (i > -1) playing.splice(i, 1); });
+    var p = a.play(); if (p) p.catch(function () {});
+  }
+  function fade(a, ms) { if (!a || a.paused) return; var v = a.volume, n = 0, timer = setInterval(function () { n++; a.volume = Math.max(0, v * (1 - n / 20)); if (n >= 20) { a.pause(); clearInterval(timer); } }, ms / 20); }
+  function tune(n) {
+    Object.keys(music).forEach(function (k) { if (k !== n) fade(music[k], 3000); });
+    if (!on()) return;
+    var a = music[n] = load(n); a.currentTime = 0; a.volume = .7; var p = a.play(); if (p) p.catch(function () {});
+  }
+  function hush() { playing.forEach(function (a) { a.pause(); }); playing = []; Object.keys(music).forEach(function (k) { music[k].pause(); }); }
+  if (KPiece.sound && KPiece.sound.toggle) KPiece.sound.toggle(bar).addEventListener("click", function () { if (!on()) hush(); });
+
+  /* ---------- time: a step waits while the page is away, and dies if the piece is started again ---------- */
+  var token = 0;
+  function wait(ms) {
+    var my = token;
+    return new Promise(function (ok) {
+      (function tick(left) { setTimeout(function () { if (my !== token) return; if (!root.isConnected) { hush(); tick(400); return; } ok(); }, left); })(ms);
+    });
+  }
+  function say(a, b) { line.textContent = a || ""; small.innerHTML = b || ""; }
+  function button(label, then) {
+    go.hidden = !label; go.textContent = label || "";
+    go.onclick = then ? function () { go.hidden = true; go.onclick = null; then(); } : null;
+  }
+
+  /* ---------- the handle ---------- */
+  var frame = 0, thrown = false, ready = false, can = null, asked = false;
+  function show(i) { frame = i; HANDLE.forEach(function (x, j) { x.style.opacity = i === j ? 1 : 0; }); }
+  function placeHot() { at(hot, thrown ? [2260, 20, 330, 230] : [1560, 40, 350, 230], phone ? LEVER : FULL); }
+  function swing(to) {
+    var my = token;
+    return new Promise(function (ok) {
+      var from = frame, n = Math.abs(to - from), i = 0; thrown = to > 0; snd("lever");
+      if (calm) { show(to); placeHot(); ok(); return; }
+      (function step() { if (my !== token) return; i++; show(from + (to > from ? i : -i)); if (i < n) setTimeout(step, 24 + Math.abs(i - n / 2) * 3); else { placeHot(); ok(); } })();
+    });
+  }
+  function arm(f) { can = f; hot.disabled = !f; root.classList.toggle(P + "-armed", !!f); }
+  hot.addEventListener("click", function () { if (!can) return; if (!ready) { asked = true; start(); return; } var f = can; arm(null); f(); });
+  hot.addEventListener("pointerenter", function () { ["lever", "curtain", "paper", "coins", "pull"].forEach(load); });
+
+  /* ---------- the roll: ink drawn through line after line ---------- */
+  var struck = 0, RR = G.roll_rows.rows, ROLL = R("roll0_lamp");
+  function strikes(f) {
+    struck = f;
+    var n = f * RR.length, k = Math.floor(n), part = n - k;
+    function px(x) { return ((x - ROLL[0]) / ROLL[2] * 100).toFixed(2) + "%"; }
+    function py(y) { return ((y - ROLL[1]) / ROLL[3] * 100).toFixed(2) + "%"; }
+    var clip;
+    if (f <= 0) clip = "inset(0 0 100% 0)";
+    else if (k >= RR.length) clip = "none";
+    else { var r = RR[k], x = r[0] + (r[1] - r[0]) * part; clip = "polygon(0 0,100% 0,100% " + py(r[2]) + "," + px(x) + " " + py(r[2]) + "," + px(x) + " " + py(r[3]) + ",0 " + py(r[3]) + ")"; }
+    ERA.forEach(function (o) { o.r3.style.clipPath = clip; });
+  }
+  function strikeTo(f, ms) {
+    var from = struck, my = token, t0 = performance.now();
+    if (calm) { strikes(f); return; }
+    snd("pen", .8);
+    (function step(now) { if (my !== token) return; var k = Math.min(1, ((now || t0) - t0) / ms); strikes(from + (f - from) * Math.max(0, k)); if (k < 1) requestAnimationFrame(step); })(t0);
+  }
+  function light(i) { ERA.forEach(function (o, j) { o.g.style.opacity = j === 0 || j <= i ? 1 : 0; }); }
+  function barsUp(up, ms) { ERA.forEach(function (o) { o.bars.style.transition = ms && !calm ? "transform " + ms + "ms ease-in-out" : "none"; o.bars.style.transform = up ? "translateY(-" + (G.clip.bars_lift / R("bars_lamp")[3] * 100).toFixed(1) + "%)" : "none"; }); }
+
+  /* ---------- the sheets held up ---------- */
+  function hold(x) {
+    over.innerHTML = ""; if (!x) { dim.style.opacity = 0; return; }
+    over.appendChild(x); dim.style.opacity = 1;
+    if (!calm) { x.classList.add(P + "-low"); void x.offsetWidth; x.classList.remove(P + "-low"); }
+  }
+  function paper(i) {
+    var p = d.papers[i], s = el("article", "sheet"); s.tabIndex = -1;
+    if (p.form) { s.classList.add(P + "-form"); s.innerHTML = p.form; }
+    else s.innerHTML = "<h4>" + e(p.head) + "</h4><h5>" + e(p.sub) + "</h5>" + p.text.map(function (x) { return "<p>" + e(x) + "</p>"; }).join("");
+    s.style.backgroundImage = 'url("' + src("sheet.webp") + '")';
+    hold(s); snd("paper");
+    say(p.say, e(p.small) + " &middot; paper " + (i + 1) + " of " + d.papers.length);
+    if (i === 0) coins.forEach(function (c, j) { wait(500 + j * 250).then(function () { if (j === 0) snd("coins", .8); c.style.opacity = 1; }); });
+    wait(600).then(function () {
+      var last = i === d.papers.length - 1;
+      button(last ? "Open the roll" : "Next paper", function () { if (last) fall(); else paper(i + 1); });
+      if (root.contains(document.activeElement) || document.activeElement === document.body) go.focus({ preventScroll: true });
+    });
+  }
+
+  /* ---------- the steps ---------- */
+  function fall() {
+    hold(null); var i = 1;
+    say("", d.sources);
+    (function next() {
+      var c = d.fall[i];
+      wait(i === 1 ? 700 : 500).then(function () {
+        strikeTo(c[2], 1900); return wait(1900);
+      }).then(function () {
+        tally(c[0], c[1]); i++;
+        return wait(1100);
+      }).then(function () {
+        if (i < d.fall.length) next();
+        else { say(d.lowest, d.sources); button("Go on", back); }
+      });
+    })();
+  }
+  function back() {
+    var i = 0; tune("return"); say("", d.sources);
+    (function next() {
+      var c = d.back[i];
+      wait(i === 0 ? 2600 : 2400).then(function () {
+        var y = c[0];
+        tally(y, c[1]);
+        if (y === 1944) { snd("feet", .8); say(d.kept, d.sources); }
+        if (y === 1946) snd("feet", .9);
+        if (y === 1952) { light(1); ERA.forEach(function (o) { o.r1.style.opacity = 1; o.r3.style.opacity = 0; }); }
+        if (y === 1956) snd("feet", 1);
+        if (y === 1964) { light(2); snd("crowd"); wait(900).then(function () { barsUp(true, 2600); }); }
+        i++;
+        if (i < d.back.length) next();
+        else wait(2600).then(function () { button("Go to the booth", toBooth); });
+      });
+    })();
+  }
+  function toBooth() {
+    say("", "");
+    snd("curtain2"); curtain("closed", 1000);
+    wait(1350).then(function () {
+      reader = 0; plateShow(); board.style.opacity = 1; coins.forEach(function (c) { c.style.opacity = 0; });
+      snd("curtain"); curtain("open", 1000); return wait(1100);
+    }).then(ballot);
+  }
+  var marks = {};
+  function ballot() {
+    var s = el("article", "sheet"); s.classList.add(P + "-ballot"); s.style.backgroundImage = 'url("' + src("sheet.webp") + '")';
+    s.innerHTML = "<h4>BALLOT</h4><h5>" + e(d.mark) + "</h5><ul>" + d.pages.map(function (p, i) {
+      return '<li><button type="button" data-i="' + i + '" aria-pressed="' + !!marks[i] + '" aria-label="Mark ' + e(p) + '"></button>' + link(p) + "</li>";
+    }).join("") + "</ul>";
+    [].forEach.call(s.querySelectorAll("li button"), function (b) { b.addEventListener("click", function () { var i = b.dataset.i; marks[i] = !marks[i]; b.setAttribute("aria-pressed", !!marks[i]); snd("pen", .5); wait(420).then(function () { if (playing.length) { var a = playing[playing.length - 1]; if (/pen/.test(a.src)) a.pause(); } }); }); });
+    wire(s); hold(s); dim.style.opacity = 0; snd("paper");
+    say("Pull the handle to cast your ballot.", "Each name opens its page.");
+    arm(function () {
+      swing(0).then(function () {
+        s.classList.add(P + "-cast"); snd("paper", .7);
+        return wait(calm ? 0 : 750);
+      }).then(function () {
+        hold(null); snd("slip"); return wait(600);
+      }).then(function () {
+        reader = 1; plateShow(); snd("drum", .8); said.textContent = "Public counter: 1";
+        return wait(500);
+      }).then(function () {
+        snd("bell"); board.style.opacity = 0; say(d.counted, ""); pages.innerHTML = d.pages.map(link).join(""); wire(pages);
+        button("Start again", reset);
+      });
+    });
+  }
+  function link(p) { return '<a class="internal-link" data-href="' + e(p) + '" href="' + e(p) + '">' + e(p) + "</a>"; }
+  function wire(box) {
+    [].forEach.call(box.querySelectorAll("a[data-href]"), function (a) {
+      a.addEventListener("click", function (ev) { if (window.app && window.app.workspace) { ev.preventDefault(); ev.stopPropagation(); window.app.workspace.openLinkText(a.getAttribute("data-href"), "", ev.ctrlKey || ev.metaKey); } });
+    });
+  }
+  function reset() {
+    token++; marks = {};
+    Object.keys(music).forEach(function (k) { fade(music[k], 1200); });
+    hold(null); pages.innerHTML = ""; reader = null; year = 1897; count = 130344; thrown = false; show(0); placeHot(); plateShow();
+    coins.forEach(function (c) { c.style.opacity = 0; }); board.style.opacity = 0; light(0); barsUp(false, 0); strikes(0);
+    ERA.forEach(function (o) { o.r1.style.opacity = 0; o.r3.style.opacity = 1; });
+    curtain("rest", 0); say(d.hint, ""); button(""); arm(pull);
+  }
+  function pull() {
+    var my = token; say("", "");
+    tune("pull");
+    ["curtain", "curtain2", "paper", "coins", "pen", "drum", "feet", "crowd", "slip", "bell", "return"].forEach(load);
+    swing(11).then(function () {
+      if (my !== token) return;
+      snd("curtain"); curtain("open", 900); return wait(1100);
+    }).then(function () { paper(0); });
+  }
+
+  /* ---------- start ---------- */
+  var started = false;
+  function start() {
+    if (started) return; started = true;
+    Promise.all(pics.map(function (x) { x.src = src(x.dataset.f); return x.decode ? x.decode().catch(function () {}) : 0; })).then(function () {
+      ready = true; still.classList.add(P + "-gone"); root.classList.add(P + "-ready");
+      if (asked) { asked = false; hot.click(); } /* a pull made before the pictures arrived is not lost */
+    });
+  }
+  function fit() { var w = root.clientWidth; if (!w) return; arrange(w < 700); if (near) start(); }
+  var near = false;
+  reset(); arrange(false);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(root); else { fit(); }
+  if (window.IntersectionObserver) new IntersectionObserver(function (a, o) { if (a.some(function (x) { return x.isIntersecting; })) { near = true; o.disconnect(); if (root.clientWidth) start(); } }, { rootMargin: "500px" }).observe(root); else { near = true; start(); }
+};
+
+
+for(const s of document.querySelectorAll('script.song-data'))KSong(s.previousElementSibling,JSON.parse(s.textContent));
 for(const s of document.querySelectorAll('script.kpc-data')){const r=s.previousElementSibling,D=JSON.parse(s.textContent);KPiece(r,D);const way=()=>{for(const a of r.querySelectorAll('a[data-href]')){const u=(D.ways||{})[a.dataset.href];if(u!=null){a.setAttribute('href',u||'./');a.removeAttribute('data-href')}}};way();r.addEventListener('click',way,true);new MutationObserver(way).observe(r,{childList:true,subtree:true,attributes:true,attributeFilter:['data-href']})}
