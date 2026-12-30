@@ -4073,13 +4073,14 @@ ZKDoor(root, { subjects: d.subjects, cards: d.cards, title: d.title }, { ask: 'P
   function up() {
     if (court || busy || !there()) return;
     busy = true;
-    sounds().then(function () {
+    var heard = sounds();   // the room opens without waiting for them
+    Promise.resolve().then(function () {
       busy = false;
       if (court || !there()) return;
       var links = {};
       d.doors.concat(d.also).forEach(function (n) { if (inApp || (d.ways && d.ways[n])) links[n] = href(n); });
       mount = document.createElement("div"); room.appendChild(mount);
-      court = window.CourtRoom.mount(mount, { base: base, links: links, open: function (n) { enter(n); } });
+      court = window.CourtRoom.mount(mount, { base: base, links: links, sounds: heard, open: function (n) { enter(n); } });
       root.court = court;
       var mine = court;
       mine.ready.then(function () { if (court === mine) still.style.visibility = "hidden"; });
@@ -4247,7 +4248,7 @@ const HIT = .8, THROWN = 3.2, OBJ = HIT + THROWN;
 
 function mount(root, opts) {
   const LINES = opts.lines || window.COURT_LINES, EXH = window.COURT_EXHIBITS, EXTRAS = window.COURT_EXTRAS, CAST = window.COURT_CAST, DOORS = window.COURT_DOORS;
-  const ART = window.COURT_ART || {}, SND = window.COURT_SOUNDS, base = opts.base || 'assets/', LINKS = opts.links || window.COURT_LINKS || {};
+  const ART = window.COURT_ART || {}, base = opts.base || 'assets/', LINKS = opts.links || window.COURT_LINKS || {};
   const url = k => base + k + '.webp';
   const END = LINES[LINES.length - 1].at + LINES[LINES.length - 1].dur;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -4285,7 +4286,7 @@ function mount(root, opts) {
   const tray = el('div', 'court-tray', stage);
   const start = el('div', 'court-start', stage);
   const title = el('p', 'court-title', start); title.textContent = 'The People against a Law';
-  const gavel = btn('court-gavel', start, 'Strike the gavel'); gavel.disabled = true;
+  const gavel = btn('court-gavel', start, 'Strike the gavel');
   const lean = el('span', 'court-lean', gavel);
   img('court-block', lean, 'block'); const gavImg = img('court-hammer', lean, 'gavel');
   const hint = el('p', 'court-hint', start); hint.textContent = 'Strike the gavel';
@@ -4344,8 +4345,10 @@ function mount(root, opts) {
   }
 
   /* ---------------------------------------------------------------- sound */
+  let SND = window.COURT_SOUNDS;
   const buffers = {}; let ctx = null, master = null, sources = [], muted = false, soundFailed = false;
   async function decode() {
+    if (!SND && opts.sounds) { await opts.sounds; SND = window.COURT_SOUNDS; }
     if (!SND) { soundFailed = true; return; }
     const off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 44100);
     await Promise.all(Object.keys(SND.data).map(async k => {
@@ -4442,6 +4445,16 @@ function mount(root, opts) {
     t = from - lead; mode = 'play'; paused = held = false; loop();
   }
   function jump(to, o) { if (useAudio) t0 = schedule(to, .02, o); else t0 = clock() - to; t = to; }
+  /* a strike always lands: while the room is still loading the hammer falls and stays down, and the court opens as soon as it can */
+  let open = false, waiting = 0, struckAt = -1e9;
+  function strike() {
+    if (performance.now() - struckAt < 700) return; struckAt = performance.now();
+    if (open) { begin(); return; }
+    if (waiting) return;
+    audioOn(); start.classList.add('struck'); hint.textContent = 'All rise';
+    waiting = setTimeout(opened, 6000);                      /* a picture that never comes does not keep the court shut */
+  }
+  function opened() { open = true; if (waiting) { clearTimeout(waiting); waiting = 0; if (root.isConnected) begin(); } }
   function begin() {
     if (mode === 'strike') return;
     audioOn(); hush(); mode = 'strike'; obj = talking = null; count = 0; landed.clear(); tray.textContent = '';
@@ -4921,7 +4934,8 @@ function mount(root, opts) {
   }
 
   /* ---------------------------------------------------------------- the reader's hand */
-  gavel.addEventListener('click', begin);
+  gavel.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) strike(); });
+  gavel.addEventListener('click', strike);                 /* a finger, or the keyboard */
   start.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || still.matches) return;
     const r = start.getBoundingClientRect(); lean.style.translate = ((e.clientX - r.left) / r.width - .5) * 26 + 'px ' + ((e.clientY - r.top) / r.height - .5) * 16 + 'px';
@@ -4994,7 +5008,7 @@ function mount(root, opts) {
 
   if (!ART.room || !ART.justice_shout) fail();
   const pictures = [...root.querySelectorAll('img'), ...inkArt].filter(i => i.src).map(i => i.decode ? i.decode().catch(() => {}) : null);
-  const ready = Promise.all([decode(), ...pictures]).then(() => { gavel.disabled = false; root.classList.add('court-ready'); size(); });
+  const ready = Promise.all([decode(), ...pictures]).then(() => { root.classList.add('court-ready'); size(); opened(); });
   size();
 
   /* ---------------------------------------------------------------- stopping the clock to look */
@@ -5016,7 +5030,7 @@ function mount(root, opts) {
     end() { start.hidden = true; held = false; cancelAnimationFrame(raf); hush(); finish(); },
     state: () => ({ mode, t: mode === 'play' && !paused ? clock() - t0 : t, line: stage.dataset.line, paused, obj: obj ? { n: obj.n, q: clock() - obj.t0, broke: obj.broken.n } : null,
       audio: useAudio, ctx: ctx && ctx.state, buffers: Object.keys(buffers).length, soundFailed, kept: [...landed], W, H }),
-    destroy() { hush(); cancelAnimationFrame(raf); clearInterval(poll); clearTimeout(watch); ro.disconnect(); io.disconnect(); removeEventListener('resize', onWin); document.removeEventListener('visibilitychange', onVis); if (ctx) ctx.close(); root.textContent = ''; }
+    destroy() { hush(); cancelAnimationFrame(raf); clearInterval(poll); clearTimeout(watch); clearTimeout(waiting); ro.disconnect(); io.disconnect(); removeEventListener('resize', onWin); document.removeEventListener('visibilitychange', onVis); if (ctx) ctx.close(); root.textContent = ''; }
   };
 }
 window.CourtRoom = { mount };
@@ -13133,7 +13147,6 @@ KPiece.kinds.twocounts = function (root, d, t) {
   show(0);
 };
 
-/*!design d-d692b3fe*/
 /* kaleidoscope (Perception and memory): a brass and leather kaleidoscope seen from the eye end. The pieces are cut from photographs of
    real glass and stone; each subject has its own glass and its own lie of it. The ring carries the ten names. */
 KPiece.kinds.kaleidoscope = function (root, d, t) {
@@ -13423,8 +13436,7 @@ KPiece.kinds.kaleidoscope = function (root, d, t) {
   wake();
   if (snd) snd.toggle(root);
 };
-/*!design end*/
-/*!design d-1e17b427*/
+
 /* projectshall: the hall where thirteen flags part into the answers to four questions, and Project Agentia on its own staff. d: the hall's pictures and each Project's words. */
 KPiece.kinds.projectshall = function (kroot, d) {
 "use strict";
@@ -13679,8 +13691,7 @@ KPiece.kinds.projectshall=function(kroot,d,t){var done=false,timer=0,ro=null,n=0
  function go(){if(done||!kroot.isConnected||!kroot.clientWidth)return;done=true;if(ro)ro.disconnect();clearInterval(timer);
   try{make(kroot,d,t)}catch(e){kroot.dataset.err=String(e&&e.stack||e);console.error(e)}}
  if(window.ResizeObserver){ro=new ResizeObserver(go);ro.observe(kroot)}timer=setInterval(function(){go();if(++n>2400)clearInterval(timer)},500);go()}})();
-/*!design end*/
-/*!design d-54f96ea1*/
+
 /* printshop: one screen press for The Projects. */
 /* The screen press of The Projects. D: scene, pictures, words. o.open(page, event) opens a page. */
 async function PressPiece(root,D,o){
@@ -14114,37 +14125,7 @@ KPiece.kinds.printshop = function (root, d, t) {
   root.className = 'kpc kpc-printshop';
   mountPress(root, d, { open: function (p, e) { if (window.app && window.app.workspace) window.app.workspace.openLinkText(p, '', !!(e && (e.ctrlKey || e.metaKey))); else if (d.ways && d.ways[p]) location.href = d.ways[p]; } });
 };
-/*!design end*/
-/*!design d-0b9dc6d1*/
-/* empirehall: the Great Seal where the piece stands, and each office's seal hung over its own nameplate in the article. Pictures: media/empire-seals. */
-KPiece.kinds.empirehall = function (root, d) {
-  var obs = window.app && window.app.vault ? window.app : null;
-  function src(f) {
-    if (d.base) return d.base + f;
-    if (obs) return obs.vault.adapter.getResourcePath(obs.vault.configDir + "/plugins/encyclopedia-rooms/media/empire-seals/" + f);
-    return (document.body.dataset.root || "") + "assets/header/media/empire-seals/" + f + (d.v ? "?v=" + d.v : "");
-  }
-  function seal(key, name, cls) {
-    var i = document.createElement("img"), s = d.sizes[key];
-    i.className = cls; i.width = s[0]; i.height = s[1]; i.decoding = "async"; i.draggable = false;
-    i.alt = name; i.src = src(key + ".webp");
-    return i;
-  }
-  root.textContent = "";
-  root.appendChild(seal("great", "Great Seal of the Empire of Agentia", "eh-great"));
-  function hang() {
-    var all = document.querySelectorAll('.callout[data-callout^="office-"]');
-    for (var n = 0; n < all.length; n++) {
-      var c = all[n], key = c.getAttribute("data-callout").slice(7);
-      if (d.sizes[key] && !c.querySelector(":scope > .eh-seal")) c.insertBefore(seal(key, "Seal: " + d.names[key], "eh-seal"), c.firstChild);
-    }
-  }
-  hang();
-  if (window.__ehHang) window.__ehHang.disconnect();
-  var waiting = 0;
-  window.__ehHang = new MutationObserver(function () { if (!waiting) waiting = setTimeout(function () { waiting = 0; hang(); }, 16); });
-  window.__ehHang.observe(document.body, { childList: true, subtree: true });
-};
-/*!design end*/
+
+
 
 for(const s of document.querySelectorAll('script.kpc-data')){const r=s.previousElementSibling,D=JSON.parse(s.textContent);KPiece(r,D);const way=()=>{for(const a of r.querySelectorAll('a[data-href]')){const u=(D.ways||{})[a.dataset.href];if(u!=null){a.setAttribute('href',u||'./');a.removeAttribute('data-href')}}};way();r.addEventListener('click',way,true);new MutationObserver(way).observe(r,{childList:true,subtree:true,attributes:true,attributeFilter:['data-href']})}
