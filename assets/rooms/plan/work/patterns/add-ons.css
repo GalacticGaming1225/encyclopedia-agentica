@@ -1511,7 +1511,7 @@ body .markdown-preview-view.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.field-kn
 .kpc.kpc-field-law .court .court-person:focus-visible .court-plate{outline:2px solid #f6e7c2}
 .kpc.kpc-field-law .court .after .court-light{display:none}
 .kpc.kpc-field-law .court .after .court-room{filter:brightness(.34) saturate(.8) !important}
-.kpc.kpc-field-law .court .after .court-box{left:14%;right:14%;top:1.6%;bottom:auto;height:15.5%}
+.kpc.kpc-field-law .court .after .court-box{left:14%;right:14%;top:calc(var(--fs)*.85);bottom:auto;height:15.5%}
 .kpc.kpc-field-law .court .court-page{position:absolute;right:1.5%;bottom:-.9em;display:none;padding:.25em .9em;line-height:1.25;font-size:clamp(14px,calc(var(--fs)*.66),30px);white-space:nowrap;
   color:#20140a;text-decoration:underline;background:linear-gradient(#f0e0b8,#d5bb84);border:1px solid #5c431c;box-shadow:0 6px 14px rgba(0,0,0,.6);text-shadow:none}
 .kpc.kpc-field-law .court .court-page:hover{filter:brightness(1.08)}
@@ -1587,7 +1587,6 @@ body .markdown-preview-view.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.kms.field-kn
 .kpc.kpc-field-law .court .court-start.again button.court-gavel{height:calc(var(--h)*.195)!important}
 .kpc.kpc-field-law .court .tall .court-start.again button.court-gavel{height:65px!important}
 .kpc.kpc-field-law .court .tall .court-title{font-size:min(22px,calc(var(--w)*.057));max-width:94%}
-
 
 .kpc.kpc-field-law .court.court.court.court.court.court.court.court.court.court.court.court button:is(.court-gavel,.court-objection,.court-person,.court-sheet):is(button,:hover,:active,:focus){background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 @container pg (min-width:1240px){.kpc.kpc-field-law{padding-top:30px!important}}

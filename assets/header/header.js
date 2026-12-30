@@ -4140,29 +4140,29 @@ const people = (h, base, more) => [2, 6, 0, 4, 7, 3, 5, 1].map((k, i) => Object.
 const back = (h, base, more) => [4, 1, 6, 3, 0, 7, 2].map((k, i) => Object.assign({ img: 'gal' + k, id: 'b' + i, row: true, h, x: .13 + i * .125, base: base + .015 * (i % 2), anim: 'still', far: true }, more));
 
 window.COURT_EXHIBITS = {
-  amendment: { img: 'sheet', page: 'Thirteenth Amendment exception', label: 'The Thirteenth Amendment, 1865', how: 'thrown', tag: 'Drag the paper onto the desk', offer: 10, line: 11, land: .7, fly: .5, fx: 'paper-thrown', rest: [.66, .44, .64, 3] },
-  lease: { img: 'lease', page: 'Convict leasing', label: 'A convict lease', how: 'flat', tag: 'Drag the lease onto the desk', offer: 13, line: 14, land: .5, fly: .42, fx: 'paper-flat', rest: [.5, .4, .62, 0] },
-  gazette: { img: 'gazette', page: 'Lawful and just', label: 'A law gazette', how: 'laid', tag: 'Drag the gazette onto the desk', offer: 15, line: 16, land: .6, fly: .6, fx: 'gazette-laid', rest: [.67, .45, .62, -2], restTall: [.68, .52, .27, -2] }
+  amendment: { img: 'sheet', page: "Thirteenth Amendment exception", label: "A constitution's exception, 1865", how: 'thrown', tag: "Drag the exception onto the desk", offer: 10, line: 11, land: .7, fly: .5, fx: 'paper-thrown', rest: [.66, .44, .64, 3] },
+  lease: { img: 'lease', page: "Convict leasing", label: "A convict lease", how: 'flat', tag: "Drag the lease onto the desk", offer: 13, line: 14, land: .5, fly: .42, fx: 'paper-flat', rest: [.5, .4, .62, 0] },
+  gazette: { img: 'gazette', page: "Lawful and just", label: "A law gazette", how: 'laid', tag: "Drag the gazette onto the desk", offer: 15, line: 16, land: .6, fly: .6, fx: 'gazette-laid', rest: [.67, .45, .62, -2], restTall: [.68, .52, .27, -2] }
 };
 
 window.COURT_EXTRAS = [
-  { words: '1857: the Court ruled Black Americans could not be citizens.', img: 'x1', page: 'Dred Scott v. Sandford', fx: 'paper-thrown' },
-  { words: '1935: a law shut Jews out of Reich citizenship.', img: 'x2', page: 'Lawful and just', fx: 'gazette-laid' },
-  { words: '1938: a decree let officials order Jewish businesses sold.', img: 'x3', page: 'Aryanization and its beneficiaries', fx: 'slam-oak' },
-  { words: '1876: the Court struck down parts of a law guarding the vote.', img: 'x4', page: 'Disfranchisement after Reconstruction', fx: 'page-turn' },
-  { words: '1890: Mississippi wrote in poll taxes and literacy tests.', img: 'x5', page: 'Jim Crow era', fx: 'slam-oak' },
-  { words: "1989: a county knew of a boy's abuse. The Court: not liable.", img: 'x6', page: 'Police duty to protect', fx: 'paper-flat' },
-  { words: 'Since 1973, at least 202 on death row have been cleared.', img: 'x7', page: 'Death row exonerations', fx: 'pen-down' },
-  { words: 'Today most prison workers surveyed say: work, or be punished.', img: 'x8', page: 'Thirteenth Amendment exception', fx: 'paper-flat' }
+  { words: "1857: the Court ruled Black Americans could not be citizens.", img: 'x1', page: "Dred Scott v. Sandford", fx: 'paper-thrown' },
+  { words: "1935: a law shut Jews out of Reich citizenship.", img: 'x2', page: "Lawful and just", fx: 'gazette-laid' },
+  { words: "1938: a decree let officials order Jewish businesses sold.", img: 'x3', page: "Aryanization and its beneficiaries", fx: 'slam-oak' },
+  { words: "1876: the Court struck down parts of a law guarding the vote.", img: 'x4', page: "Disfranchisement after Reconstruction", fx: 'page-turn' },
+  { words: "Destroying correction may justify resistance. It crowns no rebel.", img: 'x5', page: "Revolution and political transition", fx: 'slam-oak' },
+  { words: "1989: a county knew of a boy's abuse. The Court: not liable.", img: 'x6', page: "Police duty to protect", fx: 'paper-flat' },
+  { words: "Emergency power must expire, ended by those who gain nothing from it.", img: 'x7', page: "Executive and legislative power", fx: 'pen-down' },
+  { words: "A boss you cannot afford to leave is your master.", img: 'x8', page: "Liberty and non-domination", fx: 'paper-flat' }
 ];
 
 window.COURT_CAST = [
-  { who: 'justice', img: 'end_justice', words: 'One standard, whoever the case belongs to. Mine included.', page: 'Justice and fairness' },
-  { who: 'crown', img: 'end_crown', words: 'Unseat me, by all means. Then tell me who holds the sword tomorrow.', page: 'Sovereignty and final authority' },
-  { who: 'stamp', img: 'end_stamp', words: 'Source, competence, procedure. There is no box marked good.', page: 'Legal validity' },
-  { who: 'bench', img: 'end_bench', words: 'Everyone gets a hearing in front of me. Nobody gets one on me.', page: 'Courts and due process' },
-  { who: 'statute', img: 'end_statute', words: "In force, yes. Please don't mistake that for being right.", page: 'Law and legal order' },
-  { who: 'gallery', img: 'gal_lit', words: 'We are the ones it binds. We want a hand on it.', page: 'Democracy and elections' }
+  { who: 'justice', img: 'end_justice', words: "One standard, whoever the case belongs to. Mine included.", page: "Justice and fairness" },
+  { who: 'crown', img: 'end_crown', words: "Unseat me, by all means. Then tell me who holds the sword tomorrow.", page: "Sovereignty and final authority" },
+  { who: 'stamp', img: 'end_stamp', words: "Source, competence, procedure. There is no box marked good.", page: "Legal validity" },
+  { who: 'bench', img: 'end_bench', words: "Everyone gets a hearing before me. My reasons are open to review.", page: "Courts and due process" },
+  { who: 'statute', img: 'end_statute', words: "In force, yes. Please don't mistake that for being right.", page: "Law and legal order" },
+  { who: 'gallery', img: 'gal_lit', words: "We are the ones it binds. We want a hand on it.", page: "Democracy and elections" }
 ];
 
 /* the eleven pages of the field, in the order of Law and government */
@@ -4174,68 +4174,68 @@ window.COURT_HIT = { type: 'shout', img: 'justice_shout', cuts: [[0, 1.06], [.3,
 window.COURT_THROW = close('wall_panels', [jus('justice_brow', .78, .28, .73, 'breathe', pose('justice_throw'))], { desk: { kind: 'top', y: .45 }, push: [1, 1.05], origin: [.62, .55] });
 
 window.COURT_LINES = [
-  { n: 1, at: 0.0, dur: 3.0, who: 'bench', words: "Be seated. No, not there. That's me.", fx: [[0, 'gavel'], [0.35, 'oak-creak']], loop: null, hit: 'cm',
+  { n: 1, at: 0.0, dur: 3.0, who: 'bench', words: "Be seated. Not on me. I pass judgment.", fx: [[0, 'gavel'], [0.35, 'oak-creak']], loop: null, hit: 'cm',
     shot: close('wall_panels', [at('bench', 1.62, [.3, .46], [.43, .42], 'creak')], { push: [1, 1.07], shake: [[0, 7]] }) },
-  { n: 2, at: 3.0, dur: 2.8, who: 'bench', words: 'The People against this Law. The charge: it is unjust.', fx: [[0, 'gavel']], loop: 'loop-low', hit: 'cm',
+  { n: 2, at: 3.0, dur: 2.8, who: 'bench', words: "The People against Power. By what right does it bind?", fx: [[0, 'gavel']], loop: 'loop-low', hit: 'cm',
     shot: { type: 'room', from: { x: 0, y: 0, w: 2600, h: 1100 }, to: { x: 130, y: 45, w: 2340, h: 990 }, shake: [[0, 9]] } },
-  { n: 3, at: 5.8, dur: 2.8, who: 'statute', words: 'I have had three readings. Some listeners were awake.', fx: [[0.1, 'pages-riffle']], loop: 'loop-statute', hit: 'cm',
+  { n: 3, at: 5.8, dur: 2.8, who: 'statute', words: "My right? Three readings. Some listeners stayed awake.", fx: [[0.1, 'pages-riffle']], loop: 'loop-statute', hit: 'cm',
     shot: close('wall_door', [on('statute', .66, .5, .74, 'bow')], { push: [1, 1.1], desk: { kind: 'bar', y: .66, under: true } }) },
-  { n: 4, at: 8.6, dur: 4.2, who: 'crown', words: 'Recognised source. Proper procedure. Competent office. And my sword.', phrases: [0, 1.05, 2.1, 3.15], fx: [], loop: 'loop-crown', hit: 'cm',
+  { n: 4, at: 8.6, dur: 4.2, who: 'crown', words: "Recognised source. Proper procedure. Competent office. And my sword.", phrases: [0, 1.05, 2.1, 3.15], fx: [], loop: 'loop-crown', hit: 'cm',
     shot: close('wall_two', [on('crown', 1.02, .5, 1.05, 'steps')], { shake: [[0, 8], [1.05, 8], [2.1, 9], [3.15, 14]] }) },
-  { n: 5, at: 12.8, dur: 2.5, who: 'stamp', words: 'I stamped it! A proper stamp! I did the little twist!', fx: [[0.3, 'ink-drip']], loop: 'loop-stamp', hit: 'cm',
+  { n: 5, at: 12.8, dur: 2.5, who: 'stamp', words: "I stamped it! Right office, right form! I did the twist!", fx: [[0.3, 'ink-drip']], loop: 'loop-stamp', hit: 'cm',
     shot: close('wall_panels', [on('stamp_puff', .6, .5, .735, 'hop')], { push: [1.02, 1.08], desk: { kind: 'bar', y: .65, under: true }, ink: .3 }) },
-  { n: 6, at: 15.3, dur: 4.2, who: 'crown', words: 'Unloved law is still law. If each obeys only what they like, you get feud.', fx: [[2.6, 'steel-scratch']], loop: 'loop-crown', hit: 'cm',
+  { n: 6, at: 15.3, dur: 4.2, who: 'crown', words: "Without me, private revenge turns into feud and the weak stand alone.", fx: [[2.6, 'steel-scratch']], loop: 'loop-crown', hit: 'cm',
     shot: close('wall_door', [at('crown', 1.85, [.3, .52], [.43, .42], 'sweep', { focusTo: [.24, .3], tall: { focus: [.45, .45], focusTo: [.4, .28], at: [.5, .36] }, pose: 'crown_sweep', posed: whole(1.45, [.4, .34], [.46, .43], { focusTo: [.3, .3], anim: 'sweep', tall: { h: .68, focus: [.4, .34], focusTo: [.38, .34], at: [.6, .4] } }) })]) },
-  { n: 7, at: 19.5, dur: 2.8, who: 'crown', words: 'So prove this one wrong. The burden is yours.', fx: [[0, 'slam-bronze']], loop: 'loop-crown', hit: 'g',
+  { n: 7, at: 19.5, dur: 2.8, who: 'crown', words: "So prove I may not. The burden is yours.", fx: [[0, 'slam-bronze']], loop: 'loop-crown', hit: 'g',
     shot: close('wall_two', [on('crown', 1.18, .53, 1.19, 'slam', pose('crown_slam', { h: 1.1, base: 1.24, tall: { h: .78, x: .62, base: 1.04 } }))], { push: [1, 1.04], shake: [[.12, 34]], desk: { kind: 'bar', y: .71 }, chips: [.12, .46, .73] }) },
-  { n: 8, at: 22.3, dur: 3.8, who: 'justice', words: 'No. Whoever would bind must show why. The burden is yours.', fx: [[0.2, 'stone-scrape']], loop: 'loop-justice', hit: 'cm',
+  { n: 8, at: 22.3, dur: 3.8, who: 'justice', words: "No. Whoever would bind us must show why. The burden is yours.", fx: [[0.2, 'stone-scrape']], loop: 'loop-justice', hit: 'cm',
     shot: close('wall_panels', [jus('justice_brow', 1.0, .5, 1.01)], { push: [1, 1.13], origin: [.5, .2] }) },
-  { n: 9, at: 26.1, dur: 2.0, who: 'justice', words: 'Stamp. Is everything you stamp right?', fx: [[0.1, 'page-turn']], loop: 'loop-held', hit: 'cm',
+  { n: 9, at: 26.1, dur: 2.0, who: 'justice', words: "Stamp. Is everything you stamp right?", fx: [[0.1, 'page-turn']], loop: 'loop-held', hit: 'cm',
     shot: close('wall_door', [jus('justice_page', 1.02, 0, 0, 'breathe', { focus: [.65, .7], at: [.53, .61] })], { push: [1, 1.06], origin: [.52, .5] }) },
-  { n: 10, at: 28.1, dur: 3.0, who: 'stamp', words: 'Everything I stamp is right! Even my lunch!', fx: [[1.4, 'slam-oak']], loop: 'loop-stamp', hit: 'cm',
+  { n: 10, at: 28.1, dur: 3.0, who: 'stamp', words: "Everything I stamp is right! That's what stamped means!", fx: [[1.4, 'slam-oak']], loop: 'loop-stamp', hit: 'cm',
     shot: close('wall_two', [on('stamp_puff', .62, .46, .74, 'swell')], { push: [1, 1.09], origin: [.5, .7], shake: [[1.4, 14]], desk: { kind: 'bar', y: .65, under: true } }) },
-  { n: 11, at: 31.1, dur: 4.0, who: 'justice', words: '1865. Slavery is abolished, except as punishment for crime.', fx: [[0.7, 'paper-thrown']], voice: false, loop: 'loop-held', hit: 'g',
+  { n: 11, at: 31.1, dur: 4.0, who: 'justice', words: "1865. America ends slavery, except as punishment for crime.", fx: [[0.7, 'paper-thrown']], voice: false, loop: 'loop-held', hit: 'g',
     shot: close('wall_panels', [jus('justice_brow', .78, .3, .73, 'breathe', pose('justice_throw'))], { push: [1, 1.06], origin: [.62, .55], desk: { kind: 'top', y: .45 } }) },
-  { n: 12, at: 35.1, dur: 1.5, who: 'justice', words: 'OBJECTION!', fx: [[0, 'marble-crack']], voice: false, loop: null, hit: 'cm',
+  { n: 12, at: 35.1, dur: 1.5, who: 'justice', words: "OBJECTION!", fx: [[0, 'marble-crack']], voice: false, loop: null, hit: 'cm',
     shot: { type: 'shout', img: 'justice_shout', cuts: [[0, 1.0], [.34, 1.22], [.68, 1.46]], shake: [[0, 36], [.34, 24], [.68, 24]] } },
-  { n: 13, at: 36.6, dur: 3.5, who: 'justice', words: 'So Southern states made crimes. Being out of work was one.', fx: [], loop: null, hit: 'cm',
+  { n: 13, at: 36.6, dur: 3.5, who: 'justice', words: "So Southern states made crimes. Being out of work was one.", fx: [], loop: null, hit: 'cm',
     shot: close('wall_panels', [jus('justice_page', 1.0, .5, 1.02, 'still', pose('justice_slam', { h: .86, base: .84, tall: { h: .62, base: .69 } }))], { desk: { kind: 'bar', y: .74 }, dust: true, shake: [[0, 10]] }) },
-  { n: 14, at: 40.1, dur: 4.8, who: 'justice', words: 'Prisoners were leased to private bosses. Many were worked to death.', fx: [[0.5, 'paper-flat']], voice: false, loop: null, hit: 'cm',
+  { n: 14, at: 40.1, dur: 4.8, who: 'justice', words: "Prisoners were leased to private bosses. Many were worked to death.", fx: [[0.5, 'paper-flat']], voice: false, loop: null, hit: 'cm',
     shot: close('wall_two', back(.34, .66, { tall: { base: .5 } }).concat(people(.46, .86, { tall: { base: .63 } })), { dim: .56 }) },
-  { n: 15, at: 44.9, dur: 4.2, who: 'crown', words: 'The clause allowed it. I do not call that good. I call it law.', fx: [], loop: 'loop-held', hit: 'cm',
+  { n: 15, at: 44.9, dur: 4.2, who: 'crown', words: "The clause allowed it. I do not call that good. I call it law.", fx: [], loop: 'loop-held', hit: 'cm',
     shot: close('wall_door', [at('crown', 2.0, [.55, .25], [.5, .37], 'still', pose('crown_still', whole(1.45, [.5, .24], [.5, .34], { anim: 'still' })))]) },
-  { n: 16, at: 49.1, dur: 4.8, who: 'justice', words: 'The Nazi state made genocide lawful. Passed, upheld, carried out.', fx: [[0.6, 'gazette-laid']], voice: false, loop: null, hit: 'cm',
+  { n: 16, at: 49.1, dur: 4.8, who: 'justice', words: "The Nazi state made genocide lawful. Legality alone gives no right.", fx: [[0.6, 'gazette-laid']], voice: false, loop: null, hit: 'cm',
     shot: close('wall_panels', [on('justice_scales', .54, .3, .63, 'still')], { push: [1, 1.08], origin: [.6, .55], desk: { kind: 'top', y: .45 }, dim: .8 }) },
-  { n: 17, at: 53.9, dur: 2.5, who: 'justice', words: 'Have you a stamp that says JUST?', fx: [], loop: null, hit: 'cm',
+  { n: 17, at: 53.9, dur: 2.5, who: 'justice', words: "Have you a stamp that says JUST?", fx: [], loop: null, hit: 'cm',
     shot: { type: 'cuts', list: [
       [0, close('wall_panels', [jus('justice_page', 2.0, 0, 0, 'still', { focus: [.52, .24], at: [.5, .38] })], { push: [1, 1.05], origin: [.5, .4] })],
       [1.4, close('wall_two', [on('stamp_shrink', .62, .5, .75, 'tremble')], { desk: { kind: 'bar', y: .65, under: true } })]] } },
-  { n: 18, at: 56.4, dur: 3.0, who: 'stamp', words: '...They never issued me one.', fx: [[0.2, 'ink-drip'], [0.9, 'ink-flood']], loop: null, hit: 'cm',
+  { n: 18, at: 56.4, dur: 3.0, who: 'stamp', words: "...They never issued me one.", fx: [[0.2, 'ink-drip'], [0.9, 'ink-flood']], loop: null, hit: 'cm',
     shot: close('wall_two', [on('stamp_flood', .66, .5, .8, 'burst')], { push: [1, 1.22], origin: [.5, .6], desk: { kind: 'bar', y: .68, under: true }, flood: 1.0, shake: [[.9, 16]] }) },
-  { n: 19, at: 59.4, dur: 2.2, who: 'crown', words: 'Then who judges the Law? You?', fx: [], loop: 'loop-tense-1', hit: 'cm',
+  { n: 19, at: 59.4, dur: 2.2, who: 'crown', words: "Then who stands above me? You?", fx: [], loop: 'loop-tense-1', hit: 'cm',
     shot: close('wall_two', [at('crown', 2.2, [.52, .26], [.5, .4], 'lean', { tall: { at: [.66, .4] }, pose: 'crown_lean', posed: whole(1.9, [.52, .24], [.5, .3], { tall: { h: 1.05, at: [.62, .33] } }) })]) },
-  { n: 20, at: 61.6, dur: 4.5, who: 'crown', words: 'Whatever can overrule me sits above me. That is only a new Crown.', fx: [], loop: 'loop-tense-2', hit: 'ab',
+  { n: 20, at: 61.6, dur: 4.5, who: 'crown', words: "Someone answers for all of it: me. Overrule me, and it's you.", fx: [], loop: 'loop-tense-2', hit: 'ab',
     shot: close('wall_door', [at('crown', 1.5, [.5, .3], [.56, .4], 'lean', pose('crown_lean', whole(1.5, [.52, .26], [.56, .32], { tall: { h: 1.05, at: [.62, .33] } })))], { push: [1, 1.18], origin: [.55, .4] }) },
-  { n: 21, at: 66.1, dur: 3.8, who: 'justice', words: 'Him? Courts have been gravely wrong with full formal authority.', fx: [[0, 'marble-crack']], loop: 'loop-tense-3', hit: 'cm',
+  { n: 21, at: 66.1, dur: 3.8, who: 'justice', words: "Him? Courts have been gravely wrong with full formal authority.", fx: [[0, 'marble-crack']], loop: 'loop-tense-3', hit: 'cm',
     shot: { type: 'cuts', list: [
       [0, close('wall_panels', [jus('justice_point', 1.16, .42, 1.02, 'breathe')], { shake: [[0, 30]] })],
       [1.5, close('wall_door', [on('bench', .96, .5, .99, 'whip')], { whip: true, push: [1, 1.06] })]] } },
-  { n: 22, at: 69.9, dur: 3.4, who: 'justice', words: 'And me? I stood on that roof while it was lawful.', fx: [], loop: 'loop-justice', hit: 'cm',
+  { n: 22, at: 69.9, dur: 3.4, who: 'justice', words: "And me? I stood on that roof while wrong was lawful.", fx: [], loop: 'loop-justice', hit: 'cm',
     shot: close('wall_panels', [jus('justice_brow', 1.75, 0, 0, 'breathe', { focus: [.44, .27], at: [.48, .4], pose: 'justice_weary', posed: { h: 1.22, focus: [.47, .42], at: [.48, .39], tall: { h: .85, at: [.5, .36] } } })], { push: [1, 1.07], origin: [.5, .35] }) },
-  { n: 23, at: 73.3, dur: 5.0, who: 'justice', words: 'If it can bind you, it must be able to lose. Even me.', fx: [[0.15, 'strike'], [1.45, 'strike'], [2.75, 'strike']], loop: null, hit: 'g',
+  { n: 23, at: 73.3, dur: 5.0, who: 'justice', words: "Whoever can bind you must be able to lose. Even me.", fx: [[0.15, 'strike'], [1.45, 'strike'], [2.75, 'strike']], loop: null, hit: 'g',
     shot: { type: 'cuts', list: [
       [0, close('wall_two', [at('crown', 1.5, [.52, .3], [.5, .4], 'still', pose('crown_still', whole(1.3, [.5, .24], [.5, .33], { anim: 'still' })))], { shake: [[.15, 26]] })],
       [1.45, close('wall_door', [at('bench', 1.3, [.5, .36], [.5, .4], 'still')], { shake: [[0, 26]] })],
       [2.75, close('wall_panels', [jus('justice_brow', 1.12, .5, 1.02, 'still')], { shake: [[0, 30]], push: [1, 1.05], origin: [.5, .3] })]] } },
-  { n: 24, at: 78.3, dur: 2.8, who: 'bench', words: 'The court finds the Law... valid.', fx: [[1.95, 'gavel']], loop: null, hit: 'g',
+  { n: 24, at: 78.3, dur: 2.8, who: 'bench', words: "The court finds the Law... valid.", fx: [[1.95, 'gavel']], loop: null, hit: 'g',
     shot: close('wall_door', [at('bench', 1.9, [.17, .43], [.46, .42], 'still', pose('bench_gavel', whole(1.7, [.4, .56], [.46, .45], { anim: 'still' })))], { push: [1, 1.12], origin: [.46, .42], shake: [[1.95, 30]] }) },
-  { n: 25, at: 81.1, dur: 4.5, who: 'bench', words: 'Validity was never the charge. Not burned. Not cleared. Returned, open.', fx: [[1.2, 'pages-riffle']], loop: 'loop-gallery', hit: 'c',
+  { n: 25, at: 81.1, dur: 4.5, who: 'bench', words: "It binds only while you can live under, contest and correct it.", fx: [[1.2, 'pages-riffle']], loop: 'loop-gallery', hit: 'c',
     shot: { type: 'cuts', list: [
       [0, close('wall_panels', [on('bench', .98, .5, 1.0, 'tilt', pose('bench_tilt', { anim: 'breathe' }))], { push: [1, 1.12] })],
       [2.3, close('wall_door', [on('statute', .66, .5, .74, 'open', { tall: { h: .4, base: .67 }, pose: 'statute_open', posed: { anim: 'breathe' } })], { push: [1, 1.08], desk: { kind: 'bar', y: .66, under: true }, rise: [0, .5] })]] } },
-  { n: 26, at: 85.6, dur: 3.2, who: 'bench', words: 'I cannot change a word of it. I am a chair. They can.', fx: [[1.4, 'pen-down']], loop: 'loop-gallery', hit: 'c',
+  { n: 26, at: 85.6, dur: 3.2, who: 'bench', words: "I cannot change a word of it. I am a chair. They can.", fx: [[1.4, 'pen-down']], loop: 'loop-gallery', hit: 'c',
     shot: close('wall_two', back(.42, .75, { tall: { base: .64 } }).concat([{ img: 'pen', h: .04, x: .5, base: .568, anim: 'setdown', row: true }]), { desk: { kind: 'rail', y: .55 }, rise: [.2, 1], push: [1, 1.06], origin: [.5, .55] }) },
-  { n: 27, at: 88.8, dur: 3.8, who: 'gallery', words: 'Can we start with the part about us?', fx: [[0.9, 'eleven-doors']], loop: 'loop-gallery', hit: 'c',
+  { n: 27, at: 88.8, dur: 3.8, who: 'gallery', words: "Show us your grounds. And how we replace you.", fx: [[0.9, 'eleven-doors']], loop: 'loop-gallery', hit: 'c',
     shot: close('wall_two', people(.3, .9, { far: true, tall: { base: .63 } }).filter((c, i) => i !== 3 && i !== 4).concat([{ img: 'gal_lit', h: .42, x: .5, base: .86, anim: 'stand', row: true, tall: { base: .67 }, pose: 'gallery_stand' }]), { doors: true, rise: [.4, 1], push: [1, 1.025], origin: [.5, .62], castIf: { key: 'gallery_stand',
       cast: [{ img: 'gallery_stand', h: .98, x: .5, base: 1.25, anim: 'stand', tall: { h: .5, focus: [.47, .3], at: [.5, .47] } }] } }) }
 ];
@@ -4288,7 +4288,7 @@ function mount(root, opts) {
   const extraEl = el('div', 'court-sheet court-extra', world), extraImg = img('', extraEl, 'x1');
   const fx = el('canvas', 'court-fx', world), g = fx.getContext('2d');
   const word = img('court-word', stage, 'word', 'OBJECTION!');
-  const tag = el('p', 'court-tag', stage); tag.textContent = 'Drag the paper onto the desk';
+  const tag = el('p', 'court-tag', stage); tag.textContent = "Drag the exception onto the desk";
   const box = el('div', 'court-box', stage);
   const nameEl = el('span', 'court-name', box), words = el('p', 'court-words', box), shown = el('span', '', words), rest = el('span', 'court-rest', words);
   const link = el('a', 'court-page internal-link', box);
@@ -4296,7 +4296,7 @@ function mount(root, opts) {
   const objBtn = btn('court-objection', stage, 'Objection'); img('', objBtn, 'button'); objBtn.title = 'Objection (O)';
   const tray = el('div', 'court-tray', stage);
   const start = el('div', 'court-start', stage);
-  const title = el('p', 'court-title', start); title.textContent = 'The People against a Law';
+  const title = el('p', 'court-title', start); title.textContent = "By What Right?";
   const gavel = btn('court-gavel', start, 'Strike the gavel');
   const lean = el('span', 'court-lean', gavel);
   img('court-block', lean, 'block'); const gavImg = img('court-hammer', lean, 'gavel');
@@ -4370,13 +4370,12 @@ function mount(root, opts) {
     }));
   }
   function audioOn() {
-    if (ctx) { ctx.resume(); window.KSong && KSong.quiet(hush); return; }
+    if (ctx) { ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC();
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .18;
     master = ctx.createGain(); master.gain.value = muted ? 0 : .9; master.connect(lim); lim.connect(ctx.destination);
     ctx.resume();
-    window.KSong && KSong.quiet(hush);
   }
   function play(key, when, gain, offset, dur) {
     if (!ctx || !buffers[key]) return null;
