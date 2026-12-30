@@ -14277,6 +14277,36 @@ KPiece.kinds.printshop = function (root, d, t) {
   mountPress(root, d, { open: function (p, e) { if (window.app && window.app.workspace) window.app.workspace.openLinkText(p, '', !!(e && (e.ctrlKey || e.metaKey))); else if (d.ways && d.ways[p]) location.href = d.ways[p]; } });
 };
 
+/* empirehall: the Great Seal on its ledge where the piece stands, and a small seal beside the words of each of four ideals. Pictures: media/empire-seals. */
+KPiece.kinds.empirehall = function (root, d) {
+  var obs = window.app && window.app.vault ? window.app : null;
+  function src(f) {
+    if (d.base) return d.base + f;
+    if (obs) return obs.vault.adapter.getResourcePath(obs.vault.configDir + "/plugins/encyclopedia-rooms/media/empire-seals/" + f);
+    return (document.body.dataset.root || "") + "assets/header/media/empire-seals/" + f + (d.v ? "?v=" + d.v : "");
+  }
+  function seal(key, name, cls) {
+    var i = document.createElement("img"), s = d.sizes[key];
+    i.className = cls; i.width = s[0]; i.height = s[1]; i.decoding = "async"; i.draggable = false;
+    i.alt = name; i.src = src(key + ".webp");
+    return i;
+  }
+  root.textContent = "";
+  root.appendChild(seal("great", "Great Seal of the Empire of Agentia", "eh-great"));
+  var ledge = document.createElement("div"); ledge.className = "eh-ledge"; root.appendChild(ledge);
+  function hang() {
+    var all = document.querySelectorAll('.callout[data-callout^="office-"]');
+    for (var n = 0; n < all.length; n++) {
+      var c = all[n], key = c.getAttribute("data-callout").slice(7);
+      if (d.sizes[key] && !c.querySelector(":scope > .eh-seal")) c.insertBefore(seal(key, "Seal: " + d.names[key], "eh-seal"), c.firstChild);
+    }
+  }
+  hang();
+  if (window.__ehHang) window.__ehHang.disconnect();
+  var waiting = 0;
+  window.__ehHang = new MutationObserver(function () { if (!waiting) waiting = setTimeout(function () { waiting = 0; hang(); }, 16); });
+  window.__ehHang.observe(document.body, { childList: true, subtree: true });
+};
 
 /* The courthouse booth: flat Blender pictures stacked, a few of them moved, the numbers written live. One way in: the handle.
    d.geo: the places of the pictures on a 2600 x 1100 stage (from layers.json). Media: media/voting-booth/.
