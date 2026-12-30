@@ -526,6 +526,8 @@ const Wheel = (function () {
       const rgb = this.rgb = {}; for (const k of THEME) rgb[k] = read(k);
       rgb.level = [0, 1, 2, 3, 4].map(k => read('level-' + k)); rgb.field = FIELD_ORDER.map((_, k) => read('field-' + (k + 1)));
       const T = this.T = {}; for (const k of THEME) T[k] = css(rgb[k]); T.level = rgb.level.map(v => css(v));
+      /* the lamplight look: when a theme gives --map-bead, every page is a small amber card and the field colours stay in the ring, the names and the seals */
+      this.bead = null; if (style.getPropertyValue('--map-bead').trim()) { const b0 = read('bead'); this.bead = [0, .5, 1].map(t => css(mixRGB(mixRGB(b0, rgb.bg, .06), rgb['text-strong'], t * .3))); }
       this.tones = new Map(); FONT = style.getPropertyValue('--map-font').trim() || PLAIN_FONT; this.toned = !!style.getPropertyValue('--map-font').trim(); if (this.widths) this.widths.clear();
     }
     theme() { if (!this.alive) return; this.readTheme(); this.sprites.clear(); this.stamps.clear(); this.words.clear(); this.sheet = this.heap = this.laid = null; if (this.M) { this.drawLegend(); if (!this.side.hidden) this.panel(); this.redraw(); } }
@@ -619,7 +621,7 @@ const Wheel = (function () {
       l = l || 62; if (f >= 0 && l !== 62) c = l > 62 ? mixRGB(c, this.rgb['text-strong'], (l - 62) / 40) : mixRGB(c, this.rgb.bg, (62 - l) / 100);
       this.tones.set(key, v = css(c, a)); return v;
     }
-    color(n) { return n.f < 0 ? this.T.level[0] : this.accent(n.f); }
+    color(n) { return n.f < 0 ? this.T.level[0] : this.bead && n.lv > 1 ? this.bead[n.lv < 3 ? 2 : (n.i * 7 + n.id.length) % 3] : this.accent(n.f); }
 
     /* ---- camera ---- */
     insets() {
@@ -1148,7 +1150,7 @@ const Wheel = (function () {
         this.el('span', 'emap-head', M.ranked ? 'A larger bead is a more important idea' : 'A larger bead holds more', L);
         key('emap-b5', 'first rank'); key('emap-b4', 'second'); key('emap-b1', 'detail');
       }
-      key('emap-hues', 'colour is the field');
+      key('emap-hues', this.bead ? 'the ring\'s colour is the field' : 'colour is the field');
       key('emap-line', 'point at an idea for its links');
       this.el('span', 'emap-count', `${num(M.nodes.filter(n => n.f >= 0).length)} pages in ${M.fields.length} fields`, L);
     }
