@@ -135,3 +135,14 @@ html{scrollbar-color:#a98448 #0d0a09;color-scheme:dark}
 .ok-own li:is(:nth-child(1),:nth-child(2),:nth-child(6),:nth-child(7)) b{font-size:46px}
 .ok-own i{font:400 21px/1.3 var(--head);font-style:normal;color:var(--g)}.ok-own span{margin-top:6px;font-size:18px;line-height:1.45}
 @media(max-width:900px){.kms.kms.kms.room.room.room.room .ok-own li:nth-child(n){grid-column:1/-1}.ok-own li:nth-child(n) b{font-size:32px}}
+
+/* phone width: stack the columns that pushed text off the screen */
+@media(max-width:700px){
+.ws section,.room .wd section,.wd p,.md-in{grid-template-columns:minmax(0,1fr)}
+.ws section{gap:18px}
+.wd p{grid-column:1;gap:4px}
+.kms.kms.kms.room.room.room.room .wd .wd-l{grid-row:auto}
+.kms.kms.kms.room.room.room.room .md{padding:22px 16px}
+.md-out{grid-template-columns:1fr 1fr;gap:16px}
+.md-out>:nth-child(n+3){grid-column:1/-1}
+}
