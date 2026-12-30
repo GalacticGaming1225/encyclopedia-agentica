@@ -14631,6 +14631,208 @@ KPiece.kinds.votingbooth = function (root, d, t) {
   if (window.IntersectionObserver) new IntersectionObserver(function (a, o) { if (a.some(function (x) { return x.isIntersecting; })) { near = true; o.disconnect(); if (root.clientWidth) start(); } }, { rootMargin: "500px" }).observe(root); else { near = true; start(); }
 };
 
+/* The Shell: the film's picture of inlaid wood, in the reader's hands. It can be mended only while one place is empty; a splendid piece fills it; the slow door in the frame lets it out. */
+KPiece.kinds.shell = function (root, d, t) {
+  var X0 = -.32, Y0 = -.36, UW = 6.9, UH = 3.72, S = 300, R = 3, C = 5, REST = [5.4, 0], FULL = 3.3, HIGH = 1.42, calm = t.calm;
+  var obs = !d.base && window.app && window.app.vault ? window.app : null, im = {}, road = null, ready = false;
+  var grid, back, hole, phase, move, gold, door, held, water, walk, glow, tries, awake, shake, seen = false, raf = 0, last = 0, lean = 0, idle = 0, slow = 0, fine = 1, k = 1, W = 0, H = 0, tick = 0, away = [], hush = 0, swallow = false, lost = false;
+  root.className = "kpc kpc-shell";
+  function src(f) {
+    if (d.base) return d.base + f;
+    if (obs) return obs.vault.adapter.getResourcePath(obs.vault.configDir + "/plugins/encyclopedia-rooms/media/the-shell/" + f);
+    return (document.body.dataset.root || "") + "assets/header/media/the-shell/" + f + (d.v ? "?v=" + d.v : "");
+  }
+  var cells = "", r, c;
+  for (r = 0; r < R; r++) for (c = 0; c < C; c++) cells += '<button type="button" class="sh-cell" data-r="' + r + '" data-c="' + c + '" style="left:' + pc(c - X0, UW) + ";top:" + pc(r - Y0, UH) + '"></button>';
+  function pc(v, of) { return (v / of * 100).toFixed(3) + "%"; }
+  root.innerHTML = '<div class="sh-stage"><canvas class="sh-view" role="img" aria-label="' + t.esc(d.title) + '"></canvas><div class="sh-hands">' + cells +
+    '<button type="button" class="sh-gold" aria-label="' + t.esc(d.goldName) + '"></button><button type="button" class="sh-door" aria-label="' + t.esc(d.doorName) + '"></button></div></div>' +
+    '<div class="sh-bar"><p class="sh-say" aria-live="polite"></p><div class="sh-do"><button type="button" class="sh-act"></button><button type="button" class="sh-film">' + t.esc(d.film) + "</button></div></div>";
+  var stage = root.querySelector(".sh-stage"), cv = root.querySelector(".sh-view"), g = cv.getContext("2d"), hands = root.querySelector(".sh-hands"), say = root.querySelector(".sh-say"), act = root.querySelector(".sh-act"), filmBtn = root.querySelector(".sh-film"),
+    goldBtn = root.querySelector(".sh-gold"), doorBtn = root.querySelector(".sh-door"), cellBtn = [].slice.call(root.querySelectorAll(".sh-cell")), video = null;
+  var lit = document.createElement("canvas"), lg = lit.getContext("2d"), field = document.createElement("canvas"), fg = field.getContext("2d"); field.width = 138; field.height = 74;
+
+  /* sounds of wood, brass and a heavy door */
+  function hit(o) { if (KPiece.sound) KPiece.sound.hit(o); }
+  function wood(v) { hit({ noise: 1, f: 420, q: 1.1, gain: .5 * v, decay: .05 }); hit({ f: 178, to: 120, gain: .3 * v, decay: .09, type: "triangle" }); hit({ noise: 1, f: 2600, q: 1.5, gain: .07 * v, decay: .02 }); }
+  function rub(ms) { hit({ noise: 1, f: 900, to: 620, q: .8, gain: .06, attack: .05, decay: ms / 1000 }); }
+  function brass() { hit({ f: 523, gain: .13, decay: 1.5 }); hit({ f: 1318, gain: .05, decay: 1.1 }); hit({ f: 92, to: 58, gain: .5, decay: .3, type: "triangle" }); hit({ noise: 1, f: 240, q: .8, gain: .4, decay: .12 }); }
+  function dull() { hit({ f: 84, to: 62, gain: .34, decay: .12, type: "triangle" }); hit({ noise: 1, f: 210, q: 1, gain: .22, decay: .06 }); }
+  function ratchet() { hit({ noise: 1, f: 1500, q: 3, gain: .16, decay: .03 }); hit({ f: 118, to: 96, gain: .2, decay: .08, type: "triangle" }); }
+
+  function same(a, b) { return a && b && a[0] === b[0] && a[1] === b[1]; }
+  function begin() {
+    away.forEach(clearTimeout); away = [];
+    grid = []; for (var r = 0; r < R; r++) { grid.push([]); for (var c = 0; c < C; c++) grid[r].push(r * C + c); }
+    grid[0][4] = null; hole = [0, 4]; back = [];
+    [[0, 3], [1, 3], [1, 2], [2, 2]].forEach(function (p) { back.push(hole); grid[hole[0]][hole[1]] = grid[p[0]][p[1]]; grid[p[0]][p[1]] = null; hole = p; });
+    phase = "mend"; move = null; gold = { x: REST[0], y: REST[1], up: 0 }; door = 0; held = false; water = FULL; walk = { x: .42, to: .42, d: 0 }; glow = 1; tries = 0; awake = false; shake = 0; lean = 0; idle = 0; tick = 0;
+    tell(d.start, d.next, true);
+  }
+  function tell(words, button, quiet) {
+    var here = document.activeElement; say.textContent = words; act.textContent = button || ""; act.classList.toggle("sh-quiet", !!quiet);
+    if (!button && here === act) { lost = true; cellBtn[0].focus({ preventScroll: true }); }      // the keyboard keeps its place when the button goes, and gets it back
+    act.hidden = !button; names(); if (button && lost) { lost = false; if (document.activeElement === cellBtn[0]) act.focus({ preventScroll: true }); }
+  }
+  function quietFor(ms) { hush = performance.now() + ms; }
+  function names() {
+    cellBtn.forEach(function (b) {
+      var p = [+b.dataset.r, +b.dataset.c], v = grid[p[0]][p[1]], near = hole && Math.abs(p[0] - hole[0]) + Math.abs(p[1] - hole[1]) === 1;
+      b.setAttribute("aria-label", v === null ? d.emptyName : v === "G" ? d.goldName : d.pieceName + " " + (p[0] + 1) + ", " + (p[1] + 1) + (near ? ". " + d.canMove : "")); b.classList.toggle("sh-can", !!near && phase !== "sealed");
+    });
+    var held_ = document.activeElement === doorBtn; goldBtn.hidden = !(phase === "mend" || phase === "whole"); doorBtn.hidden = !(phase === "sealed" && awake); if (held_ && doorBtn.hidden) { lost = act.hidden; (act.hidden ? cellBtn[0] : act).focus({ preventScroll: true }); }
+  }
+  function wait(f, ms, whole) { away.push(setTimeout(f, calm && !whole ? Math.min(ms, 300) : ms)); }
+
+  /* a piece goes into the empty place beside it */
+  function slide(p) {
+    if (move) return false;
+    if (phase === "sealed") { strain(); return false; }
+    if (!hole) return false;
+    if (same(p, hole)) return false;
+    if (Math.abs(p[0] - hole[0]) + Math.abs(p[1] - hole[1]) !== 1) { dull(); if (phase === "mend") tell(d.far, d.next, true); return false; }
+    move = { from: p, to: hole, v: grid[p[0]][p[1]], u: 0 }; rub(260); idle = 0; lean = 0; run(); return true;
+  }
+  function landed() {
+    var m = move; move = null; grid[m.to[0]][m.to[1]] = m.v; grid[m.from[0]][m.from[1]] = null; hole = m.from; wood(1);
+    if (same(back[back.length - 1], m.from)) back.pop(); else back.push(m.to);
+    var whole = grid.every(function (row, r) { return row.every(function (v, c) { return v === (r === 0 && c === 4 ? null : r * C + c); }); });
+    if (whole) { back = []; if (phase === "mend" || phase === "loose") { var first = phase === "mend"; phase = first ? "whole" : "home"; if (first) { walk.to = 3.27; quietFor(1200); wait(function () { hit({ f: 392, gain: .08, decay: .9 }); hit({ f: 587, gain: .06, decay: 1.1, at: .12 }); }, 120); tell(d.whole, d.set); } else tell(d.home, d.again); } }
+    else if (phase === "mend") tell(d.moving, d.next, true);
+    else if (phase === "whole") { phase = "mend"; walk.to = walk.x; tell(d.moving, d.next, true); }
+    names();
+  }
+  function set() {
+    if (phase === "mend") { dull(); tell(d.notYet, d.next, true); return; }
+    if (phase !== "whole" || move || performance.now() < hush) return;
+    phase = "setting"; gold.t = 0; hole = null; names(); rub(500); run();
+  }
+  function sealed() { phase = "sealed"; grid[0][4] = "G"; gold.x = 4; gold.y = 0; gold.up = 0; brass(); tell(d.sealed); wait(function () { if (phase === "sealed" && !awake) wake(); }, 6500, true); }
+  function wake() { awake = true; tell(d.stuck, d.hold); }
+  function strain() { shake = 1; dull(); tries++; if (!awake && tries > 0) wait(function () { if (phase === "sealed" && !awake) wake(); }, 900, true); run(); }
+  function press(on) { if (phase !== "sealed" || !awake) return; if (on && !held) tell(d.holding, d.hold); held = on; run(); }
+  function freed() { phase = "leaving"; held = false; gold.t = 0; rub(1200); tell(d.out); }
+  function out() { phase = "home"; grid[0][4] = null; hole = [0, 4]; wood(.8); wait(function () { walk.to = 4.3; run(); }, 1500); quietFor(900); tell(d.home, d.again); names(); }
+
+  /* the light and the picture */
+  function ease(u) { return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+  function holes() {
+    var L = [];
+    if (move) { var e = ease(move.u); L.push([move.to[1] + .5, move.to[0] + .5, 1 - e], [move.from[1] + .5, move.from[0] + .5, e]); }
+    else if (hole) L.push([hole[1] + .5, hole[0] + .5, 1]);
+    else if (phase === "setting") L.push([4.5, .5, 1 - Math.pow(ease(gold.t), 5)]);
+    else if (phase === "leaving") { var q = Math.min(1, Math.max(0, gold.x - 4)); L.push([4 + q / 2, .5, q]); }
+    return L;
+  }
+  function lightOn(L) {
+    var w = field.width, h = field.height, u = w / UW; fg.globalCompositeOperation = "source-over"; fg.clearRect(0, 0, w, h); fg.fillStyle = "rgba(0,0,0,.05)"; fg.fillRect(0, 0, w, h);
+    fg.globalCompositeOperation = "lighter";
+    L.forEach(function (l) {
+      if (l[2] < .01) return; var x = (l[0] - X0) * u, y = (l[1] - Y0) * u, q = l[2] * glow, G = fg.createRadialGradient(x, y, 0, x, y, 6.6 * u);
+      [[0, .97], [.11, .95], [.2, .8], [.32, .56], [.5, .32], [.75, .15], [1, .06]].forEach(function (s) { G.addColorStop(s[0], "rgba(0,0,0," + (s[1] * q).toFixed(3) + ")"); }); fg.fillStyle = G; fg.fillRect(0, 0, w, h);
+    });
+  }
+  function panel(q, r, c) {      /* the light seen through the empty place */
+    var x = c, y = r, G = q.createRadialGradient(x + .5, y + .5, .05, x + .5, y + .5, .74); G.addColorStop(0, "#f8ecc4"); G.addColorStop(.45, "#efd79a"); G.addColorStop(.8, "#d2a45a"); G.addColorStop(1, "#8f6028"); q.fillStyle = G; q.fillRect(x, y, 1, 1);
+    [[x, y, 0, .05], [x, y, .05, 0]].forEach(function (e) { var V = q.createLinearGradient(e[0], e[1], e[0] + e[2], e[1] + e[3]); V.addColorStop(0, "rgba(60,28,4,.7)"); V.addColorStop(1, "rgba(60,28,4,0)"); q.fillStyle = V; q.fillRect(x, y, 1, 1); });
+  }
+  function figure() { return walk.x < walk.to - .004 ? Math.floor(walk.d / .3 * 12) % 12 : phase === "sealed" && water < 2.1 ? 14 : phase === "whole" || phase === "sealed" ? 13 : 12; }
+  function pathy(x) { var v = Math.max(0, Math.min(99.99, x / 5 * 100)), i = Math.floor(v); return road[i] + (road[i + 1] - road[i]) * (v - i); }
+  function layer(q, how, now) {
+    q.setTransform(k, 0, 0, k, -X0 * k, -Y0 * k); q.globalCompositeOperation = "source-over";
+    q.drawImage(im["table-" + how], X0, Y0, UW, UH);
+    var L = holes(), e = move ? ease(move.u) : 0, jig = shake > 0 && !calm ? Math.sin(now / 17) * .012 * shake : 0;
+    if (how === "low") { if (move) { panel(q, move.from[0], move.from[1]); panel(q, move.to[0], move.to[1]); } else if (hole) panel(q, hole[0], hole[1]); else if (phase === "setting" || phase === "leaving") panel(q, 0, 4); }
+    else { q.globalCompositeOperation = "destination-out"; q.fillStyle = "#000"; if (move) { q.fillRect(move.from[1], move.from[0], 1, 1); q.fillRect(move.to[1], move.to[0], 1, 1); } else if (hole) q.fillRect(hole[1], hole[0], 1, 1); else if (phase === "setting" || phase === "leaving") q.fillRect(4, 0, 1, 1); q.globalCompositeOperation = "source-over"; }
+    var P = im["picture-" + how];
+    function piece(v, x, y) { q.drawImage(P, (v % C) * S, Math.floor(v / C) * S, S, S, x, y, 1.002, 1.002); var on = Math.min(4, Math.floor(walk.x)); if (phase === "mend" && v === 5 + on) man(q, how, x - on, y - 1, [x, y]); }
+    for (var r = 0; r < R; r++) for (var c = 0; c < C; c++) {
+      var v = grid[r][c]; if (v === null || v === "G" || (move && move.from[0] === r && move.from[1] === c)) continue;
+      var x = c + jig * (4 - c + 1) * .3, y = r - jig * .4;
+      if (lean > 0 && back.length && hole && same(back[back.length - 1], [r, c])) { var s = Math.sin(Math.PI * Math.min(1, lean)) * .06; x += (hole[1] - c) * s; y += (hole[0] - r) * s; }
+      piece(v, x, y);
+    }
+    if (move) piece(move.v, move.from[1] + (move.to[1] - move.from[1]) * e, move.from[0] + (move.to[0] - move.from[0]) * e);
+    if (phase !== "mend") man(q, how, 0, 0);
+    if (water < 3.05) { q.save(); q.beginPath(); q.rect(0, 0, C, R); q.clip(); var sway = calm ? 0 : Math.sin(now / 1300) * .045; q.drawImage(im["water-" + how], sway - .06, water - .12 + (calm ? 0 : Math.sin(now / 900) * .012), 5.12, 3); q.restore(); }
+    if (how === "low" && awake && phase === "sealed") { var a = .35 + .3 * Math.sin(now / 420); q.save(); q.globalAlpha = held ? .9 : a; q.shadowColor = "#ffcf6e"; q.shadowBlur = 26 * k / 160; q.drawImage(im["door-lit"], 5, -door, .13, 1); q.restore(); q.globalAlpha = 1 - (held ? .9 : a); q.drawImage(im["door-low"], 5, -door, .13, 1); q.globalAlpha = 1; }
+    else q.drawImage(im["door-" + how], 5, -door, .13, 1);
+    var z = 1 + .15 * gold.up, o = (z - 1) / 2;
+    if (gold.up > .01 || gold.x > 5.2) { q.save(); q.globalAlpha = how === "low" ? .55 : .5; q.filter = "none"; q.shadowColor = "#000"; q.shadowBlur = (6 + 24 * gold.up) * k / 160; q.shadowOffsetX = (4 + 26 * gold.up) * k / 160; q.shadowOffsetY = (5 + 34 * gold.up) * k / 160; q.fillStyle = "#000"; q.fillRect(gold.x + .02, gold.y + .02, .96, .96); q.restore(); }
+    q.drawImage(im["gilded-" + how], gold.x - o, gold.y - o, z, z);
+    if (how === "low" && phase === "whole") { q.save(); q.globalAlpha = .45 + .35 * Math.sin(now / 480); q.drawImage(im["gilded-lit"], gold.x, gold.y, 1, 1); q.restore(); }
+    return L;
+  }
+  function man(q, how, ox, oy, cell) {
+    var f = figure(), w = im.fw, h = im.fh; q.save(); if (cell) { q.beginPath(); q.rect(cell[0], cell[1] - (walk.x > 1 ? .16 : 0), 1, 1 + (walk.x > 1 ? .16 : 0)); q.clip(); }
+    q.drawImage(im["walker-" + how], f * w, 0, w, h, ox + walk.x - .42, oy + pathy(walk.x) - .84, .84, .92); q.restore();
+  }
+  function draw(now) {
+    if (!ready || !W) return;
+    var L = layer(g, "low", now); layer(lg, "lit", now); lightOn(L);
+    lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = "destination-in"; lg.imageSmoothingEnabled = true; lg.drawImage(field, 0, 0, lit.width, lit.height); lg.globalCompositeOperation = "source-over";
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(lit, 0, 0);
+    L.forEach(function (l) { if (l[2] < .02) return; g.save(); g.setTransform(k, 0, 0, k, -X0 * k, -Y0 * k); g.globalCompositeOperation = "lighter"; var G = g.createRadialGradient(l[0], l[1], .2, l[0], l[1], 1.6); G.addColorStop(0, "rgba(255,176,90,0)"); G.addColorStop(.32, "rgba(255,176,90," + .13 * l[2] + ")"); G.addColorStop(1, "rgba(255,170,60,0)"); g.fillStyle = G; g.fillRect(X0, Y0, UW, UH); g.restore(); });
+  }
+
+  /* time: it runs only while something moves and the piece is in view */
+  function busy() { return move || held || door > 0 || shake > 0 || lean > 0 || phase === "setting" || phase === "leaving" || walk.x < walk.to - .004 || water < 3.05 || (phase === "sealed") || phase === "whole"; }
+  function step(now) {
+    raf = 0; if (!seen || video) { last = 0; return; }
+    var gap = last ? now - last : 16, dt = Math.min(.12, gap / 1000); last = now;
+    slow = gap > 34 && gap < 400 ? slow + 1 : Math.max(0, slow - .5); if (slow > 8 && fine > .5) { fine -= .25; slow = 0; W = 0; lay(); }      // a weak computer gets a smaller picture, never a slower one
+    if (move) { move.u += calm ? 1 : dt / .3; if (move.u >= 1) landed(); }
+    if (lean > 0) { lean += dt / .7; if (lean >= 1) lean = 0; }
+    if (shake > 0) shake = Math.max(0, shake - dt / .4);
+    if (phase === "setting") { gold.t += calm ? 1 : dt / 1.25; var u = Math.min(1, gold.t), e = ease(u); gold.x = REST[0] + (4 - REST[0]) * e; gold.y = -.16 * Math.sin(Math.PI * e); gold.up = Math.sin(Math.PI * Math.pow(u, .8)); if (u >= 1) sealed(); }
+    if (phase === "sealed") {
+      water += (HIGH - water) * dt * (water > 3 ? .5 : .16);
+      if (awake) { var was = door; door = Math.max(0, Math.min(1.03, door + (held ? dt / 2.3 : -dt / 2.6))); if (Math.floor(was * 9) < Math.floor(door * 9)) ratchet(); if (door >= 1.02) freed(); }
+    } else if (phase !== "leaving" && water < FULL) water = Math.min(FULL, water + dt * (calm ? 3 : .55));
+    if (phase === "leaving") { gold.t += calm ? 1 : dt / 1.6; var q = ease(Math.min(1, gold.t)); gold.x = 4 + (REST[0] - 4) * q; gold.y = 0; water = Math.min(FULL, water + dt * .3); if (gold.t >= 1) out(); }
+    if (phase === "home" && door > 0) { door = Math.max(0, door - dt / 2.4); if (!door) dull(); }
+    if (walk.x < walk.to) { var s = Math.min(walk.to - walk.x, dt * (calm ? 9 : .56)); walk.x += s; walk.d += s; }
+    draw(now); if (busy()) run(); else last = 0;
+  }
+  function run() { if (!raf && seen && ready) raf = requestAnimationFrame(step); }
+
+  hands.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b === goldBtn) set(); else if (b.classList.contains("sh-cell")) slide([+b.dataset.r, +b.dataset.c]); });
+  hands.addEventListener("pointerover", function () { if (KPiece.sound && root.dataset.warm !== "1") root.dataset.warm = "1"; });
+  hands.addEventListener("keydown", function (e) {
+    var b = e.target.closest(".sh-cell"), D = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]; if (!b || !D) return; e.preventDefault();
+    var n = cellBtn[Math.max(0, Math.min(R - 1, +b.dataset.r + D[0])) * C + Math.max(0, Math.min(C - 1, +b.dataset.c + D[1]))]; if (n) n.focus();
+  });
+  function holdOn(b) {
+    b.addEventListener("pointerdown", function (e) { swallow = false; if (phase !== "sealed" || !awake) return; swallow = b === act; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} press(true); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { b.addEventListener(n, function () { press(false); }); });
+    b.addEventListener("keydown", function (e) { if ((e.key === " " || e.key === "Enter") && phase === "sealed" && awake) { e.preventDefault(); press(true); } });
+    b.addEventListener("keyup", function () { press(false); }); b.addEventListener("blur", function () { press(false); }); b.addEventListener("contextmenu", function (e) { if (phase === "sealed") e.preventDefault(); });
+  }
+  holdOn(doorBtn); holdOn(act);
+  act.addEventListener("click", function () {
+    if (swallow) { swallow = false; return; }      // letting go of the door is not a press on what the button says next
+    if (performance.now() < hush) { hush = Math.max(hush, performance.now() + 600); return; }      // someone pressing fast is let through only after a pause
+    if (phase === "mend" && back.length) slide(back[back.length - 1]); else if (phase === "whole") set();
+    else if (phase === "home") { begin(); quietFor(700); wood(.6); run(); draw(performance.now()); }
+  });
+  filmBtn.addEventListener("click", function () {
+    if (video) { video.pause(); video.remove(); video = null; root.classList.remove("sh-showing"); filmBtn.textContent = d.film; run(); draw(performance.now()); return; }
+    if (KPiece.sound) KPiece.sound.stop(); filmBtn.focus({ preventScroll: true }); video = document.createElement("video"); video.controls = true; video.playsInline = true; video.poster = src("film.jpg"); video.src = src("film.mp4"); video.setAttribute("aria-label", d.filmName); stage.appendChild(video); root.classList.add("sh-showing"); filmBtn.textContent = d.back; var p = video.play(); if (p && p.catch) p.catch(function () {});
+  });
+
+  function lay() {
+    var w = Math.floor(stage.clientWidth); if (!w || w === W) return; W = w; var q = Math.min(2, window.devicePixelRatio || 1), px = Math.round(Math.min(2070, w * q) * fine); cv.width = lit.width = px; cv.height = lit.height = Math.round(px * UH / UW); k = px / UW; draw(performance.now());
+  }
+  var names_ = ["table", "picture", "gilded", "door", "water", "walker"], left = names_.length * 2;
+  begin();
+  function got() { if (--left) return; im.fw = 252; im.fh = 276; ready = true; root.classList.add("sh-ready"); W = 0; lay(); if (seen) nudge(); run(); }
+  road = d.road; function load() { names_.forEach(function (n) { ["low", "lit"].forEach(function (h) { var i = new Image(); i.onload = got; i.onerror = function () { say.textContent = d.missing; }; i.src = src(n + "-" + h + ".webp"); im[n + "-" + h] = i; }); }); }
+  function nudge() { if (phase === "mend" && !move && !calm) { lean = .001; run(); } }
+  var timer = 0, near = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { near.disconnect(); load(); } }, { rootMargin: "900px" }); near.observe(root);
+  new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; clearInterval(timer); if (seen) { nudge(); timer = setInterval(function () { if (!root.isConnected) { clearInterval(timer); return; } nudge(); }, 5200); run(); } else { press(false); if (video) video.pause(); } }, { threshold: .3 }).observe(stage);
+  lay(); if (window.ResizeObserver) new ResizeObserver(lay).observe(stage); else window.addEventListener("resize", lay);
+};
+
 
 for(const s of document.querySelectorAll('script.song-data'))KSong(s.previousElementSibling,JSON.parse(s.textContent));
 for(const s of document.querySelectorAll('script.kpc-data')){const r=s.previousElementSibling,D=JSON.parse(s.textContent);KPiece(r,D);const way=()=>{for(const a of r.querySelectorAll('a[data-href]')){const u=(D.ways||{})[a.dataset.href];if(u!=null){a.setAttribute('href',u||'./');a.removeAttribute('data-href')}}};way();r.addEventListener('click',way,true);new MutationObserver(way).observe(r,{childList:true,subtree:true,attributes:true,attributeFilter:['data-href']})}
