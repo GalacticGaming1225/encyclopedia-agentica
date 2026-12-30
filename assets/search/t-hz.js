@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("hz",{"hz":[7227]});
+window.SEARCH_SHARD("hz",{"hz":[7226]});

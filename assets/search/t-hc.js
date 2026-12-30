@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("hc",{"hc1":[7043]});
+window.SEARCH_SHARD("hc",{"hc1":[7042]});

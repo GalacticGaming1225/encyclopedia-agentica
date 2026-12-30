@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("bd",{"bdgzczy":[5507]});
+window.SEARCH_SHARD("bd",{"bdgzczy":[5506]});

@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("lv",{"lviatour":[5589],"lvivlatincathedral":[3217,434],"lvklock":[4932]});
+window.SEARCH_SHARD("lv",{"lviatour":[5588],"lvivlatincathedral":[3217,433],"lvklock":[4931]});

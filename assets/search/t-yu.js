@@ -1,1 +1,1 @@
-window.SEARCH_SHARD("yu",{"yuan":[8603],"yucatan":[974,281],"yucca":[5189],"yuet":[4936],"yugoslav":[702,76,25,332,2774,2905,1654,129,141,3,108],"yugoslavia":[704,74,25,47,285,5503,213,1738,152,108],"yummifruitbat":[5761],"yunker":[4844]});
+window.SEARCH_SHARD("yu",{"yuan":[8602],"yucatan":[974,281],"yucca":[5188],"yuet":[4935],"yugoslav":[702,76,25,332,2773,2905,1654,129,141,3,108],"yugoslavia":[704,74,25,47,285,5502,213,1738,152,108],"yummifruitbat":[5760],"yunker":[4843]});
