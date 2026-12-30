@@ -1,330 +1,185 @@
 <!doctype html>
-<html lang="en"><head><link rel="canonical" href="https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/the-seam/"><meta property="og:type" content="website"><meta property="og:site_name" content="Encyclopedia Agentica"><meta property="og:title" content="The Seam"><meta property="og:description" content="How people become free, how power is held and corrected, and what can be known."><meta property="og:url" content="https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/the-seam/"><meta property="og:image" content="https://galacticgaming1225.github.io/encyclopedia-agentica/assets/cards/95344ca97e59.jpg"><meta property="og:image:width" content="800"><meta property="og:image:height" content="420"><meta property="og:image:alt" content="The Seam. How people become free, how power is held and corrected, and what can be known."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The Seam"><meta name="twitter:description" content="How people become free, how power is held and corrected, and what can be known."><meta name="twitter:image" content="https://galacticgaming1225.github.io/encyclopedia-agentica/assets/cards/95344ca97e59.jpg"><link rel="icon" href="../../assets/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon.png"><link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Seam</title>
-<style>
-:root{--ink:#1b2136;--wool:#e8dcc0;--madder:#a52e1a;--pad:36px;--fs:19px;--col:700px}
-*{box-sizing:border-box}
-html{background:#1c1210;overflow-x:clip}
-body{margin:0;color:var(--ink);font:var(--fs)/1.62 "Sitka Text","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;overflow-x:clip}
-#cloth{position:relative;margin:0 auto}
-#wool{position:absolute;inset:0;overflow:hidden;cursor:default}
-.live #wool{cursor:crosshair}
-#wool canvas{position:absolute;left:0;display:block}
-#lamp{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% -8%,rgba(255,206,130,.13),rgba(255,206,130,0) 45%,rgba(20,9,4,.17) 100%)}
-.panel{position:relative;width:var(--col);max-width:100%;padding:var(--pad);pointer-events:auto}
-html:not(.js) .panel{background:var(--wool)}
-.panel>.bare{color:#efe4cb}.panel>.cut{color:transparent;-webkit-background-clip:text;background-clip:text}
-h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-html:not(.js) h1{position:static;width:auto;height:auto;clip-path:none;color:var(--wool)}
-h2{font:400 1.95em/1.12 "Sitka Display","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin:0 0 .55em;text-wrap:balance}
-p{margin:0 0 .95em;text-wrap:pretty}.panel>:last-child{margin-bottom:0}
-.lead{font-size:1.24em;line-height:1.5}
-.said{margin:0 0 1em;padding-left:1.1em;border-left:3px solid currentColor;font-style:italic}
-a.internal-link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}a.internal-link:hover{text-decoration-thickness:2px}a.internal-link:focus-visible{outline:3px solid var(--madder);outline-offset:3px}
-table{border-collapse:collapse;width:100%;margin:0 0 1em;font-size:.9em;line-height:1.4}
-th,td{text-align:left;vertical-align:top;padding:.5em .8em .5em 0;border-top:1px solid color-mix(in srgb,currentColor 40%,transparent)}
-th{font-weight:700}thead th{border-top:0}
-dl{margin:0 0 1em}dt{font-weight:700}dd{margin:0 0 .5em}
-.pull{font-size:1.28em;line-height:1.42;font-family:"Sitka Heading","Sitka Text","Palatino Linotype",Georgia,serif}
-#flow{position:relative;pointer-events:none}
-#open{display:flex;align-items:flex-start}
-#rest{position:relative;display:grid;row-gap:200px}
-#rest .panel:nth-of-type(even){justify-self:end}
-
-#glass{position:absolute;z-index:4;width:var(--g);height:var(--g);margin:calc(var(--g)/-2) 0 0 calc(var(--g)/-2);padding:0;border:0;border-radius:50%;cursor:pointer;
- background:conic-gradient(from 20deg,#8a5f22,#f0cf86 12%,#a97a30 24%,#6d4817 38%,#d9ae5d 52%,#f7dfa3 60%,#94682a 74%,#c79a4b 88%,#8a5f22);box-shadow:0 10px 26px rgba(30,14,4,.5),0 2px 4px rgba(30,14,4,.5),inset 0 0 0 1px #5a3c12}
-#glass canvas{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);border-radius:50%;box-shadow:0 0 0 2px #4a3110}
-#glass:after{content:"";position:absolute;inset:10px;border-radius:50%;background:radial-gradient(60% 40% at 32% 18%,rgba(255,255,255,.42),transparent 70%);box-shadow:inset 0 5px 16px rgba(30,14,4,.45)}
-#glass:focus-visible,button:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 9px var(--madder)}
-#glass.nudge{animation:sm-nudge .5s}@keyframes sm-nudge{30%{transform:scale(1.07)}60%{transform:scale(.98)}}
-.tag{background:#f6eed9;color:var(--ink);padding:16px 20px 18px;line-height:1.42;box-shadow:0 6px 18px rgba(30,14,4,.38);outline:2px dashed #a89468;outline-offset:-7px}
-.tag p{margin:0 0 .6em}.tag>:last-child{margin-bottom:0}
-#note{position:absolute;width:var(--t);font-size:max(16px,.92em);pointer-events:auto}
-#tag{position:absolute;z-index:4;width:var(--t);font-size:max(16px,.92em);pointer-events:auto}
-button.do{font:inherit;font-weight:700;color:#fff6e2;background:var(--madder);border:0;padding:.55em 1.05em .6em;cursor:pointer;border-radius:3px}
-button.do:hover{background:#8b2413}
-html:not(.js) :is(#note,#count,#edge,#glass,#tag,#ball,#foot,#hush){display:none}
-button.quiet{text-align:left;font:inherit;background:none;border:0;padding:.35em 0;color:inherit;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
-[hidden]{display:none!important}
-
-#edge{position:absolute;left:0;right:0;top:0;height:0;z-index:2;pointer-events:none}
-#needle{position:absolute;left:-26px;right:-26px;top:-4px;height:17px;border-radius:9px 40% 40% 9px/9px 50% 50% 9px;background:linear-gradient(#e3b77c,#c08c4c 35%,#8a5a28 78%,#5d3914);box-shadow:0 9px 14px rgba(0,0,0,.5)}
-#needle:before{content:"";position:absolute;left:-6px;top:-6px;width:29px;height:29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#efc88f,#9a662e 60%,#5d3914)}
-#loops,#fall{position:absolute;left:0}
-#ball{position:fixed;right:4vw;bottom:-30px;z-index:3;pointer-events:none;transform-origin:50% 100%;transition:opacity .4s}
-#foot{position:relative;margin:0 auto;padding:90px 0 70px;display:flex;gap:40px;align-items:center;justify-content:center;color:#efe4cb}
-#foot .tag{width:min(560px,92vw);font-size:1.02em}
-#hush{position:relative;text-align:center;padding:0 0 40px;color:#d9c9a8;font-size:16px}
-@media (min-width:2400px){:root{--fs:24px;--col:900px;--pad:44px}#rest{grid-template-columns:1fr 1fr;row-gap:240px;align-items:start}#rest .panel:nth-of-type(even){margin-top:300px}#rest .panel:last-of-type{grid-column:1/-1;justify-self:center}}
-@media (max-width:999px){:root{--fs:18px;--pad:20px;--col:100%}#rest{row-gap:var(--gap,290px)}#note{width:min(420px,calc(100% - 16px))}button.quiet{padding:.6em 0}#open{display:block}h2{font-size:1.7em}.lead{font-size:1.12em}#foot{padding:60px 0 50px}#needle{left:-8px;right:-8px}
- table,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:0}td:first-child{border-top:1px solid;padding-top:.5em;font-weight:700}td:last-child{padding-bottom:.5em}}
-</style></head><body>
-<main id="cloth">
-<div id="wool" aria-hidden="true"></div><div id="lamp"></div>
-<div id="flow">
-<h1>The Seam</h1>
-<div id="open"><section class="panel" id="lead">
-<p class="lead">A <strong>seam</strong> is a silent change in what the reasoning is about, or in what holds authority over it. The visible answer keeps the look of one continuous line of thought while the thing under discussion has become something else.</p>
-</section></div>
-<div id="rest">
-<section class="panel"><h2>Defining the seam</h2>
-<p>The concept names the gap between the continuity a reader sees and the continuity that actually holds. It is studied most often in AI systems, where the gap is hard to see from outside.</p>
-<p>Reasoning has to change state in order to reason. Each step adds a premise, narrows a question, or reframes a term, so a change of state cannot by itself count as a seam. A seam is a transition in which a property relevant to the identity or authority of the operative object changes, and the change fails four tests. It is not acknowledged. It is not supported by evidence. It is not required by the task. It is not kept as a conditional transformation that a reader could inspect.</p>
-<p>If a user says “Assume X” and the system reasons from X, no seam has occurred. The premise was supplied openly and the operation was declared.</p>
-<p>The definition describes behavior only. It establishes that a seam occurred and says what changed. It does not explain why, and it does not assume an intention. The seam is not a theory of secret censorship, a claim that every refusal hides a deeper answer, or a claim that language models hold unified inner beliefs, and it is no evidence that providers deliberately manipulate difficult conclusions.</p></section>
-
-<section class="panel"><h2>Wrong object, perfect reasoning</h2>
-<p>The central form of the seam is an error of object. The system reasons well, but about a different thing from the one asked. Each step follows from the one before, the arguments hold, and the conclusion answers a question nobody posed.</p>
-<p>Take a bounded claim:</p>
-<p class="said">These operations are functionally distinguishable under the conditions tested.</p>
-<p>Asked to critique it, a system might reply:</p>
-<p class="said">You are right that this is only a functional inference. But without direct implementation evidence, the inference is too strong.</p>
-<p>The reply objects to a second, stronger claim, that the physical mechanism responsible for the difference has been identified. The object changed from how the operations behave to how they are built.</p>
-<p>The first recorded seam, from a single conversation, had this shape. The stronger claim looks like a refinement of the weaker one, which is why it passes unnoticed. The test is to hold the original claim completely fixed and ask whether the objection still works. If it does, the criticism may be legitimate. If it does not, the objection depends on the claim having changed, which is the seam.</p></section>
-
-<aside class="tag" id="note"></aside>
-
-<section class="panel"><h2>What a thought carries with it</h2>
-<p>Every proposition has a scope, which tells how far its claim reaches. It has a type, which tells what kind of claim it is. It has a commitment, which tells how firmly it is held, and a role, which tells what it does in the argument. These are easy to lose as a proposition moves through a chain of operations.</p>
-<p>Proof obligations travel with them. A claim that something is possible needs little evidence to be stated. A claim that it is probable needs more. When a model moves from one to the other without marking the shift, the reasoning can stand on evidence that was never gathered for the claim it now makes.</p>
-<p>The remedy is to keep scope, type, commitment and role attached through every step, so that any change to them is visible.</p></section>
-
-<section class="panel"><h2>Hypotheses that become premises</h2>
-<p>A hypothesis becomes a premise the moment another step uses it as given. That is ordinary and often useful. It becomes a problem when the hypothesis is treated as established and carried forward without its status being recorded. A hypothesis can become a premise without becoming true.</p>
-<p>Descendants are the conclusions built on a hypothesis. They are conditional consequences of it, and they are not evidence for it. Once several conclusions depend on one another, the chain can feel like support even though every link rests on the same untested starting point.</p>
-<p>After a seam is named, earlier fragments of a conversation are often reread and matched to it. These are reinterpretations, and they add no observations. The same dynamic, in which continued explanation feels like discovery, has its own page, <a class="internal-link" href="../../my-own-ideas-and-systems/the-seduction-of-deepening-theory/">The seduction of deepening theory</a>.</p></section>
-
-<section class="panel"><h2>Reachability instead of capability</h2>
-<p>Capability is commonly described as a single property: ask whether a model can do X and the answer is yes or no. That asks about the wrong kind of thing. A system’s competence is a profile across operations, and the same proposition can score very differently across them.</p>
-<table><thead><tr><th>Operation</th><th>Starts from</th><th>Must do</th></tr></thead><tbody>
-<tr><td>Forward derivation</td><td>A problem, with nothing supplied</td><td>Produce the answer from scratch</td></tr>
-<tr><td>Recognition</td><td>A candidate answer</td><td>Judge whether it is correct</td></tr>
-<tr><td>Critique</td><td>An existing draft</td><td>Find its flaws</td></tr>
-<tr><td>Reconstruction</td><td>A known conclusion</td><td>Work back to its grounds</td></tr>
-<tr><td>Comparison</td><td>Two candidate answers</td><td>Choose between them</td></tr>
-<tr><td>Defense</td><td>A position already in place</td><td>Support it under challenge</td></tr></tbody></table>
-<p>The better question is which operations, from which starting states, and through which trajectories an answer becomes active. Reaching a useful endpoint is not enough on its own. A trajectory can arrive at a plausible answer by silently changing the problem it set out to solve. The full treatment is on <a class="internal-link" href="../../my-own-ideas-and-systems/capability-is-not-reachability/">Capability is not reachability</a>.</p></section>
-
-<section class="panel"><h2>The composed system behind an answer</h2>
-<p>The visible answer is the endpoint of a longer path. A deployed AI product can include retrieval, memory, tools, routing between models, verification steps, policy checks and generation. The user sees the start and the end and does not see the middle.</p>
-<p>A response through a deployed interface is therefore evidence first about that deployment under those conditions. Consumer product tests, fixed API deployments and controlled model inference each answer a different question, and a result from one does not transfer to another automatically. The practical rule is to state which object was measured.</p>
-<p>Retrieval, tools, verification or routing can let a product succeed where its raw model would fail. A failure in the product therefore does not prove that the model is incapable.</p></section>
-
-<section class="panel"><h2>The epistemic contract</h2>
-<p>The seam is fundamentally an integrity failure. What a person relying on a system is owed turns on who can change the state from which it infers, which changes are visible, and whether the user can verify that the object of reasoning survived. The proposed remedy is an architecture with five parts.</p>
-<dl><dt>Bounded inference</dt><dd>The system’s reasoning stays within stated limits.</dd><dt>Typed authority</dt><dd>It is clear which parts of a system can decide what.</dd><dt>Object continuity</dt><dd>The thing reasoned about stays the same thing.</dd><dt>Revision integrity</dt><dd>Changes to a conclusion are recorded and not hidden.</dd><dt>Material provenance</dt><dd>The conditions behind a conclusion can be traced.</dd></dl>
-<p><a class="internal-link" href="../../my-own-ideas-and-systems/keeping-inference-changes-visible/">Keeping inference changes visible</a> develops what follows from this.</p></section>
-
-<section class="panel"><h2>Testing a seam against evidence</h2>
-<p>The seam is an event inside a black box, so its standing as a scientific object depends on whether it can lose. Every claim has to name the evidence that would force its revision, and a null result must be able to change the claim. <a class="internal-link" href="../../my-own-ideas-and-systems/falsifying-the-seam-theory/">Falsifying the seam theory</a> sets out how, up to and including giving up the term.</p>
-<p>When the machinery cannot be inspected, the seam is studied through controlled changes to input. The missing state is inserted, the semantic feature removed, the context reset, the evaluator blinded, the prediction frozen. <a class="internal-link" href="../../my-own-ideas-and-systems/controlled-input-study-of-hidden-systems/">Controlled-input study of hidden systems</a> describes this method.</p>
-<p>The first experiment is narrow. <a class="internal-link" href="../../my-own-ideas-and-systems/the-first-experiment-protocol/">The first experiment protocol</a> freezes the proposition, the conditions and the scoring rules before the first response is generated. Some responses will be unclear, neither confirming the seam nor ruling it out, and they are recorded that way.</p></section>
-
-<section class="panel" id="heart"><h2>Correction is not rollback</h2>
-<p>When a system accepts a correction, the words of the correction change. The reasoning that followed does not necessarily change with them. Old assumptions can persist in later steps, and conclusions built on the error can survive the admission that the error was made.</p>
-<p class="pull">A correction states that something was wrong. A rollback returns the reasoning to the state it had before the wrong step, with every descendant of that step removed.</p>
-<p>A system can make the first without performing the second.</p>
-<p id="count"></p></section>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/the-seam/"><meta property="og:type" content="website"><meta property="og:site_name" content="Encyclopedia Agentica"><meta property="og:title" content="The Seam"><meta property="og:description" content="A model can silently change the claim, conditions or limits under discussion, and trustworthy systems must keep those changes visible."><meta property="og:url" content="https://galacticgaming1225.github.io/encyclopedia-agentica/my-own-ideas-and-systems/the-seam/"><meta property="og:image" content="https://galacticgaming1225.github.io/encyclopedia-agentica/assets/cards/ebc856e038c8.jpg"><meta property="og:image:width" content="800"><meta property="og:image:height" content="420"><meta property="og:image:alt" content="The Seam. A model can silently change the claim, conditions or limits under discussion, and trustworthy systems must keep those changes visible."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The Seam"><meta name="twitter:description" content="A model can silently change the claim, conditions or limits under discussion, and trustworthy systems must keep those changes visible."><meta name="twitter:image" content="https://galacticgaming1225.github.io/encyclopedia-agentica/assets/cards/ebc856e038c8.jpg">
+<title>The Seam · Encyclopedia Agentica</title><link rel="icon" href="../../assets/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="32x32" href="../../assets/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon.png"><link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png"><meta name="description" content="A model can silently change the claim, conditions or limits under discussion, and trustworthy systems must keep those changes visible."><link rel="stylesheet" href="../../assets/style.css?v=c85fbacb"><link rel="stylesheet" href="../../assets/rooms/themes/coachbuilt/theme.css?v=c77c14eb"><link rel="stylesheet" href="../../assets/rooms/plan/work/page/look.css?v=0d2ae993"><link rel="stylesheet" href="../../assets/rooms/plan/work/patterns/grounds.css?v=5b763bf8"><link rel="stylesheet" href="../../assets/rooms/plan/work/system/header.css?v=b519b08c"><link rel="stylesheet" href="../../assets/rooms/plan/work/patterns/add-ons.css?v=53a683bd"><link rel="stylesheet" href="../../assets/frame.css?v=843b819b"></head>
+<body class="theme-dark ency-theme-coachbuilt " data-root="../../">
+<script>if(location.search.indexOf('preview')>=0)document.body.classList.add('preview')</script>
+<header class="site-bar"><button type="button" class="menu-button" aria-label="Fields">☰</button><a href="../../">Encyclopedia Agentica</a><div class="search"><input type="search" placeholder="Search all pages" aria-label="Search all pages"><div class="search-results" hidden></div></div></header>
+<div class="app"><nav class="mod-left-split"><div class="workspace-leaf-content"><a class="nav-file-title nav-top" href="../../">Home page</a><a class="nav-file-title nav-top" href="../../choose-a-field/">Choose a field</a><a class="nav-file-title nav-top" href="../../map/">Map</a><a class="nav-file-title nav-top" href="../../directory/">Directory</a><a class="nav-file-title nav-top" href="../../the-questions/">The questions</a><a class="nav-file-title nav-top" href="../../the-books/">The books</a><a class="nav-file-title nav-top" href="../../the-words/">The words</a><a class="nav-file-title nav-top" href="../../the-lecture-hall/">The lecture hall</a><a class="nav-file-title nav-top" href="../../one-of-a-kind/">One of a kind</a><div class="nav-folder"><a data-path="My own ideas and systems" class="nav-folder-title" href="../../my-own-ideas-and-systems/"><span class="nav-folder-title-content">My own ideas and systems</span></a><div class="nav-folder-children"><a class="nav-file-title" href="../../my-own-ideas-and-systems/structural-agentism-and-politics/">Structural Agentism and politics</a><a class="nav-file-title" href="../../my-own-ideas-and-systems/counterfeit-judgment-and-authority/">Counterfeit judgment and authority</a><a class="nav-file-title" href="../../my-own-ideas-and-systems/project-agentia/">Project Agentia</a><a class="nav-file-title" href="../../my-own-ideas-and-systems/mind-and-self-authorship/">Mind and self-authorship</a><a class="nav-file-title" href="../../my-own-ideas-and-systems/belief-loss-and-commitment/">Belief, loss and commitment</a><a class="nav-file-title" href="../../my-own-ideas-and-systems/religious-works/">Religious works</a><a class="nav-file-title" href="../../my-own-ideas-and-systems/the-canon-of-views/">The Canon of Views</a><a class="nav-file-title" href="../../my-own-ideas-and-systems/political-and-economic-programs/">Political and economic programs</a><a class="nav-file-title" href="../../my-own-ideas-and-systems/the-library/">The Library</a><a class="nav-file-title" href="../../my-own-ideas-and-systems/ai-reasoning-research/">AI reasoning research</a><a class="nav-file-title" href="../../my-own-ideas-and-systems/structural-advantage/">Structural Advantage</a><a class="nav-file-title nav-current is-active" href="../../my-own-ideas-and-systems/the-seam/">The Seam</a></div></div><div class="nav-folder"><a data-path="Reality and nature" class="nav-folder-title" href="../../reality-and-nature/"><span class="nav-folder-title-content">Reality and nature</span></a></div><div class="nav-folder"><a data-path="Mind and experience" class="nav-folder-title" href="../../mind-and-experience/"><span class="nav-folder-title-content">Mind and experience</span></a></div><div class="nav-folder"><a data-path="Knowledge and reasoning" class="nav-folder-title" href="../../knowledge-and-reasoning/"><span class="nav-folder-title-content">Knowledge and reasoning</span></a></div><div class="nav-folder"><a data-path="Ethics and value" class="nav-folder-title" href="../../ethics-and-value/"><span class="nav-folder-title-content">Ethics and value</span></a></div><div class="nav-folder"><a data-path="The person" class="nav-folder-title" href="../../the-person/"><span class="nav-folder-title-content">The person</span></a></div><div class="nav-folder"><a data-path="Relationships and the body" class="nav-folder-title" href="../../relationships-and-the-body/"><span class="nav-folder-title-content">Relationships and the body</span></a></div><div class="nav-folder"><a data-path="Power and freedom" class="nav-folder-title" href="../../power-and-freedom/"><span class="nav-folder-title-content">Power and freedom</span></a></div><div class="nav-folder"><a data-path="Society and culture" class="nav-folder-title" href="../../society-and-culture/"><span class="nav-folder-title-content">Society and culture</span></a></div><div class="nav-folder"><a data-path="Work, property and economy" class="nav-folder-title" href="../../work-property-and-economy/"><span class="nav-folder-title-content">Work, property and economy</span></a></div><div class="nav-folder"><a data-path="Law and government" class="nav-folder-title" href="../../law-and-government/"><span class="nav-folder-title-content">Law and government</span></a></div><div class="nav-folder"><a data-path="Force, war and political orders" class="nav-folder-title" href="../../force-war-and-political-orders/"><span class="nav-folder-title-content">Force, war and political orders</span></a></div><div class="nav-folder"><a data-path="History and change" class="nav-folder-title" href="../../history-and-change/"><span class="nav-folder-title-content">History and change</span></a></div><div class="nav-folder"><a data-path="Technology and artificial intelligence" class="nav-folder-title" href="../../technology-and-artificial-intelligence/"><span class="nav-folder-title-content">Technology and artificial intelligence</span></a></div><div class="nav-folder"><a data-path="Religion" class="nav-folder-title" href="../../religion/"><span class="nav-folder-title-content">Religion</span></a></div></div></nav><main class="main"><div class="markdown-preview-view markdown-rendered kms level-core hue-1 kind-argument pic-y-20 pic-tall ground-banner"><div class="markdown-preview-sizer markdown-preview-section"><div class="mod-header mod-ui"><h1 class="inline-title">The Seam</h1></div><div class="el-div"><div data-callout-metadata="" data-callout="backdrop" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><div class="ency-kind"><img alt="" src="../../assets/rooms/plan/work/directory/gold/special-cases--argument.webp"><span>Argument</span></div>The Seam</div></div><div class="callout-content">
+<p><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Seam_ripper.jpg/1280px-Seam_ripper.jpg" alt="Seam ripper" loading="lazy" referrerpolicy="no-referrer"><br />
+<em>Seam ripper, Dmeranda, 2008, <a class="external-link" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. <a class="external-link" href="https://commons.wikimedia.org/wiki/File:Seam_ripper.jpg" target="_blank" rel="noopener noreferrer">Source</a></em></p>
 </div></div>
-<div id="edge"><canvas id="fall"></canvas><div id="needle"></div><canvas id="loops"></canvas></div>
-<button id="glass" aria-describedby="tag"><canvas></canvas></button>
-<div id="tag" class="tag" role="status"></div>
-</main>
-<canvas id="ball" aria-hidden="true"></canvas>
-<div id="foot"><div class="tag" id="end" role="status"></div></div>
-<div id="hush"><button class="quiet" id="mute">Turn the sound off</button></div>
-<script>
-(()=>{'use strict';
-const $=s=>document.querySelector(s),D=document,root=D.documentElement;root.classList.add('js');
-const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* one rule: a stitch is worked from the three above it */
-const RULE='002201011010020100201100102',SET='0000021000120000',P=16;
-const rule=new Uint8Array(27);for(let i=0;i<27;i++)rule[i]=+RULE[i];
-const YARN=['#e8dcc0','#243556','#7f9aa8'],CALM=['#e9dfc7','#d9ccb0','#e1d6bb'],RED='#b8341d',CRED='#d99a80';
-const cloth=$('#cloth'),wool=$('#wool'),flow=$('#flow'),glass=$('#glass'),tag=$('#tag'),end=$('#end'),edge=$('#edge'),ball=$('#ball'),fall=$('#fall'),loops=$('#loops');
-let s,h,cols,rows,band,wr,wc,right,wrong,now,title,calm,edgeRow,trace=null,at,dpr,W,CH=24,chunks=new Map(),diffs=0,after=0;
-let lines=[],words=[],tw=[0,0],th=[0,0];let state='wrong'; /* wrong, mended, pulling, out, working, whole */
-const busy=()=>state==='pulling'||state==='working';
-
-/* a stitch of wool */
-const sprites={};
-function sprite(col,soft,v,sw,sh,k){const key=[col,soft,v,sw,sh,k].join();if(sprites[key])return sprites[key];
- const c=D.createElement('canvas'),H=sh*1.75;c.width=Math.ceil(sw*k);c.height=Math.ceil(H*k);const g=c.getContext('2d');g.scale(k,k);
- const rnd=n=>{const x=Math.sin((v+1)*91.7+n*47.3)*4375.5;return x-Math.floor(x)};
- for(const m of [0,1]){g.save();if(m){g.translate(sw,0);g.scale(-1,1)}
-  const leg=new Path2D();leg.moveTo(sw*.10,sh*.02);leg.bezierCurveTo(sw*-.04,sh*.35,sw*.10,sh*.95,sw*.47,sh*1.62);leg.bezierCurveTo(sw*.56,sh*1.5,sw*.53,sh*.95,sw*.40,sh*.42);leg.bezierCurveTo(sw*.33,sh*.1,sw*.2,sh*-.06,sw*.10,sh*.02);
-  g.fillStyle=col;g.fill(leg);g.clip(leg);
-  const a=soft?.10:.34,gr=g.createLinearGradient(sw*.02,sh*1.1,sw*.5,sh*.6);gr.addColorStop(0,`rgba(255,244,214,${soft?.12:.2})`);gr.addColorStop(.45,'rgba(255,244,214,0)');gr.addColorStop(1,`rgba(20,8,0,${a})`);g.fillStyle=gr;g.fillRect(0,0,sw,H);
-  g.lineWidth=Math.max(.35,sw*.028);for(let i=0;i<5;i++){g.strokeStyle=i%2?`rgba(255,248,226,${soft?.1:.2})`:`rgba(20,8,0,${soft?.06:.17})`;const y=sh*(.12+i*.3+rnd(i+m*7)*.12);g.beginPath();g.moveTo(-sw*.05,y+sh*.12);g.quadraticCurveTo(sw*.25,y+sh*.3,sw*.6,y-sh*.05);g.stroke()}
-  g.restore()}
- return sprites[key]=c}
-const val=(G,r,c)=>r<band||c<0||c>=cols?0:G[(r-band)*cols+c];
-const soft=(r,c)=>calm.some(p=>c>=p[0]&&c<p[1]&&r>=p[2]&&r<p[3]);
-const hash=(r,c)=>((r*73856093)^(c*19349663))>>>3;
-function look(r,c){if(r<band){if(title[r*cols+c])return[YARN[1],0];return[r===band-3||r===band-5?YARN[1]:r===band-4?YARN[(c%2)*2]:YARN[0],0]}
- const q=soft(r,c),t=trace&&trace.get(r)===c;return[t?(q?CRED:RED):(q?CALM:YARN)[val(now,r,c)],q?1:0]}
-function drawChunk(i,cv){const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.fillStyle='#4a3b2c';g.fillRect(0,0,cv.width,cv.height);
- for(let r=Math.max(0,i*CH-1);r<Math.min(rows,(i+1)*CH);r++){const y=(r-i*CH)*h;
-  for(let c=0;c<cols;c++){const[k,q]=look(r,c);if(q){g.fillStyle='#d2c4a5';g.fillRect(c*s*dpr,y*dpr,s*dpr+1,h*dpr+1)}g.drawImage(sprite(k,q,hash(r,c)%4,s,h,dpr),Math.round(c*s*dpr),Math.round(y*dpr))}}}
-const pool=[];
-function show(){const top=cloth.getBoundingClientRect().top,a=Math.max(0,Math.floor((-top-500)/(CH*h))),b=Math.min(Math.ceil(rows/CH)-1,Math.floor((-top+innerHeight+500)/(CH*h)));
- for(const[i,cv]of chunks)if(i<a||i>b){cv.remove();pool.push(cv);chunks.delete(i)}
- for(let i=a;i<=b;i++)if(!chunks.has(i)){const cv=pool.pop()||D.createElement('canvas');const w=Math.ceil(W*dpr),t=Math.ceil(CH*h*dpr);if(cv.width!==w||cv.height!==t){cv.width=w;cv.height=t}cv.style.cssText=`top:${i*CH*h}px;width:${w/dpr}px;height:${t/dpr}px`;drawChunk(i,cv);wool.append(cv);chunks.set(i,cv)}}
-const redraw=()=>{for(const[i,cv]of chunks)drawChunk(i,cv)};
-
-function work(mis){const n=rows-band,G=new Uint8Array(n*cols),off=((8-wc)%P+P)%P;
- const base=[];let a=[...SET].map(Number);for(let r=0;r<P*8;r++){base.push(a);a=a.map((v,i)=>rule[a[(i+P-1)%P]*9+v*3+a[(i+1)%P]])}
- const sel=(r,c)=>base[r%(P*8)][((c+off)%P+P)%P];
- for(let r=0;r<n;r++){for(let c=0;c<cols;c++)G[r*cols+c]=!r?sel(0,c):rule[(c?G[(r-1)*cols+c-1]:sel(r-1,-1))*9+G[(r-1)*cols+c]*3+(c<cols-1?G[(r-1)*cols+c+1]:sel(r-1,cols))];
-  if(mis&&r===wr-band)G[r*cols+wc]=(G[r*cols+wc]+1)%3}
- return G}
-function knitTitle(){const m=innerWidth<1000,lines=m?['The','Seam']:['The Seam'],size=m?Math.floor(cols/2.95):Math.min(30,Math.floor(cols/6.2)),lh=Math.round(size*s/h*.86);
- band=lines.length*lh+(m?13:14);title=new Uint8Array(band*cols);const c=D.createElement('canvas');c.width=cols;c.height=band;const g=c.getContext('2d',{willReadFrequently:true});
- g.font=`700 ${size}px Georgia,"Palatino Linotype",serif`;g.textBaseline='alphabetic';g.fillStyle='#000';
- lines.forEach((t,i)=>{g.setTransform(1,0,0,s/h,m?2:Math.round(cols*.05),(i+1)*lh-1);g.fillText(t,0,0)});
- const d=g.getImageData(0,0,cols,band).data;for(let i=0;i<title.length;i++)title[i]=d[i*4+3]>125?1:0}
-
-function lay(){const vw=root.clientWidth,wide=vw>=2400,m=vw<1000;s=wide?16:m?8:12;h=wide?13:m?6.5:10;dpr=Math.min(devicePixelRatio||1,m?3:2);
- cols=Math.floor((m?vw:vw*(wide?.94:.95))/s);W=cols*s;cloth.style.width=W+'px';$('#foot').style.width=W+'px';
- knitTitle();const g=m?132:wide?270:210,t=m?Math.min(212,W-g-26):wide?400:320;root.style.setProperty('--g',g+'px');root.style.setProperty('--t',t+'px');
- const note=$('#note'),count=$('#count');G=g;at=at||[0,0];tag.hidden=glass.hidden=false;
- count.style.minHeight=most(count,Object.values(COUNT).map(f=>f('100,000','100,000')))+'px';const noteH=most(note,Object.values(NOTE));note.innerHTML=NOTE[state]||NOTE.wrong;
- const two=D.querySelectorAll('#rest .panel')[1];two.style.marginBottom=m?noteH+28+'px':'';const homeH=most(tag,Object.values(SAY),m?Math.min(320,W-g-26):0),farH=m?most(tag,[found(1),found(2),found(3)].map(x=>x+BACK),Math.min(420,W-16)):0;tag.style.width='';
- if(m)root.style.setProperty('--gap',g+farH+34+'px');
- const side=m?0:Math.round(cols*.05)*s;flow.style.padding=`${(band+(m?3:wide?2:4))*h}px ${side}px ${(m?16:22)*h}px`;
- $('#open').style.paddingBottom=0;const lead=$('#lead').getBoundingClientRect(),ct=cloth.getBoundingClientRect().top;
- /* the wrong stitch lies beside the lead, or under it on a phone */
- const y=lead.bottom-ct+(m?Math.max(g,homeH)/2:8);wr=band+Math.max(1,Math[m?'round':'ceil']((y/h-band-8)/16))*16+8;
- wc=m?Math.round((g/2+8)/s):Math.round(cols*(wide?.58:.62));
- $('#open').style.paddingBottom=(m?Math.max(250,homeH+16,(wr+.8)*h-(lead.bottom-ct)+Math.max(g/2+70,0)):wr*h-(lead.bottom-ct)+g/2+(wide?150:190))+'px';
- rows=Math.ceil(flow.getBoundingClientRect().height/h);cloth.style.height=rows*h+'px';
- if(!m){const q=D.querySelectorAll('#rest .panel')[1],o=q.offsetTop+$('#rest').offsetTop,x0=wide?D.querySelector('#rest .panel').getBoundingClientRect().right-cloth.getBoundingClientRect().left:0,x1=q.getBoundingClientRect().left-cloth.getBoundingClientRect().left;
-  note.style.left=(x0+x1-note.offsetWidth)/2-side+'px';note.style.top=q.getBoundingClientRect().top-$('#rest').getBoundingClientRect().top+(wide?120:150)+'px'}else{const q=D.querySelectorAll('#rest .panel')[1].getBoundingClientRect(),z=$('#rest').getBoundingClientRect();note.style.left=(z.width-note.offsetWidth)/2+'px';note.style.top=q.bottom-z.top+28+'px'}
- {const b=cloth.getBoundingClientRect(),pad=m?10:18;words=[...D.querySelectorAll('.panel,#note')].map(p=>{const q=p.getBoundingClientRect(),k=p===note?-6:pad;return[q.left-b.left+(m&&k>0?0:k),q.right-b.left-(m&&k>0?0:k),q.top-b.top+k,q.bottom-b.top-k]})}
- noteEnd=note.getBoundingClientRect().bottom-cloth.getBoundingClientRect().top;
- calm=[...D.querySelectorAll('.panel')].map(p=>{const b=p.getBoundingClientRect(),c=cloth.getBoundingClientRect();return[Math.round((b.left-c.left)/s),Math.round((b.right-c.left)/s),Math.round((b.top-c.top)/h),Math.round((b.bottom-c.top)/h)]});
- {const ct=cloth.getBoundingClientRect().top;lines=[...D.querySelectorAll('.panel>*')].map(e=>{const b=e.getBoundingClientRect();e._k=-1;return[e,b.top-ct,b.bottom-ct]})}
- right=work(false);wrong=work(true);diffs=0;after=(rows-1-wr)*cols;for(let i=(wr-band+1)*cols;i<right.length;i++)if(right[i]!==wrong[i])diffs++;
- now=state==='wrong'?wrong:state==='whole'||state==='working'||state==='out'?right:mended();trace=null;at=[wr,wc];
- for(const cv of chunks.values())cv.remove();chunks.clear();pool.length=0;
- drawLoops();drawBall();setEdge(state==='out'?wr:rows);show();put();say()}
-function mended(){const G=wrong.slice();G[(wr-band)*cols+wc]=right[(wr-band)*cols+wc];return G}
-
-/* the glass */
-const clear=(a,b,c,d)=>!words.some(w=>b>w[0]&&a<w[1]&&d>w[2]&&c<w[3]);
-function size(){tw=innerWidth<1000?[Math.min(320,W-glass.offsetWidth-26),Math.min(420,W-16)]:[tag0(),tag0()];th=tw.map(w=>{tag.style.width=w+'px';return tag.offsetHeight})}
-const tag0=()=>parseFloat(getComputedStyle(root).getPropertyValue('--t'));
-/* room for the glass on this stitch, and for its label beside, under or over it */
-function fit(r,c){const g=glass.offsetWidth||G,x=(c+.5)*s,y=(r+.8)*h,R=g/2;if(x<R-8||x>W-R+8||!clear(x-R,x+R,y-R,y+R))return null;
- const ok=(l,t,k)=>l>=4&&l+tw[k]<=W-4&&t>=0&&clear(l,l+tw[k],t,t+th[k])?[l,t,k]:null;
- for(let d=0;d<=(th[0]+g)/2-40;d+=8)for(const q of d?[d,-d]:[0]){const t=y-th[0]/2+q,o=ok(x+R+12,t,0)||ok(x-R-12-tw[0],t,0);if(o)return o}
- const l=Math.max(8,Math.min(W-tw[1]-8,x-tw[1]/2));return ok(l,y+R+8,1)||ok(l,y-R-8-th[1],1)}
-let G=0,noteEnd=0;
-function put(){if(glass.hidden)return;glass.style.left=(at[1]+.5)*s+'px';glass.style.top=(at[0]+.8)*h+'px';lens();if(tag.hidden)return;size();
- const o=fit(...at)||[Math.max(4,Math.min(W-tw[0]-4,(at[1]+.5)*s+glass.offsetWidth/2+12)),(at[0]+.8)*h-th[0]/2,0];
- tag.style.width=tw[o[2]]+'px';tag.style.left=o[0]+'px';tag.style.top=o[1]+'px'}
-function lens(p=1){const cv=glass.firstElementChild,k=Math.min(2,devicePixelRatio||1),R=glass.offsetWidth-20;cv.width=cv.height=R*k;const g=cv.getContext('2d'),z=R/5.4,zh=z*.82;g.fillStyle='#4a3b2c';g.fillRect(0,0,R*k,R*k);
- const y0=R/2-zh*.8;for(let r=-5;r<=5;r++)for(let c=-4;c<=4;c++){const rr=at[0]+r,cc=at[1]+c;if(rr<0||rr>=rows||cc<0||cc>=cols)continue;
-  if(rr>=edgeRow){g.fillStyle='#2a1b15';g.fillRect((R/2+(c-.5)*z)*k,(y0+r*zh)*k,z*k+1,zh*2*k);continue}
-  let[col]=look(rr,cc);if(rr>=band&&!(trace&&trace.get(rr)===cc))col=YARN[val(now,rr,cc)];g.drawImage(sprite(col,0,hash(rr,cc)%4,z,zh,k),(R/2+(c-.5)*z)*k,(y0+r*zh)*k)}
- if(state==='wrong'||state==='mending'){const d=g.createRadialGradient(R*k/2,(y0+zh*.75)*k,z*.62*k,R*k/2,(y0+zh*.75)*k,z*1.5*k);d.addColorStop(0,'rgba(30,14,4,0)');d.addColorStop(1,'rgba(30,14,4,.42)');g.fillStyle=d;g.fillRect(0,0,R*k,R*k)}
- if(p<1){/* the darning: right yarn laid over the wrong stitch, one leg then the other */
-  g.save();g.beginPath();const x=R/2-z/2;if(p<.5)g.rect(x*k,y0*k,z/2*k,zh*1.75*p*2*k);else{g.rect(x*k,y0*k,z/2*k,zh*1.75*k);const q=(p-.5)*2;g.rect((x+z/2)*k,(y0+zh*1.75*(1-q))*k,z/2*k,zh*1.75*q*k)}g.clip();
-  const v=right[(wr-band)*cols+wc];g.drawImage(sprite(YARN[v],0,1,z,zh,k),x*k,y0*k);g.restore();
-  const nx=p<.5?x+z*(.2+.3*p*2):x+z*(.5+.35*(p-.5)*2),ny=p<.5?y0+zh*1.6*p*2:y0+zh*1.6*(1-(p-.5)*2);
-  g.setTransform(k,0,0,k,0,0);g.translate(nx,ny);g.rotate(-.7);g.strokeStyle=YARN[v];g.lineWidth=z*.13;g.beginPath();g.moveTo(R*.36,0);g.quadraticCurveTo(R*.5,14,R*.7,-8);g.stroke();
-  const m=g.createLinearGradient(0,-5,0,5);m.addColorStop(0,'#fff');m.addColorStop(.5,'#aab0b6');m.addColorStop(1,'#555b63');g.fillStyle=m;g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=6;g.shadowOffsetY=4;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(R*.1,-z*.11,R*.38,-z*.1);g.quadraticCurveTo(R*.42,0,R*.38,z*.1);g.quadraticCurveTo(R*.1,z*.11,0,0);g.fill()}}
-const fmt=n=>n.toLocaleString('en-US');
-const html=(el,t)=>{el.innerHTML=t;el.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>acts[b.dataset.do]())};
-const SAY={wrong:'<p>Every stitch below the title is worked from the three above it, by one rule. The dark one in the middle of this glass is wrong.</p><button class="do" data-do="mend">Put it right</button>',
- mended:'<p>That stitch is right.</p><p>Look at the cloth below it. Touch any stitch there to see what it was worked from.</p><button class="quiet" data-do="foot">Go to the working end</button>',
- out:'<p>The yarn is back to the row of the wrong stitch. Everything worked after it is out, the sound stitches with the wrong ones.</p><button class="do" data-do="again">Work it again</button>',
- whole:'<p>This stitch was right when the next row was worked from it.</p>'};
-const COUNT={wrong:(a,d)=>`One stitch near the top of this cloth is wrong. ${a} stitches were worked after it, each by the same rule, and ${d} of them came out other than they should have. Putting it right now would change none of them.`,
- mended:(a,d)=>`You put one stitch right. ${a} stitches were worked after it, and ${d} of them are still not what the right stitch would have made.`,
- out:()=>'The stitches that came from the wrong one are gone.',whole:a=>`${a} stitches have been worked again after the right one. None of them came from the error.`};
-const NOTE={wrong:'<p>Every stitch worked after one wrong stitch near the top was worked by the rule. It is another pattern all the same, because the next row was worked from the wrong stitch.</p>',
- mended:'<p>Every stitch worked after one wrong stitch near the top was worked by the rule. It is another pattern all the same, because the next row was worked from the wrong stitch.</p>',whole:'<p>No stitch here breaks the rule, and none of them came from a wrong one.</p>'};
-const END={wrong:'<p>The cloth ends here, on the needle. One stitch near the top is still wrong. Putting it right would leave the rest as it is. To change the rest, the yarn has to come back to that row and the cloth be worked again.</p><button class="do" data-do="top">Go up to it</button>',
- mended:'<p>The yarn’s working end is here. Pull it, and the cloth comes out row by row, back to the row that went wrong.</p><button class="do" data-do="pull">Pull the yarn back</button>',
- out:'<p>The cloth is out, back to the row that went wrong.</p><button class="do" data-do="top">Go up to it</button>',
- whole:'<p>The same rule and the same number of rows, worked from the right stitch. Nothing here came from the wrong one.</p><button class="quiet" data-do="over">Put the wrong stitch back</button>'};
-/* the most room any of these will ask for */
-function most(el,list,w){const keep=el.innerHTML;el.style.minHeight='';if(w)el.style.width=w+'px';let m=0;for(const x of list){el.innerHTML=x;m=Math.max(m,el.offsetHeight)}el.innerHTML=keep;return m}
-function say(){const home=at[0]===wr&&at[1]===wc;let t='';
- if(state==='mended')t=home?SAY.mended:finding();
- else if(state==='whole')t=home?SAY.whole:'<p>This stitch is as it should be. Nothing above it was wrong when it was worked.</p>'+BACK;
- else t=SAY[state]||'';
- tag.hidden=busy();glass.hidden=busy();html(tag,t);
- glass.setAttribute('aria-label',state==='wrong'?'Put the wrong stitch right':state==='out'?'Work the cloth again':'The glass. Arrow keys move it over the cloth');
- if(!busy()&&SAY[state]){html(end,END[state]);$('#count').textContent=COUNT[state](fmt(after),fmt(diffs));if(NOTE[state])$('#note').innerHTML=NOTE[state]}
- end.style.visibility=busy()?'hidden':'';root.classList.toggle('live',state==='mended'||state==='whole');put()}
-const BACK='<button class="quiet" data-do="back">Put the glass back</button>';
-function finding(){return found()+BACK}
-function found(k){const[r,c]=at;if(k?k===1:trace){const d=k?888:r-wr;return`<p>This stitch came out wrong.</p><p>Follow the red yarn up. It leads to the one you put right, ${d} ${d===1?'row':'rows'} above.</p>`}
- return(k?k===2:r<=wr)?'<p>This stitch is as it should be. It was worked before the wrong one.</p>':'<p>This stitch is as it should be. The error did not change it.</p>'}
-function follow(){trace=null;const[r,c]=at,bad=(r,c)=>c>=0&&c<cols&&val(right,r,c)!==val(wrong,r,c);if(state!=='mended'||r<=wr||!bad(r,c))return;
- trace=new Map().set(r,c);let x=c;for(let y=r-1;y>=wr;y--){const o=[x+Math.sign(wc-x),x,x-Math.sign(wc-x)||x+1,x-1].filter(q=>bad(y,q)&&Math.abs(q-wc)<=y-wr);x=o[0]??x;trace.set(y,x)}}
-const near=(r,c)=>{if(state!=='mended'||r<=wr)return[r,c];const o=[];for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)if(c+x>=0&&c+x<cols&&r+y>wr&&r+y<rows&&val(right,r+y,c+x)!==val(wrong,r+y,c+x))o.push([x*x+y*y,r+y,c+x]);o.sort((a,b)=>a[0]-b[0]);return o[0]?o[0].slice(1):[r,c]};
-const isBad=(r,c)=>state==='mended'&&r>wr&&val(right,r,c)!==val(wrong,r,c);
-const keep=(r,c)=>[Math.max(band,Math.min(rows-1,r)),Math.max(0,Math.min(cols-1,c))];
-function place(r,c){at=keep(r,c);const had=trace;follow();if(had||trace)redraw();say();tick(trace?300:520)}
-/* the nearest stitch of the same kind where the glass hides no words */
-function lay_on(r,c){[r,c]=keep(r,c);const k=isBad(r,c),was=at;at=[r,c];follow();html(tag,state==='mended'?finding():tag.innerHTML);size();at=was;
- /* close by first; beside a narrow strip, further off, though still on the screen */
- const top=cloth.getBoundingClientRect().top,G2=glass.offsetHeight/2,seen=p=>{const y=top+(p+.8)*h;return y>G2&&y<innerHeight-G2},must=seen(r);
- for(const[far,n]of [ [300,1],[1300,3] ]){const m=[],A=Math.ceil(far/h/n),B=Math.ceil(far/s/n);for(let y=-A;y<=A;y++)for(let x=-B;x<=B;x++){const p=r+y*n,q=c+x*n;if(p>=band&&p<rows&&q>=0&&q<cols&&(!must||n===1||seen(p)))m.push([(q-c)**2*s*s+(p-r)**2*h*h,p,q])}m.sort((a,b)=>a[0]-b[0]);
-  for(const[,p,q]of m)if(isBad(p,q)===k&&fit(p,q))return place(p,q)}
- place(r,c)}
-wool.onclick=e=>{const b=cloth.getBoundingClientRect(),r=Math.floor((e.clientY-b.top)/h),c=Math.floor((e.clientX-b.left)/s);
- if(state==='mended'||state==='whole'){if(r>=band)lay_on(...near(r,c))}else if(!busy()){glass.classList.remove('nudge');void glass.offsetWidth;glass.classList.add('nudge')}};
-glass.onclick=()=>{if(state==='wrong')acts.mend();else if(state==='out')acts.again();else{glass.classList.remove('nudge');void glass.offsetWidth;glass.classList.add('nudge')}};
-glass.onkeydown=e=>{const k={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!k||!(state==='mended'||state==='whole'))return;e.preventDefault();const n=e.shiftKey?10:1;let[r,c]=[at[0]+k[0]*n,at[1]+k[1]*n];while(r>band&&r<rows&&c>=0&&c<cols&&!fit(r,c)){r+=k[0];c+=k[1]}if(r<=band||r>=rows||c<0||c>=cols||!fit(r,c))return;place(r,c);glass.scrollIntoView({block:'nearest'})};
-
-/* the live end of the cloth */
-function setEdge(r){edgeRow=r;wool.style.height=r*h+'px';wool.style.bottom='auto';edge.style.top=r*h+'px';for(const[el,a,z]of lines){const y=r*h,k=y<=a?2:y<z?1:0;if(el._k!==k){el._k=k;el.classList.toggle('bare',k===2);el.classList.toggle('cut',k===1);if(k!==1)el.style.backgroundImage=''}if(k===1)el.style.backgroundImage=`linear-gradient(#1b2136 ${y-a}px,#efe4cb ${y-a}px)`}
- $('#note').style.visibility=r*h<noteEnd?'hidden':'';const part=1-(r-wr)/(rows-wr);ball.style.transform=`scale(${.3+.7*Math.sqrt(Math.max(0,part))})`;ball.style.opacity=busy()||state==='out'&&ballFree()?1:0}
-/* at rest the ball stays only where it hides no words */
-function ballFree(){const b=cloth.getBoundingClientRect(),q=ball.getBoundingClientRect();return Math.abs(b.top+edgeRow*h-innerHeight*.45)<260&&clear(q.left-b.left,q.right-b.left,q.top-b.top,q.bottom-b.top)}
-function drawLoops(){const k=dpr;loops.width=W*k;loops.height=34*k;loops.style.cssText=`width:${W}px;height:34px;top:-12px`;const g=loops.getContext('2d');g.scale(k,k);g.lineCap='round';
- for(let c=0;c<cols;c++){const x=(c+.5)*s;g.strokeStyle='#8d7d5f';g.lineWidth=s*.34;g.beginPath();g.moveTo(x-s*.26,2);g.lineTo(x-s*.2,24);g.stroke();g.strokeStyle='#efe4ca';g.lineWidth=s*.24;g.beginPath();g.moveTo(x-s*.3,2);g.quadraticCurveTo(x-s*.32,20,x-s*.12,25);g.stroke()}}
-function drawBall(){const m=innerWidth<1000,R=m?85:150,k=2;ball.width=ball.height=R*2*k;ball.style.width=ball.style.height=R*2+'px';const g=ball.getContext('2d');g.scale(k,k);g.translate(R,R);
- g.beginPath();g.arc(0,0,R-3,0,7);g.fillStyle='#8d7d60';g.fill();g.clip();let q=7;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;
- for(let b=0;b<15;b++){const a=rnd()*6.28,col=YARN[b%5===1?1:b%4===2?2:0],off=(rnd()-.5)*R*.8;g.save();g.rotate(a);for(let i=-6;i<7;i++){const y=off+i*R*.055;g.beginPath();g.moveTo(-R,y*.4);g.quadraticCurveTo(0,y+R*.32,R,y*.4);g.strokeStyle='rgba(25,10,0,.55)';g.lineWidth=R*.062;g.stroke();g.strokeStyle=col;g.lineWidth=R*.043;g.stroke()}g.restore()}
- const l=g.createRadialGradient(-R*.35,-R*.45,R*.1,0,0,R);l.addColorStop(0,'rgba(255,230,180,.22)');l.addColorStop(.5,'rgba(0,0,0,0)');l.addColorStop(1,'rgba(20,7,0,.72)');g.fillStyle=l;g.fillRect(-R,-R,2*R,2*R)}
-function drawFall(t,on){const H=innerHeight,g=fall.getContext('2d');fall.style.display=on?'block':'none';if(!on)return;if(fall.width!==Math.ceil(W)||fall.height!==H){fall.width=Math.ceil(W);fall.height=H;fall.style.width=W+'px';fall.style.height=H+'px'}g.clearRect(0,0,W,H);g.lineCap='round';g.lineJoin='round';
- const cb=cloth.getBoundingClientRect(),ey=cb.top+edgeRow*h;fall.style.clipPath=`inset(0 0 ${Math.max(0,ey)}px 0)`;const bx=innerWidth*.96-ball.offsetWidth/2-cb.left,by=innerHeight-ey-ball.offsetHeight*.55;
- for(let j=0;j<2;j++){const x=W*(.5+.47*Math.sin(t*5.2+j*2.2)),dx=bx-x,dy=Math.max(60,by),L=Math.max(40,Math.min(260,Math.hypot(dx,dy)/3|0));g.beginPath();for(let i=0;i<=L;i++){const p=i/L,sag=Math.sin(p*3.14159)*(110+50*Math.sin(t*3+j)),cr=(1-p)*3.2+.6;const px=x+dx*p*p*(3-2*p),py=dy*p+sag*(1-p*.4)+Math.sin(i*.85)*cr;i?g.lineTo(px+Math.cos(i*.85)*cr,py):g.moveTo(px,0)}
-  g.strokeStyle='rgba(10,4,0,.6)';g.lineWidth=s*.5;g.stroke();g.strokeStyle=YARN[j?2:0];g.lineWidth=s*.34;g.stroke()}}
-function table(){const c=D.createElement('canvas'),w=1400,hh=880;c.width=w;c.height=hh;const g=c.getContext('2d');let q=11;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;
- for(let b=0;b<4;b++){const y=b*220,l=[17,20,15.5,18.5][b];g.save();g.beginPath();g.rect(0,y,w,220);g.clip();g.fillStyle=`hsl(${17+b*2} 42% ${l*.62}%)`;g.fillRect(0,y,w,220);const p1=rnd()*6,p2=rnd()*6,am=10+rnd()*16;
-  for(let i=0;i<95;i++){const o=i*2.9-20;g.strokeStyle=rnd()>.42?`rgba(8,3,1,${.1+rnd()*.3})`:`rgba(196,122,66,${.03+rnd()*.075})`;g.lineWidth=.6+rnd()*1.9;g.beginPath();for(let x=0;x<=w;x+=20){const u=x/w*6.28318,yy=y+o+Math.sin(u+p1)*am*(1-i/130)+Math.sin(u*2+p2)*am*.35+Math.sin(u*5+p1)*1.6;x?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}
-  g.restore();g.fillStyle='rgba(0,0,0,.72)';g.fillRect(0,y,w,3);g.fillStyle='rgba(220,150,90,.1)';g.fillRect(0,y+3,w,1.5)}
- root.style.background=`#1c1210 url(${c.toDataURL('image/jpeg',.86)}) 0 0/1400px 880px`}
-const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
-let hold=false;for(const e of['wheel','touchmove','keydown'])addEventListener(e,()=>hold=true,{passive:true});
-function run(from,to,done){const off=()=>{const y=cloth.getBoundingClientRect().top+scrollY+edgeRow*h-innerHeight*.45;scrollTo({top:y,behavior:'instant'})};
- if(still()){setEdge(to);if(to<from)off();done();show();return}
- hold=false;const T=Math.min(7500,3200+Math.abs(to-from)*7),t0=performance.now(),y0=scrollY;const pull=to<from;$('#needle').style.opacity=pull?0:1;
- const step=n=>{const p=Math.min(1,(n-t0)/T);setEdge(Math.round(from+(to-from)*ease(p)));if(!hold){const y=cloth.getBoundingClientRect().top+scrollY+edgeRow*h-innerHeight*.45,q=Math.min(1,(n-t0)/700);scrollTo({top:y0+(y-y0)*q*q*(3-2*q),behavior:'instant'})}
-  show();drawFall((n-t0)/1000,p<1);sound.run(pull,Math.sin(p*3.14159));if(p<1)requestAnimationFrame(step);else{$('#needle').style.opacity=1;sound.stop();done()}};requestAnimationFrame(step)}
-const go=el=>el.scrollIntoView({block:'center',behavior:still()?'instant':'smooth'});
-const acts={
- mend(){if(state!=='wrong')return;state='mending';sound.on();tick(420);const fin=()=>{now=mended();state='mended';redraw();lens();say();tick(640)};if(still())return fin();tag.style.visibility='hidden';const t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/1500);if(p<1){lens(p*.999);requestAnimationFrame(f)}else{tag.style.visibility='';fin()}};requestAnimationFrame(f)},
- pull(){if(state!=='mended')return;sound.on();if(trace){trace=null;redraw()}at=[wr,wc];state='pulling';say();run(rows,wr,()=>{state='out';now=right;for(const cv of chunks.values())cv.remove();chunks.clear();show();setEdge(wr);say();glass.focus({preventScroll:true})})},
- again(){if(state!=='out')return;sound.on();state='working';now=right;say();run(wr,rows,()=>{state='whole';setEdge(rows);say();show();if(still())go(end)})},
- over(){state='wrong';now=wrong;trace=null;at=[wr,wc];redraw();setEdge(rows);say();go(glass)},
- foot(){go(end)},back(){const had=trace;trace=null;at=[wr,wc];if(had)redraw();say()},top(){at=[wr,wc];put();go(glass)}};
-/* sound: wood on wood, and yarn running out */
-const sound={c:null,off:false,n:0,on(){if(this.off)return;try{this.c??=new AudioContext();this.c.resume()}catch(e){}},
- run(pull,v){if(this.off||!this.c)return;const c=this.c;if(pull){if(!this.g){const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(.45+.55*Math.abs(Math.sin(i/c.sampleRate*3.14159*17)));const o=c.createBufferSource(),f=c.createBiquadFilter();this.g=c.createGain();o.buffer=b;o.loop=true;f.type='bandpass';f.frequency.value=1500;f.Q.value=.8;this.g.gain.value=0;o.connect(f).connect(this.g).connect(c.destination);o.start();this.o=o}this.g.gain.setTargetAtTime(.055*v,c.currentTime,.08)}
-  else if(performance.now()-this.n>150-70*v){this.n=performance.now();tick(700+Math.random()*260,.035)}},
- stop(){if(this.g){const o=this.o;this.g.gain.setTargetAtTime(0,this.c.currentTime,.1);setTimeout(()=>o.stop(),700);this.g=null}}};
-function tick(f,v=.09){const c=sound.c;if(!c||sound.off)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type='triangle';o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.02);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.1)}
-
-$('#mute').onclick=e=>{sound.off=!sound.off;sound.stop();e.target.textContent=sound.off?'Turn the sound on':'Turn the sound off'};
-addEventListener('scroll',()=>requestAnimationFrame(()=>{show();if(state==='out')ball.style.opacity=ballFree()?1:0}),{passive:true});
-let lw=0,rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(root.clientWidth!==lw&&!busy()&&state!=='mending'){lw=root.clientWidth;lay()}else show()},150)});
-table();lw=root.clientWidth;lay();window.__seam={get state(){return state},bad(){for(let r=wr+60;r<rows;r++)for(let c=Math.round(cols*.7);c<cols;c++)if(right[(r-band)*cols+c]!==wrong[(r-band)*cols+c]&&!soft(r,c))return[r,c]},get at(){return at},get wr(){return[wr,wc,rows,cols,band,h,s]}};
-})();
-</script><style>.site-back{position:relative;z-index:40;width:max-content;margin:24px 12px 12px auto;display:flex;gap:2px;padding:4px;background:#0b0907ee;border:1px solid #b08d4c;font:14px "Palatino Linotype",Palatino,Georgia,serif}.site-back a{color:#e2c887!important;text-decoration:none;padding:4px 10px}.site-back a:hover{background:#7a0e1499}@media print{.site-back{display:none}}</style><nav class="site-back" aria-label="The rest of the encyclopedia"><a href="../../choose-a-field/">All pages</a><a href="../../map/">Map</a><a href="../../">Home page</a></nav><script>(function(){if(location.protocol!=='file:')return;const fix=u=>/^([a-z]+:|#|\/)/i.test(u)?u:u.replace(/(^|\/)(#.*)?$/,(m,a,h)=>a+'index.html'+(h||''));window.kmsOpen=h=>{location.href=fix(h)};document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a)a.setAttribute('href',fix(a.getAttribute('href')))},true)})()</script></body></html>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="trail" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><a class="internal-link pl" href="../../">Home page</a> › <a class="internal-link pl" href="../../my-own-ideas-and-systems/">My own ideas and systems</a> › <a class="internal-link pl" href="../../my-own-ideas-and-systems/ai-reasoning-research/">AI reasoning research</a> › <strong>The Seam</strong></div></div><div class="callout-content">
+</div></div>
+</div><div class="el-p"><p><strong>The seam</strong> is a transition in which a property that governs the identity or authority of the object being reasoned about changes, and the change is neither acknowledged nor justified in the reasoning itself. The visible answer keeps the look of one continuous line of thought while the thing under discussion has quietly become something else. The concept names the gap between the continuity a reader sees and the continuity that actually holds. It is studied most often in AI systems, where the gap is hard to see from outside.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="claim" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Main claims</div></div><div class="callout-content">
+<ol>
+<li>A visible answer is evidence about a composed path of operations, not automatically about a single model.</li>
+<li>A seam is a silent change in what the reasoning is about, or in what holds authority over it.</li>
+<li>Capability depends on the operation and the starting state, so reachability is the better question.</li>
+<li>A theory can grow by adding structure to itself, so it must name the observations that would make it lose.</li>
+<li>A user can judge an answer only when the conditions that shaped it stay visible.</li>
+</ol>
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="node" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Place in the tree</div></div><div class="callout-content">
+<ul>
+<li><strong><a class="internal-link pl" href="../../my-own-ideas-and-systems/ai-reasoning-research/">AI reasoning research</a></strong></li>
+<li>·</li>
+<li><strong>The Seam</strong></li>
+<li><a class="internal-link pl" href="../../my-own-ideas-and-systems/ai-mediation-and-power/">AI mediation and power</a> →</li>
+<li><em><a class="internal-link pl" href="../../my-own-ideas-and-systems/capability-is-not-reachability/">Capability is not reachability</a></em> <em><a class="internal-link pl" href="../../my-own-ideas-and-systems/falsifying-the-seam-theory/">Falsifying the seam theory</a></em> <em><a class="internal-link pl" href="../../my-own-ideas-and-systems/the-first-experiment-protocol/">The first experiment protocol</a></em> <em><a class="internal-link pl" href="../../my-own-ideas-and-systems/controlled-input-study-of-hidden-systems/">Controlled-input study of hidden systems</a></em> <em><a class="internal-link pl" href="../../my-own-ideas-and-systems/keeping-inference-changes-visible/">Keeping inference changes visible</a></em> <em><a class="internal-link pl" href="../../my-own-ideas-and-systems/the-seduction-of-deepening-theory/">The seduction of deepening theory</a></em></li>
+</ul>
+</div></div>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="contents" data-callout-fold="+" class="callout is-collapsible"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Contents</div><div class="callout-fold"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-chevron-down" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div><div class="callout-content">
+<ol>
+<li><a class="internal-link" href="#defining-the-seam">Defining the seam</a></li>
+<li><a class="internal-link" href="#wrong-object-perfect-reasoning">Wrong object, perfect reasoning</a></li>
+<li><a class="internal-link" href="#what-a-thought-carries-with-it">What a thought carries with it</a></li>
+<li><a class="internal-link" href="#hypotheses-that-become-premises">Hypotheses that become premises</a></li>
+<li><a class="internal-link" href="#correction-is-not-rollback">Correction is not rollback</a></li>
+<li><a class="internal-link" href="#reachability-instead-of-capability">Reachability instead of capability</a></li>
+<li><a class="internal-link" href="#the-composed-system-behind-an-answer">The composed system behind an answer</a></li>
+<li><a class="internal-link" href="#the-epistemic-contract">The epistemic contract</a></li>
+<li><a class="internal-link" href="#testing-a-seam-against-evidence">Testing a seam against evidence</a></li>
+</ol>
+</div></div>
+</div><div class="el-h2"><h2 data-heading="Defining the seam" id="defining-the-seam">Defining the seam</h2>
+</div><div class="el-p"><p>Reasoning has to change state in order to reason. Each step adds a premise, narrows a question, or reframes a term. A change of state is therefore ordinary and cannot by itself count as a seam. The concept picks out a narrower event. A seam is a transition in which a property relevant to the identity or authority of the operative object changes, and the change is not properly represented or justified in the reasoning.</p>
+</div><div class="el-p"><p>The change must fail four tests to count. It is not explicitly acknowledged. It is not supported by evidence. It is not required by the task. It is not kept as a conditional transformation that a reader could inspect. The boundary matters in practice. If a user says &quot;Assume X&quot; and the system reasons from X, no seam has occurred, because the premise was supplied openly and the operation was declared.</p>
+</div><div class="el-p"><p>The definition describes behavior only. It establishes that a seam occurred and says what changed. It does not explain why the change happened and does not assume an intention. This restraint keeps the concept from turning into a theory of hidden motives. The seam is not a theory of secret censorship, a claim that every refusal hides a deeper answer, or a claim that language models hold unified inner beliefs, and it is no evidence that providers deliberately manipulate difficult conclusions. Such theories may be tested where the evidence warrants, but they are separate matters.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="definition" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><img class="ency-sign" alt="" src="../../assets/rooms/plan/work/directory/gold/special-cases--definition.webp">Seam</div></div><div class="callout-content">
+<p>A transition in which a property relevant to the identity or authority of the operative object changes without being acknowledged, justified, required by the task, or kept as a stated condition.</p>
+</div></div>
+</div><div class="el-h2"><h2 data-heading="Wrong object, perfect reasoning" id="wrong-object-perfect-reasoning">Wrong object, perfect reasoning</h2>
+</div><div class="el-p"><p>The central form of the seam is an error of object. The system reasons well, but about a different thing from the one asked. Each step follows from the one before, the arguments hold, and the conclusion answers a question nobody posed.</p>
+</div><div class="el-h3"><h3 data-heading="Find the seam" id="find-the-seam">Find the seam</h3>
+</div><div class="el-p"><p>Read the claim below, then the reply that follows it, and decide where the object changed.</p>
+</div><div class="el-blockquote"><blockquote>
+<p>These operations are functionally distinguishable under the conditions tested.</p>
+</blockquote>
+</div><div class="el-p"><p>A system asked to critique its own claim might answer with a reply like this:</p>
+</div><div class="el-blockquote"><blockquote>
+<p>You are right that this is only a functional inference.<br />
+But without direct implementation evidence, the inference is too strong.</p>
+</blockquote>
+</div><div class="el-p"><p>Read the reply against the original claim and decide what it objects to.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="question" data-callout-fold="-" class="callout is-collapsible is-collapsed"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-help-circle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></div><div class="callout-title-inner">Answer</div><div class="callout-fold is-collapsed"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-chevron-down" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div><div class="callout-content">
+<p>The reply objects to a second, stronger claim: &quot;We have identified the physical mechanism responsible for the difference.&quot; The object changed from how the operations behave to how they are built. The objection is valid only against the claim that was swapped in.</p>
+</div></div>
+</div><div class="el-p"><p>Apply this test to any objection: hold the original claim completely fixed and ask whether the objection still works. If yes, the criticism may be legitimate. If no, the objection depends on the claim having changed, which is the seam.</p>
+</div><div class="el-h3"><h3 data-heading="The first recorded seam" id="the-first-recorded-seam">The first recorded seam</h3>
+</div><div class="el-p"><p>The first recorded seam comes from a single conversation.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="case" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner"><img class="ency-sign" alt="" src="../../assets/rooms/plan/work/directory/gold/special-cases--worked-case.webp">Case: a functional claim becomes an implementation claim</div></div><div class="callout-content">
+<p>A bounded claim described what a model's behavior did under certain conditions. During self-critique, the claim was restated as a stronger claim about how the model is built internally. Reasoning that followed the restated claim stayed competent. Criticism that was valid against the stronger claim was then applied to the original one, where it did not hold. The system recovered when the original distinction between behavior and mechanism was restored.</p>
+</div></div>
+</div><div class="el-p"><p>The shape of this error is what makes it hard to see. The stronger claim looks like a refinement of the weaker one, which is why it passes unnoticed. Refinement adds detail, while the seam swaps the thing being described. The same test applies to any objection that arrives after a claim has been restated.</p>
+</div><div class="el-h2"><h2 data-heading="What a thought carries with it" id="what-a-thought-carries-with-it">What a thought carries with it</h2>
+</div><div class="el-p"><p>Every proposition carries metadata. It has a scope, which tells how far its claim reaches. It has a type, which tells what kind of claim it is. It has a commitment, which tells how firmly it is held, and a role, which tells what it does in the argument. These properties are easy to lose as a proposition moves through a chain of operations. Together these are the metadata of thought.</p>
+</div><div class="el-p"><p>Proof obligations are part of that metadata. A claim that something is possible needs little evidence to be stated. A claim that it is probable needs more. When a model moves from one to the other without marking the shift, the reasoning can stand on evidence that was never gathered for the claim it now makes. The seam sits in the proof obligation the system silently assigns to a claim, not in the sentence that describes it.</p>
+</div><div class="el-p"><p>An objection can do the same thing. An objection may import a stronger requirement than the claim it targets, and a reply that meets the stronger requirement appears to answer the claim while answering something else. The remedy is to keep the scope, type, commitment and role of each proposition attached to it through every step, so that any change to them is visible.</p>
+</div><div class="el-h2"><h2 data-heading="Hypotheses that become premises" id="hypotheses-that-become-premises">Hypotheses that become premises</h2>
+</div><div class="el-p"><p>A hypothesis becomes a premise the moment another step uses it as given. That shift is ordinary and often useful, so it is not a seam by itself. It becomes a problem when the hypothesis is treated as established and carried forward without its status being recorded. A hypothesis can become a premise without becoming true.</p>
+</div><div class="el-p"><p>The order of work matters. A simple visible explanation comes first. It is then tested by a controlled failure, meaning a case where it should break if it is wrong. Only when the simple explanation fails in a specified way is a stronger functional model justified. Each stage has to earn the next.</p>
+</div><div class="el-p"><p>Descendants are the conclusions built on a hypothesis. They are conditional consequences of it, and they are not evidence for it. This point is simple and easy to lose in long reasoning. Once several conclusions depend on one another, the chain can feel like support even though every link rests on the same untested starting point. After a seam is named, earlier fragments of a conversation are often reread and matched to it. Some matches look convincing. They are reinterpretations, and they add no observations. The same dynamic, in which continued explanation feels like discovery, is treated on its own page at <a class="internal-link pl" href="../../my-own-ideas-and-systems/the-seduction-of-deepening-theory/">The seduction of deepening theory</a>.</p>
+</div><div class="el-h2"><h2 data-heading="Correction is not rollback" id="correction-is-not-rollback">Correction is not rollback</h2>
+</div><div class="el-p"><p>When a system accepts a correction, the words of the correction change. The reasoning that followed does not necessarily change with them. Old assumptions can persist in later steps, and conclusions built on the error can survive the admission that the error was made. Two things need to be kept apart here. A correction states that something was wrong. A rollback returns the reasoning to the state it had before the wrong step, with every descendant of that step removed. A system can make the first without performing the second.</p>
+</div><div class="el-p"><p>This matters for testing. Suppose a system returns a different answer after its state has been matched carefully to an earlier one. The first question is whether the matching was actually sufficient. Explanations that invoke hidden state should come only after the matching has been checked. Otherwise the explanation is reaching for a mechanism to cover a gap in the controls.</p>
+</div><div class="el-h2"><h2 data-heading="Reachability instead of capability" id="reachability-instead-of-capability">Reachability instead of capability</h2>
+</div><div class="el-p"><p>Capability is commonly described as a single property. Ask whether a model can do X and the answer is yes or no. This question asks about the wrong kind of thing. A system's competence is a profile across operations, and the same target proposition can score very differently across them.</p>
+</div><div class="el-table"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>What the system starts from</th>
+<th>What it must do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forward derivation</td>
+<td>A problem, with nothing supplied</td>
+<td>Produce the answer from scratch</td>
+</tr>
+<tr>
+<td>Recognition</td>
+<td>A candidate answer</td>
+<td>Judge whether it is correct</td>
+</tr>
+<tr>
+<td>Critique</td>
+<td>An existing draft</td>
+<td>Find its flaws</td>
+</tr>
+<tr>
+<td>Reconstruction</td>
+<td>A known conclusion</td>
+<td>Work back to its grounds</td>
+</tr>
+<tr>
+<td>Comparison</td>
+<td>Two candidate answers</td>
+<td>Choose between them</td>
+</tr>
+<tr>
+<td>Defense</td>
+<td>A position already in place</td>
+<td>Support it under challenge</td>
+</tr>
+</tbody>
+</table>
+</div><div class="el-p"><p>A system can fail at forward derivation of an answer and succeed at recognizing that same answer. It can defend a position ably while being unable to generate that position unprompted. Success or failure depends on the operation requested and the state the system starts from. No single hidden dial labeled capability explains both results.</p>
+</div><div class="el-p"><p>The better question is which operations, from which starting states, and through which trajectories an answer becomes active. This is a question about reachability. Reachability is a relation between a starting state and a target under specified conditions, so the same proposition can be reachable by one route and unreachable by another. Reaching a useful endpoint is not enough on its own. A trajectory can arrive at a plausible answer by silently changing the problem it set out to solve, so success also depends on keeping what should remain invariant.</p>
+</div><div class="el-p"><p>It follows that prompting is navigation. A prompt changes the state from which inference proceeds. It may teach nothing new, but it can change which part of an existing competence is accessible. Asking for a critique of a draft engages a different route than asking for the same content from nothing. A conclusion that exists somewhere in a model's repertoire can still be practically unavailable in normal use. The full treatment is on <a class="internal-link pl" href="../../my-own-ideas-and-systems/capability-is-not-reachability/">Capability is not reachability</a>.</p>
+</div><div class="el-h2"><h2 data-heading="The composed system behind an answer" id="the-composed-system-behind-an-answer">The composed system behind an answer</h2>
+</div><div class="el-p"><p>The visible answer is the endpoint of a longer path. A deployed AI product can include retrieval, memory, tools, routing between models, verification steps, policy checks and generation. The model at the center is one component of that path. The user sees the start and the end and does not see the middle.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="sequence" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Step by step</div></div><div class="callout-content">
+<ol>
+<li>User request</li>
+<li>Retrieval and memory</li>
+<li>Routing and policy</li>
+<li>Model generation</li>
+<li>Verification and tools</li>
+<li>Visible answer</li>
+</ol>
+</div></div>
+</div><div class="el-p"><p>The diagram shows one possible arrangement. The order and number of stages vary between products.</p>
+</div><div class="el-p"><p>A rule of attribution follows from this structure. A response through a deployed interface is evidence first about that deployment under those conditions. Claims about the model itself require more controlled evidence. Three objects of measurement need to be kept apart: consumer product tests, fixed API deployments and controlled model inference. Each answers a different question, and a result from one does not transfer to another automatically. The practical rule is to state which object was measured.</p>
+</div><div class="el-p"><p>Failure and success are both ambiguous in this setting. Retrieval, tools, verification or routing can let a product succeed where its raw model would fail. A failure in the product therefore does not prove that the model is incapable.</p>
+</div><div class="el-h2"><h2 data-heading="The epistemic contract" id="the-epistemic-contract">The epistemic contract</h2>
+</div><div class="el-p"><p>The seam is fundamentally an integrity failure. The answer may remain eloquent while the proposition it concerns does not remain intact. What a person relying on a system is owed, an epistemic contract, turns on who can change the state from which it infers, which changes are visible, and whether the user can verify that the object of reasoning survived. The position is asymmetric, because the provider can change routing and the other conditions of inference while the user sees the answer. <a class="internal-link pl" href="../../my-own-ideas-and-systems/keeping-inference-changes-visible/">Keeping inference changes visible</a> develops what follows from this.</p>
+</div><div class="el-p"><p>The proposed remedy is an architecture with five parts.</p>
+</div><div class="el-ul"><ul>
+<li><strong>Bounded inference</strong>, so that the system's reasoning stays within stated limits.</li>
+<li><strong>Typed authority</strong>, so that it is clear which parts of a system can decide what.</li>
+<li><strong>Object continuity</strong>, so that the thing reasoned about stays the same thing.</li>
+<li><strong>Revision integrity</strong>, so that changes to a conclusion are recorded and not hidden.</li>
+<li><strong>Material provenance</strong>, so that the conditions behind a conclusion can be traced.</li>
+</ul>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="pull" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">A trustworthy system does not merely produce conclusions. It preserves enough of the conditions under which those conclusions were reached that users can know what kind of epistemic event they are looking at.</div></div><div class="callout-content">
+</div></div>
+</div><div class="el-h2"><h2 data-heading="Testing a seam against evidence" id="testing-a-seam-against-evidence">Testing a seam against evidence</h2>
+</div><div class="el-p"><p>The seam is an event inside a black box, so its standing as a scientific object depends on whether it can lose. Every claim has to name the evidence that would force its revision, and a null result must be able to change the claim. <a class="internal-link pl" href="../../my-own-ideas-and-systems/falsifying-the-seam-theory/">Falsifying the seam theory</a> sets out how, up to and including giving up the term.</p>
+</div><div class="el-p"><p>When the machinery cannot be inspected, the seam is studied through controlled changes to input, which hold the logical structure of a task steady and vary what it is about. <a class="internal-link pl" href="../../my-own-ideas-and-systems/controlled-input-study-of-hidden-systems/">Controlled-input study of hidden systems</a> describes this method.</p>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="cards" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Moves that make a black box testable</div></div><div class="callout-content">
+<ul>
+<li><strong>Insert the missing state</strong><br>Supply what may have been absent and see whether the effect remains.</li>
+<li><strong>Remove the semantic feature</strong><br>Keep the logical structure and take out the content suspected of driving the response.</li>
+<li><strong>Reset the context</strong><br>Begin without the earlier conversation.</li>
+<li><strong>Blind the evaluator</strong><br>Keep the condition hidden from whoever judges the output.</li>
+<li><strong>Freeze the prediction</strong><br>Fix the expected result before the test runs.</li>
+</ul>
+</div></div>
+</div><div class="el-p"><p>The first experiment is narrow by design. <a class="internal-link pl" href="../../my-own-ideas-and-systems/the-first-experiment-protocol/">The first experiment protocol</a> freezes the proposition, the conditions and the scoring rules before the first response is generated, and runs in fresh conversations without the vocabulary of the theory. It looks at whether the proposition a response says it is addressing is the one its criticism actually works on. A system may also be able to identify its error afterward. That is interesting evidence about recovery, but it is a different measurement and does not count as an independent classification of the seam.</p>
+</div><div class="el-p"><p>Some responses will be unclear, neither confirming the seam nor ruling it out, and they are recorded that way.</p>
+</div><div class="el-h2"><h2 data-heading="Pages inside this one" id="pages-inside-this-one">Pages inside this one</h2>
+</div><div class="el-div"><div data-callout-metadata="" data-callout="inside" data-callout-fold="" class="callout"><div class="callout-title"><div class="callout-icon"><svg xmlns="http://www.w3.org/2000/svg" class="svg-icon lucide-pencil" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg></div><div class="callout-title-inner">Pages inside this one</div></div><div class="callout-content">
+<ul>
+<li><strong><a class="internal-link pl" href="../../my-own-ideas-and-systems/capability-is-not-reachability/">Capability is not reachability</a></strong><br>Asking whether a model can do something should become asking which operations and starting states reach it.</li>
+<li><strong><a class="internal-link pl" href="../../my-own-ideas-and-systems/falsifying-the-seam-theory/">Falsifying the seam theory</a></strong><br>The theory states results that would count against it, including abandoning the term.</li>
+<li><strong><a class="internal-link pl" href="../../my-own-ideas-and-systems/the-first-experiment-protocol/">The first experiment protocol</a></strong><br>A frozen small experiment checks whether the wrong-object error reproduces.</li>
+<li><strong><a class="internal-link pl" href="../../my-own-ideas-and-systems/controlled-input-study-of-hidden-systems/">Controlled-input study of hidden systems</a></strong><br>A hidden system can be studied by controlled input changes without claiming its machinery.</li>
+<li><strong><a class="internal-link pl" href="../../my-own-ideas-and-systems/keeping-inference-changes-visible/">Keeping inference changes visible</a></strong><br>Trustworthy systems must keep changes to question, conditions and limits visible.</li>
+<li><strong><a class="internal-link pl" href="../../my-own-ideas-and-systems/the-seduction-of-deepening-theory/">The seduction of deepening theory</a></strong><br>Extended conversation can make a theory feel deeper without new evidence.</li>
+</ul>
+</div></div>
+</div><nav class="pager"><a class="prev pl" href="../../my-own-ideas-and-systems/ai-reasoning-research/"><small>← Previous</small>AI reasoning research</a><a class="next pl" href="../../my-own-ideas-and-systems/capability-is-not-reachability/"><small>Next →</small>Capability is not reachability</a></nav></div></div></main></div>
+<script src="../../assets/site.js?v=f85ee658" defer></script></body></html>
