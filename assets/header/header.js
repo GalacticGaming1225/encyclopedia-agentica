@@ -13181,7 +13181,8 @@ var KSong = (function () {
       '<button type="button" class="go" aria-label="Play"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="p" d="' + PLAY + '"/><path class="q" d="' + PAUSE + '"/></svg></button>' +
       '<div class="words"><b></b><span></span></div><a class="to">In The music</a>' +
       '<div class="line"><em class="at" aria-live="polite">0:00</em><input type="range" min="0" max="1000" value="0" aria-label="Position in the song"><em class="of"></em></div></div>' +
-      (d.own.length > 1 ? list("More songs of this page", d.own.slice(1)) : "") + (d.more || []).map(function (m) { return list(m.name, m.songs); }).join("") + "</div>";
+      (d.own.length > 1 ? list("More songs of this page", d.own.slice(1)) : "") + (d.more || []).map(function (m) { return list(m.name, m.songs); }).join("") +
+      (d.more && d.more.length ? '<button type="button" class="back" data-id="' + s.id + '" hidden>Back to ' + esc(s.title) + "</button>" : "") + "</div>";
     function list(name, songs) {
       return '<details class="more"><summary>' + esc(name) + "<i>" + songs.length + " songs</i></summary><ol>" + songs.map(function (x) {
         return '<li><button type="button" data-id="' + x.id + '"><span>' + esc(x.title) + "</span><i>" + clock(x.length) + "</i></button></li>"; }).join("") + "</ol></details>";
@@ -13195,7 +13196,8 @@ var KSong = (function () {
     function named() {
       $(".words b").textContent = s.title; $(".words span").textContent = s.say;
       to.href = o ? "#" : music + (music.indexOf("?") < 0 ? "?" : "&") + "song=" + s.id;
-      card.querySelectorAll("button[data-id]").forEach(function (b) { b.classList.toggle("on", b.dataset.id === s.id); });
+      card.querySelectorAll("li button[data-id]").forEach(function (b) { b.classList.toggle("on", b.dataset.id === s.id); });
+      var back = $(".back"); if (back) back.hidden = s.id === d.own[0].id;
     }
     function view() {
       var here = audio && cur === s.id, on = here && !audio.paused, D = (here && isFinite(audio.duration) && audio.duration) || s.length, t = here ? audio.currentTime : 0;
