@@ -3,6 +3,6 @@ const A=[...X.q.map(x=>[x[0],'Question',x[1]]),...X.p.map(x=>[x[0],X.f[x[1]],x[2
 const E=s=>String(s||'Source').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function go(){const w=n(q.value).split(' ').filter(Boolean);at=-1;if(!w.length){h.hidden=true;return}const v=w.join(' ');
  const r=A.map(([k,x])=>{if(!w.every(y=>k.includes(y)))return;return[(k===v?0:k.startsWith(v)?1:w.every(y=>(' '+k).includes(' '+y))?2:3)*1000+k.length,x]}).filter(Boolean).sort((a,b)=>a[0]-b[0]).slice(0,9);
- h.innerHTML=r.length?r.map(([,x])=>`<li><a href="${x[2]}"><b>${E(x[0])}</b><i>${E(x[1])}</i></a></li>`).join(''):'<li class="none">Nothing under that name yet.</li>';h.hidden=false}
+ h.innerHTML=r.length?r.map(([,x])=>`<li><a href="../${x[2]}"><b>${E(x[0])}</b><i>${E(x[1])}</i></a></li>`).join(''):'<li class="none">Nothing under that name yet.</li>';h.hidden=false}
 q.oninput=go;q.onfocus=go;q.onkeydown=e=>{const a=[...h.querySelectorAll('a')];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();at=(at+(e.key==='ArrowDown'?1:-1)+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle('on',i===at))}else if(e.key==='Enter'&&a.length)a[Math.max(at,0)].click();else if(e.key==='Escape')h.hidden=true};
 document.addEventListener('click',e=>{if(!e.target.closest('.fr-find'))h.hidden=true})})();
